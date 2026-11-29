@@ -137,13 +137,13 @@ function apply_(a) {
   if (org === 'other' && !orgName) throw new Error('공동체(단체) 이름을 적어 주세요.');
   if (!a.agreePrivacy) throw new Error('개인정보 수집·이용에 동의해 주세요.');
   var cName = str_(a.contactName, 20).trim();
-  if (!cName) throw new Error('담당자 이름을 적어 주세요.');
+  if (!cName) throw new Error('단체 대표 이름을 적어 주세요.');
   var cPhone = phone_(a.contactPhone);
   var people = (Array.isArray(a.people) ? a.people : []).slice(0, APPLY_MAX);
   if (people.length < APPLY_MIN) throw new Error('공동체별로 ' + APPLY_MIN + '명은 꼭 신청해 주세요.');
   var ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'));
   var sh = ss.getSheetByName('applications');
-  if (!sh) { sh = ss.insertSheet('applications'); sh.appendRow(['신청시각', '공동체', '단체명', '담당자', '담당자 휴대폰', '참석자', '참석자 휴대폰', '차량', '사진 동의']); }
+  if (!sh) { sh = ss.insertSheet('applications'); sh.appendRow(['신청시각', '공동체', '단체명', '단체 대표', '단체 대표 휴대폰', '참석자', '참석자 휴대폰', '차량', '사진 동의']); }
   var now = new Date();
   var rows = people.map(function (p) {
     var name = str_(p && p.name, 20).trim();

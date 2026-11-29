@@ -9,8 +9,8 @@ export const formatPhone = (s) => String(s).replace(/\D/g, '').replace(/^(\d{3})
 export function validateApplication(a) {
   if (!a || !(BOOTHS.some((b) => b.id === a.org) || a.org === OTHER)) return '공동체를 골라 주세요.';
   if (a.org === OTHER && !String(a.orgName || '').trim()) return '공동체(단체) 이름을 적어 주세요.';
-  if (!String(a.contactName || '').trim()) return '담당자 이름을 적어 주세요.';
-  if (!phoneOk(a.contactPhone)) return '담당자 휴대폰 번호를 확인해 주세요. (예: 010-1234-5678)';
+  if (!String(a.contactName || '').trim()) return '단체 대표 이름을 적어 주세요.';
+  if (!phoneOk(a.contactPhone)) return '단체 대표 휴대폰 번호를 확인해 주세요. (예: 010-1234-5678)';
   const people = (a.people || []).filter((p) => String(p.name || '').trim() || String(p.phone || '').trim());
   for (const [i, p] of people.entries()) {
     if (!String(p.name || '').trim()) return `${i + 1}번째 참석자 이름을 적어 주세요.`;
