@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SIGNAL 도슨트 가이드</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="hero"><div class="in">
+  <p class="eyebrow">컨설턴트 도슨트용</p>
+  <h1 style="font-size:40px">도슨트 가이드</h1>
+  <p class="sub">부스마다 13분, 종이 울리면 이동</p>
+</div></header>
+<main id="view" class="wrap" style="padding-bottom:40px"></main>
+<script type="module">
+import { BOOTHS, EVENT } from './js/data.js';
+import { route } from './js/match.js';
+
+const view = document.getElementById('view');
+const h = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.flat().filter((k) => k != null)); return e; };
+const STEPS = [
+  ['0–1분', '도착, 마을 한 줄 소개 (안내판 읽어 주기)'],
+  ['1–8분', '성과 설명과 체험'],
+  ['8–10분', '마무리 질문: “이걸 우리 마을에 붙이면?” · 체험 키트 제자리에'],
+  ['10–13분', '휴대폰으로 시그널 보내기 안내 → 종이 울리면 다음 부스로'],
+];
+const rules = () => h('section', 'sec', h('p', 'label', '모든 부스 공통'),
+  h('div', 'card small',
+    h('p', null, '· 조와 처음부터 끝까지 함께 다녀요. 순서는 참여자 휴대폰 [투어] 탭과 아래 조별 순서표에 있어요.'),
+    h('p', null, '· 부스에는 지킴이가 없어요. 안내판과 키트를 쓰고 설명은 도슨트가 맡아요.'),
+    h('p', null, '· 그 부스 공동체 분이 조에 있으면 1분 정도 이야기를 부탁해 주세요.'),
+    h('p', null, '· 시간을 꼭 지켜 주세요. 종이 울리면 끝나지 않았어도 이동해요.'),
+    h('p', null, '· 휴대폰이 어려운 분은 시그널 보내기를 옆에서 도와주세요.')));
+
+function booth(b) {
+  return [
+    h('a', 'small', '← 전체 부스'), // href는 아래에서
+    h('div', 'card',
+      h('div', 'row', h('span', 'tag plain', b.gu), h('h2', null, b.name)),
+      h('p', null, b.line),
+      h('p', 'small muted', b.did)),
+    h('section', 'sec', h('p', 'label', '13분 진행 순서'),
+      h('div', 'card tl', STEPS.flatMap(([t, s]) => [h('span', 't', t), h('span', null, s)]))),
+    h('section', 'sec', h('p', 'label', '체험'), h('div', 'card', h('p', null, b.try))),
+    h('section', 'sec', h('p', 'label', '부스에 놓을 것'), h('div', 'card small', b.prep.map((x) => h('p', null, '· ' + x)))),
+    h('section', 'sec', h('p', 'label', '이 마을이 나눌 수 있는 것'), h('div', 'chips', b.give.map((k) => h('span', 'tag plain', k)))),
+    rules(),
+  ];
+}
+function index() {
+  const table = h('div', 'card', h('p', 'label', '조별 순서표'),
+    ...[1, 2, 3, 4, 5, 6].map((g) => h('p', 'small', h('b', null, `${g}조 `), route(g, BOOTHS, EVENT.tourStart, EVENT.slotMin).map((s) => s.booth.short).join(' → '))));
+  return [
+    h('p', 'small muted', '부스에 붙인 QR로 들어오면 그 부스 가이드가 바로 열려요.'),
+    h('section', 'sec', h('p', 'label', '부스별 가이드'),
+      ...BOOTHS.map((b) => { const a = h('a', 'card', h('b', null, b.name), h('span', 'small muted', `${b.gu} · ${b.line}`)); a.href = '#' + b.id; a.style.textDecoration = 'none'; a.style.color = 'inherit'; return a; })),
+    table, rules(),
+  ];
+}
+function render() {
+  const b = BOOTHS.find((x) => '#' + x.id === location.hash);
+  const kids = b ? booth(b) : index();
+  if (b) kids[0].href = '#';
+  view.replaceChildren(...kids);
+  window.scrollTo(0, 0);
+}
+addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>

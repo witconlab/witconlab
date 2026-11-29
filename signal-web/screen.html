@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIGNAL 메인 화면</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  /* 행사장 스크린용: 어두운 바탕 한 가지로 고정 */
+  body { background: #14283a; color: #f2f5f7; }
+  .stage { max-width: 1400px; margin: 0 auto; padding: 4vh 4vw; display: flex; flex-direction: column; gap: 3vh; min-height: 100vh; }
+  .top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; }
+  .top h1 { font-size: clamp(40px, 6vw, 88px); line-height: 1; font-weight: 800; }
+  .top p { color: #f4b4a4; font-weight: 700; }
+  .nums { display: flex; gap: 4vw; }
+  .nums div { display: flex; flex-direction: column; }
+  .nums b { font-size: clamp(36px, 5vw, 72px); line-height: 1; color: #ff9a82; font-variant-numeric: tabular-nums; }
+  .nums span { color: #bfd0dc; }
+  .bars { display: grid; gap: 1.6vh; }
+  .bar { display: grid; grid-template-columns: minmax(120px, 18vw) 1fr 4em; gap: 16px; align-items: center; font-size: clamp(16px, 1.6vw, 26px); }
+  .bar .track { height: 2.4vh; background: #1d3549; border-radius: 99px; overflow: hidden; }
+  .bar .fill { height: 100%; background: #e8664a; border-radius: 99px; transition: width .6s; }
+  .bar .n { text-align: right; font-variant-numeric: tabular-nums; }
+  .big-q { font-size: clamp(40px, 7vw, 120px); font-weight: 800; line-height: 1.1; }
+  .pairs { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2vh 2vw; }
+  .pair { background: #1d3549; border-radius: 18px; padding: 2.4vh 2vw; display: flex; flex-direction: column; gap: 6px; }
+  .pair .t { color: #ff9a82; font-weight: 800; font-size: clamp(20px, 2vw, 32px); }
+  .pair .names { font-size: clamp(22px, 2.2vw, 36px); font-weight: 700; }
+  .hot { font-size: clamp(20px, 2vw, 32px); }
+  .admin { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; opacity: .55; }
+  .admin:focus-within, .admin:hover { opacity: 1; }
+  .admin input { width: 200px; background: #1d3549; border-color: #2e4a61; color: #f2f5f7; }
+  .admin .btn.ghost { color: #f2f5f7; border-color: #2e4a61; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="top"><h1>SIGNAL</h1><p>2026 광주 여성친화마을 성과공유회 및 네트워크데이</p></div>
+  <div id="main"></div>
+  <form class="admin" id="admin">
+    <label class="small" for="pw">운영진</label>
+    <input type="password" id="pw" placeholder="관리자 비밀번호" autocomplete="off">
+    <button class="btn" type="submit" id="go">매칭 결과 공개</button>
+    <button class="btn ghost" type="button" id="hide">공개 취소</button>
+    <button class="btn ghost" type="button" id="demo" hidden>연습: 예시 자료 넣기</button>
+    <button class="btn ghost" type="button" id="wipe" hidden>연습: 모두 비우기</button>
+    <span class="small" id="aerr" role="alert"></span>
+  </form>
+</div>
+<script type="module">
+import { BOOTHS } from './js/data.js';
+import { computeMatches } from './js/match.js';
+import { call, isPractice, seedDemo } from './js/api.js';
+
+const main = document.getElementById('main');
+const byId = Object.fromEntries(BOOTHS.map((b) => [b.id, b]));
+const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+let data = { profiles: [], signals: [], revealed: false };
+
+function draw() {
+  const m = computeMatches(data.profiles, data.signals);
+  const nums = h('div', 'nums');
+  const stats = [[data.profiles.length, '참여자'], [data.signals.length, '보낸 시그널']];
+  if (data.revealed) stats.push([m.pairs.length, 'MATCH']); // 공개 전에는 MATCH 수를 숨긴다
+  for (const [n, l] of stats) {
+    const d = h('div'); d.append(h('b', null, n), h('span', null, l)); nums.append(d);
+  }
+  const parts = [nums];
+  if (!data.revealed) {
+    const max = Math.max(1, ...m.counts.map((c) => c.count));
+    const bars = h('div', 'bars');
+    for (const c of m.counts) {
+      const row = h('div', 'bar');
+      const track = h('div', 'track'); const fill = h('div', 'fill'); fill.style.width = (c.count / max * 100) + '%'; track.append(fill);
+      row.append(h('span', null, byId[c.booth].short), track, h('span', 'n', c.count));
+      bars.append(row);
+    }
+    parts.push(h('p', 'big-q', '시그널이 닿았을까요?'), bars);
+  } else {
+    const grid = h('div', 'pairs');
+    for (const pr of m.pairs) {
+      const c = h('div', 'pair');
+      c.append(h('span', 't', pr.table ? `${pr.table}번 테이블 · MATCH!` : 'MATCH!'), h('span', 'names', `${byId[pr.a].short}  ×  ${byId[pr.b].short}`));
+      grid.append(c);
+    }
+    if (!m.pairs.length) grid.append(h('p', 'hot', '아직 서로 보낸 공동체가 없어요. 모두 오픈 테이블에서 만나요!'));
+    parts.push(grid);
+    if (m.hot.length) parts.push(h('p', 'hot', 'HOT SIGNAL!  ' + m.hot.map((id) => byId[id].name).join(', ')));
+    parts.push(h('p', 'small', '그 밖의 분들은 로비의 오픈 테이블에서 만나요. 내 결과는 휴대폰 [결과] 탭에서 볼 수 있어요.'));
+  }
+  main.replaceChildren(...parts);
+}
+async function tick() { try { data = await call('state'); } catch (e) {} draw(); }
+tick(); setInterval(tick, 5000);
+
+const aerr = document.getElementById('aerr');
+async function reveal(on) {
+  try { await call('reveal', { on, password: document.getElementById('pw').value }); aerr.textContent = ''; await tick(); }
+  catch (e) { aerr.textContent = e.message; }
+}
+document.getElementById('admin').addEventListener('submit', (e) => { e.preventDefault(); reveal(true); });
+document.getElementById('hide').addEventListener('click', () => reveal(false));
+if (isPractice()) {
+  document.getElementById('pw').placeholder = '연습 모드: 비밀번호 없이';
+  const demo = document.getElementById('demo'), wipe = document.getElementById('wipe');
+  demo.hidden = wipe.hidden = false;
+  demo.addEventListener('click', () => { seedDemo(); tick(); });
+  wipe.addEventListener('click', async () => { await call('reset'); tick(); });
+}
+</script>
+</body>
+</html>
