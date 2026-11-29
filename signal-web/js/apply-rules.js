@@ -2,6 +2,8 @@
 import { BOOTHS, EVENT, OTHER } from './data.js';
 
 export const phoneOk = (s) => /^01[0-9]-?\d{3,4}-?\d{4}$/.test(String(s).trim());
+// 시트가 01012345678을 숫자로 바꿔 앞의 0을 지우지 않게 하이픈 꼴로 맞춘다
+export const formatPhone = (s) => String(s).replace(/\D/g, '').replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
 
 // 빈 줄은 빼고 센다. 이름이나 연락처 하나만 적힌 줄은 오류.
 export function validateApplication(a) {

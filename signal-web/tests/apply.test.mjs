@@ -1,6 +1,9 @@
 // node signal-web/tests/apply.test.mjs
 import assert from 'node:assert/strict';
-import { validateApplication, phoneOk } from '../js/apply-rules.js';
+import { validateApplication, phoneOk, formatPhone } from '../js/apply-rules.js';
+assert.equal(formatPhone('01012345678'), '010-1234-5678');
+assert.equal(formatPhone('010-123-4567'), '010-123-4567');
+assert.equal(formatPhone(' 010 1234 5678 '), '010-1234-5678');
 
 const person = (i) => ({ name: '참석' + i, phone: '010-1234-56' + String(10 + i) });
 const base = { org: 'b1', contactName: '담당', contactPhone: '01012345678', agreePrivacy: true,

@@ -61,7 +61,7 @@
 </main>
 <script type="module">
 import { BOOTHS, EVENT, OTHER } from './js/data.js';
-import { validateApplication } from './js/apply-rules.js';
+import { validateApplication, formatPhone } from './js/apply-rules.js';
 import { call, isPractice } from './js/api.js';
 
 const $ = (id) => document.getElementById(id);
@@ -102,6 +102,10 @@ $('form').addEventListener('submit', async (e) => {
   const msg = validateApplication(application);
   $('err').textContent = msg;
   if (msg) return;
+  // 시트에서 읽기 쉽게: 공동체 이름을 함께 보내고 번호는 하이픈 꼴로
+  if (application.org !== OTHER) application.orgName = BOOTHS.find((b) => b.id === application.org).name;
+  application.contactPhone = formatPhone(application.contactPhone);
+  application.people.forEach((p) => { p.phone = formatPhone(p.phone); });
   const btn = $('send'); btn.disabled = true; btn.textContent = '보내는 중…';
   try {
     await call('apply', { application });
