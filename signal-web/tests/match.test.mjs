@@ -9,13 +9,13 @@ for (let k = 0; k < 6; k++) {
   const ids = routes.map((r) => r[k].booth.id);
   assert.equal(new Set(ids).size, 6, `${k}번째 시간대 겹침`);
 }
-assert.equal(routes[0][0].from, '10:10');
-assert.equal(routes[0][5].to, '11:28');
+assert.equal(routes[0][0].from, '10:00');
+assert.equal(routes[0][5].to, '11:30');
 
 const at = (h, m) => new Date(2026, 11, 10, h, m);
-assert.equal(currentStop(at(10, 0), 6), -1);
-assert.equal(currentStop(at(10, 22), 6), 0);
-assert.equal(currentStop(at(10, 23), 6), 1);
+assert.equal(currentStop(at(9, 59), 6), -1);
+assert.equal(currentStop(at(10, 14), 6), 0);
+assert.equal(currentStop(at(10, 15), 6), 1);
 assert.equal(currentStop(at(11, 40), 6), 6);
 
 const P = [

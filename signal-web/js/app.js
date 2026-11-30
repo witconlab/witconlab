@@ -53,8 +53,8 @@ function home() {
     sec('보낼 수 있는 시그널', h('div', { class: 'sig' }, SIGNALS.map((s) =>
       h('div', { class: 'card', style: 'padding:12px;gap:2px' }, h('b', { class: 'small' }, s.name), h('span', { class: 'small muted' }, `“${s.say}”`))))),
     sec('알아 두세요', h('div', { class: 'card small' },
-      h('p', {}, '· 10시에 순서 소개 후 바로 단체 사진을 찍어요.'),
-      h('p', {}, `· 부스마다 ${EVENT.slotMin}분이에요. 체험 10분, 시그널 보내기 3분.`),
+      h('p', {}, '· 10시 정각에 조별 투어를 시작해요. 조금 일찍 와서 내 정보를 만들어 주세요.'),
+      h('p', {}, `· 부스마다 ${EVENT.slotMin}분이에요. 체험 ${EVENT.slotMin - 3}분, 시그널 보내기 3분.`),
       h('p', {}, '· 종이 울리면 끝나지 않았어도 다음 부스로 이동해요.'),
       h('p', {}, '· 주차는 나가실 때 한꺼번에 정산해요.'))),
     sec('사전신청', h('div', { class: 'card small' },

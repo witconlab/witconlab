@@ -10,7 +10,7 @@
 <header class="hero"><div class="in">
   <p class="eyebrow">컨설턴트 도슨트용</p>
   <h1 style="font-size:40px">도슨트 가이드</h1>
-  <p class="sub">부스마다 13분, 종이 울리면 이동</p>
+  <p class="sub">부스마다 15분, 종이 울리면 이동</p>
 </div></header>
 <main id="view" class="wrap" style="padding-bottom:40px"></main>
 <script type="module">
@@ -21,9 +21,9 @@ const view = document.getElementById('view');
 const h = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.flat().filter((k) => k != null)); return e; };
 const STEPS = [
   ['0–1분', '도착, 마을 한 줄 소개 (안내판 읽어 주기)'],
-  ['1–8분', '성과 설명과 체험'],
-  ['8–10분', '마무리 질문: “이걸 우리 마을에 붙이면?” · 체험 키트 제자리에'],
-  ['10–13분', '휴대폰으로 시그널 보내기 안내 → 종이 울리면 다음 부스로'],
+  ['1–10분', '성과 설명과 체험'],
+  ['10–12분', '마무리 질문: “이걸 우리 마을에 붙이면?” · 체험 키트 제자리에'],
+  ['12–15분', '휴대폰으로 시그널 보내기 안내 → 종이 울리면 다음 부스로'],
 ];
 const rules = () => h('section', 'sec', h('p', 'label', '모든 부스 공통'),
   h('div', 'card small',
@@ -40,7 +40,7 @@ function booth(b) {
       h('div', 'row', h('span', 'tag plain', b.gu), h('h2', null, b.name)),
       h('p', null, b.line),
       h('p', 'small muted', b.did)),
-    h('section', 'sec', h('p', 'label', '13분 진행 순서'),
+    h('section', 'sec', h('p', 'label', `${EVENT.slotMin}분 진행 순서`),
       h('div', 'card tl', STEPS.flatMap(([t, s]) => [h('span', 't', t), h('span', null, s)]))),
     h('section', 'sec', h('p', 'label', '체험'), h('div', 'card', h('p', null, b.try))),
     h('section', 'sec', h('p', 'label', '부스에 놓을 것'), h('div', 'card small', b.prep.map((x) => h('p', null, '· ' + x)))),

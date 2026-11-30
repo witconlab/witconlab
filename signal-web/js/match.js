@@ -5,7 +5,7 @@ const toMin = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h *
 const toHHMM = (min) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
 
 // g조(1부터)는 g번째 부스에서 시작해 한 칸씩 돈다. 같은 시간에 두 조가 같은 부스에 있지 않다.
-export function route(group, booths = BOOTHS, start = '10:10', slot = 13) {
+export function route(group, booths = BOOTHS, start = '10:00', slot = 15) {
   const n = booths.length;
   return booths.map((_, k) => {
     const b = booths[(group - 1 + k) % n];
@@ -15,7 +15,7 @@ export function route(group, booths = BOOTHS, start = '10:10', slot = 13) {
 }
 
 // 지금 몇 번째 부스인지 (0부터). 시작 전 -1, 끝나면 n.
-export function currentStop(now, n, start = '10:10', slot = 13) {
+export function currentStop(now, n, start = '10:00', slot = 15) {
   const t = now.getHours() * 60 + now.getMinutes() - toMin(start);
   if (t < 0) return -1;
   return Math.min(n, Math.floor(t / slot));
