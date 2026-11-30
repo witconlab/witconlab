@@ -123,7 +123,7 @@ function signal_(s, remove) {
 }
 
 // 사전신청: 참석자 한 명당 한 줄. 공동체마다 5명 이상 (js/apply-rules.js와 같은 규칙)
-var APPLY_MIN = 5, APPLY_MAX = 8;
+var APPLY_MIN = 5, APPLY_MAX = 50; // 상한은 없지만 잘못된 요청으로 시트가 넘치지 않게
 function phone_(s) {
   s = str_(s, 13).trim();
   if (!/^01[0-9]-?\d{3,4}-?\d{4}$/.test(s)) throw new Error('휴대폰 번호를 확인해 주세요.');
@@ -131,24 +131,26 @@ function phone_(s) {
 }
 function apply_(a) {
   a = a || {};
-  var org = str_(a.org, 10);
-  if (ORGS.indexOf(org) < 0) throw new Error('공동체를 골라 주세요.');
   var orgName = str_(a.orgName, 30).trim();
-  if (org === 'other' && !orgName) throw new Error('공동체(단체) 이름을 적어 주세요.');
+  if (!orgName) throw new Error('공동체(단체) 이름을 적어 주세요.');
   if (!a.agreePrivacy) throw new Error('개인정보 수집·이용에 동의해 주세요.');
   var cName = str_(a.contactName, 20).trim();
   if (!cName) throw new Error('단체 대표 이름을 적어 주세요.');
   var cPhone = phone_(a.contactPhone);
-  var people = (Array.isArray(a.people) ? a.people : []).slice(0, APPLY_MAX);
+  var people = Array.isArray(a.people) ? a.people : [];
+  if (people.length > APPLY_MAX) throw new Error('한 번에 ' + APPLY_MAX + '명까지 신청할 수 있어요.');
   if (people.length < APPLY_MIN) throw new Error('공동체별로 ' + APPLY_MIN + '명은 꼭 신청해 주세요.');
   var ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'));
   var sh = ss.getSheetByName('applications');
-  if (!sh) { sh = ss.insertSheet('applications'); sh.appendRow(['신청시각', '공동체', '단체명', '단체 대표', '단체 대표 휴대폰', '참석자', '참석자 휴대폰', '차량', '사진 동의']); }
+  if (!sh) { sh = ss.insertSheet('applications'); sh.appendRow(['신청시각', '공동체', '단체 대표', '단체 대표 휴대폰', '참석자', '참석자 휴대폰', '차량 번호(뒤 4자리)', '사진 동의']); }
   var now = new Date();
   var rows = people.map(function (p) {
     var name = str_(p && p.name, 20).trim();
     if (!name) throw new Error('참석자 이름을 적어 주세요.');
-    return [now, org, orgName, cName, cPhone, name, phone_(p.phone), p.car ? 'O' : '', a.agreePhoto ? 'O' : ''];
+    var car = typeof p.car === 'string' ? p.car.trim() : ''; // 예전 화면은 true/false를 보냄
+    if (car && !/^\d{4}$/.test(car)) throw new Error(name + ' 님의 차량 번호 뒤 4자리를 확인해 주세요.');
+    // 앞의 '는 0123 같은 번호의 0이 지워지지 않게 글자로 넣는 표시
+    return [now, orgName, cName, cPhone, name, phone_(p.phone), car ? "'" + car : '', a.agreePhoto ? 'O' : ''];
   });
   sh.getRange(sh.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
   return { ok: true };

@@ -15,13 +15,14 @@
   .check input { width: 20px; height: 20px; margin-top: 3px; flex: none; }
   details { font-size: 14px; color: var(--muted); }
   details p { margin-top: 4px; }
+  .person .car input { width: 7em; padding: 8px; }
 </style>
 </head>
 <body>
 <div id="practice" class="practice" hidden>연습 모드예요. 신청 내용이 이 기기에만 저장돼요.</div>
 <header class="hero"><div class="in">
   <p class="eyebrow">2026 광주 여성친화마을 성과공유회 및 네트워크데이</p>
-  <h1>SIGNAL</h1>
+  <h1>SIGNAL <span class="ko">시그널</span></h1>
   <p class="sub">공동체 사전신청</p>
   <p class="meta">12. 10.(목) 오전 10시 · 광주교육대학교</p>
 </div></header>
@@ -35,20 +36,20 @@
   <form id="form" class="sec" novalidate>
     <div class="card small">
       <p><b>공동체마다 <span id="min"></span>명은 꼭 신청해 주세요.</b> 단체 대표께서 한꺼번에 신청해 주세요.</p>
-      <p class="muted">신청 마감 <span id="by"></span> · 최대 <span id="max"></span>명</p>
+      <p class="muted">신청 마감 <span id="by"></span></p>
     </div>
-    <label class="field"><span>공동체</span><select id="f-org"></select></label>
-    <label class="field" id="org-name-wrap" hidden><span>공동체(단체) 이름</span><input type="text" id="f-orgname" maxlength="30"></label>
+    <label class="field"><span>공동체(단체) 이름</span><input type="text" id="f-orgname" maxlength="30" placeholder="예: 북구 신안동 안전넷·여친넷"></label>
     <div class="row" style="gap:12px">
       <label class="field" style="flex:1;min-width:140px"><span>단체 대표 이름</span><input type="text" id="f-cname" maxlength="20" autocomplete="name"></label>
       <label class="field" style="flex:1.3;min-width:160px"><span>단체 대표 휴대폰</span><input type="tel" id="f-cphone" maxlength="13" placeholder="010-0000-0000" autocomplete="tel"></label>
     </div>
-    <div class="field"><span>참석자</span><span class="small muted">앞의 5줄은 필수예요. 단체 대표도 참석하시면 함께 적어 주세요.</span></div>
+    <div class="field"><span>참석자</span><span class="small muted">5명은 꼭 적어 주세요. 더 오시면 아래 [+ 참석자 한 명 더]를 눌러 주세요. 단체 대표도 참석하시면 함께 적어 주세요. 차를 가져오시면 주차 정산을 위해 차량 번호 뒤 4자리를 적어 주세요.</span></div>
     <div id="people" class="sec" style="gap:12px"></div>
+    <button class="btn ghost" type="button" id="add">+ 참석자 한 명 더</button>
     <div class="card">
       <label class="check"><input type="checkbox" id="f-agree"><span><b>(필수)</b> 개인정보 수집·이용에 동의합니다.</span></label>
       <details><summary>자세히 보기</summary>
-        <p>· 수집 항목: 이름, 휴대폰 번호, 소속 공동체, 차량 이용 여부</p>
+        <p>· 수집 항목: 이름, 휴대폰 번호, 소속 공동체, 차량 번호 뒤 4자리</p>
         <p>· 이용 목적: 행사 참가 확인, 안내 문자 발송, 주차 정산</p>
         <p>· 보유 기간: 행사 종료 후 1개월 이내 파기</p>
         <p>· 동의하지 않을 수 있으며, 이 경우 사전신청을 할 수 없어요.</p>
@@ -60,57 +61,53 @@
   </form>
 </main>
 <script type="module">
-import { BOOTHS, EVENT, OTHER } from './js/data.js';
+import { EVENT } from './js/data.js';
 import { validateApplication, formatPhone } from './js/apply-rules.js';
 import { call, isPractice } from './js/api.js';
 
 const $ = (id) => document.getElementById(id);
 $('practice').hidden = !isPractice();
-$('min').textContent = EVENT.applyMin; $('max').textContent = EVENT.applyMax; $('by').textContent = EVENT.applyBy;
-
-const org = $('f-org');
-org.append(new Option('골라 주세요', ''));
-for (const b of BOOTHS) org.append(new Option(`${b.name} (${b.gu})`, b.id));
-org.append(new Option('그 밖의 공동체·단체', OTHER));
-org.addEventListener('change', () => { $('org-name-wrap').hidden = org.value !== OTHER; });
+$('min').textContent = EVENT.applyMin; $('by').textContent = EVENT.applyBy;
 
 const rows = [];
-for (let i = 0; i < EVENT.applyMax; i++) {
+function addRow() {
+  const i = rows.length;
   const name = Object.assign(document.createElement('input'), { type: 'text', id: 'p-name-' + i, maxLength: 20, placeholder: '이름' });
   const phone = Object.assign(document.createElement('input'), { type: 'tel', id: 'p-phone-' + i, maxLength: 13, placeholder: '010-0000-0000' });
-  const car = Object.assign(document.createElement('input'), { type: 'checkbox', id: 'p-car-' + i });
+  const car = Object.assign(document.createElement('input'), { type: 'text', id: 'p-car-' + i, maxLength: 4, inputMode: 'numeric', placeholder: '예: 1234' });
+  car.setAttribute('aria-label', `${i + 1}번째 참석자 차량 번호 뒤 4자리`);
   const n = document.createElement('span'); n.className = 'n'; n.textContent = i + 1;
   name.setAttribute('aria-label', `${i + 1}번째 참석자 이름${i < EVENT.applyMin ? ' (필수)' : ''}`);
   phone.setAttribute('aria-label', `${i + 1}번째 참석자 휴대폰`);
   const carLabel = document.createElement('label'); carLabel.className = 'car';
-  carLabel.append(car, '차를 가지고 와요 (주차 정산)');
+  carLabel.append('차량 번호 뒤 4자리', car);
   const row = document.createElement('div'); row.className = 'person';
   row.append(n, name, phone, carLabel);
   $('people').append(row);
   rows.push({ name, phone, car });
 }
+for (let i = 0; i < EVENT.applyMin; i++) addRow();
+$('add').addEventListener('click', () => { addRow(); rows[rows.length - 1].name.focus(); });
 
 $('form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const application = {
-    org: org.value, orgName: $('f-orgname').value.trim(),
+    org: 'other', orgName: $('f-orgname').value.trim(),
     contactName: $('f-cname').value.trim(), contactPhone: $('f-cphone').value.trim(),
-    people: rows.map((r) => ({ name: r.name.value.trim(), phone: r.phone.value.trim(), car: r.car.checked }))
+    people: rows.map((r) => ({ name: r.name.value.trim(), phone: r.phone.value.trim(), car: r.car.value.trim() }))
       .filter((p) => p.name || p.phone),
     agreePrivacy: $('f-agree').checked, agreePhoto: $('f-photo').checked,
   };
   const msg = validateApplication(application);
   $('err').textContent = msg;
   if (msg) return;
-  // 시트에서 읽기 쉽게: 공동체 이름을 함께 보내고 번호는 하이픈 꼴로
-  if (application.org !== OTHER) application.orgName = BOOTHS.find((b) => b.id === application.org).name;
+  // 시트에서 0이 지워지지 않게 번호는 하이픈 꼴로
   application.contactPhone = formatPhone(application.contactPhone);
   application.people.forEach((p) => { p.phone = formatPhone(p.phone); });
   const btn = $('send'); btn.disabled = true; btn.textContent = '보내는 중…';
   try {
     await call('apply', { application });
-    const orgLabel = application.org === OTHER ? application.orgName : BOOTHS.find((b) => b.id === application.org).name;
-    $('done-title').textContent = `${orgLabel} ${application.people.length}명 신청을 받았어요`;
+    $('done-title').textContent = `${application.orgName} ${application.people.length}명 신청을 받았어요`;
     $('done-list').textContent = application.people.map((p) => p.name).join(', ');
     $('done').hidden = false; $('form').hidden = true; window.scrollTo(0, 0);
   } catch (ex) {

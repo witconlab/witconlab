@@ -9,7 +9,6 @@ export const EVENT = {
   slotMin: 13, // 부스당 시간(분): 체험 10 + 시그널 3
   applyBy: '12월 5일(금)', // 사전신청 마감 (확정되면 고친다)
   applyMin: 5, // 공동체별 필수 신청 인원
-  applyMax: 8,
 };
 
 export const BOOTHS = [
