@@ -7,16 +7,18 @@ export const formatPhone = (s) => String(s).replace(/\D/g, '').replace(/^(\d{3})
 
 // 빈 줄은 빼고 센다. 이름이나 연락처 하나만 적힌 줄은 오류.
 export function validateApplication(a) {
-  if (!a || !String(a.orgName || '').trim()) return '공동체(단체) 이름을 적어 주세요.';
-  if (!String(a.contactName || '').trim()) return '단체 대표 이름을 적어 주세요.';
-  if (!phoneOk(a.contactPhone)) return '단체 대표 휴대폰 번호를 확인해 주세요. (예: 010-1234-5678)';
+  if (!a) return '공동체(단체) 이름을 적어 주세요.';
+  const person = a.type === 'person'; // 개인 신청: 소속은 선택, 본인 한 명
+  if (!person && !String(a.orgName || '').trim()) return '공동체(단체) 이름을 적어 주세요.';
+  if (!String(a.contactName || '').trim()) return person ? '이름을 적어 주세요.' : '단체 대표 이름을 적어 주세요.';
+  if (!phoneOk(a.contactPhone)) return `${person ? '' : '단체 대표 '}휴대폰 번호를 확인해 주세요. (예: 010-1234-5678)`;
   const people = (a.people || []).filter((p) => String(p.name || '').trim() || String(p.phone || '').trim());
   for (const [i, p] of people.entries()) {
     if (!String(p.name || '').trim()) return `${i + 1}번째 참석자 이름을 적어 주세요.`;
     if (!phoneOk(p.phone)) return `${p.name} 님의 휴대폰 번호를 확인해 주세요.`;
     if (p.car && !/^\d{4}$/.test(String(p.car).trim())) return `${p.name} 님의 차량 번호 뒤 4자리를 숫자로 적어 주세요.`;
   }
-  if (people.length < EVENT.applyMin) return `공동체별로 ${EVENT.applyMin}명은 꼭 신청해 주세요. (지금 ${people.length}명)`;
+  if (!person && people.length < EVENT.applyMin) return `공동체별로 ${EVENT.applyMin}명은 꼭 신청해 주세요. (지금 ${people.length}명)`;
   if (!a.agreePrivacy) return '개인정보 수집·이용에 동의해 주세요.';
   return '';
 }

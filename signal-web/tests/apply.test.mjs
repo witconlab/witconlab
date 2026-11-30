@@ -19,4 +19,10 @@ assert.match(validateApplication({ ...base, orgName: ' ' }), /단체\) 이름/);
 assert.equal(validateApplication({ ...base, people: [{ ...person(1), car: '0123' }, ...base.people.slice(1)] }), '');
 assert.match(validateApplication({ ...base, people: [{ ...person(1), car: '12가' }, ...base.people.slice(1)] }), /차량/);
 assert.equal(validateApplication({ ...base, people: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(person) }), ''); // 인원 상한 없음
+// 개인 신청: 소속 없이 본인 한 명이면 된다
+const solo = { type: 'person', orgName: '', contactName: '개인', contactPhone: '010-2222-3333', agreePrivacy: true,
+  people: [{ name: '개인', phone: '010-2222-3333', car: '' }] };
+assert.equal(validateApplication(solo), '');
+assert.match(validateApplication({ ...solo, contactName: '' }), /^이름을/);
+assert.match(validateApplication({ ...solo, people: [{ name: '개인', phone: '010-2222-3333', car: '12' }] }), /차량/);
 console.log('apply tests ok');

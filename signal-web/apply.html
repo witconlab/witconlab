@@ -15,6 +15,8 @@
   .check input { width: 20px; height: 20px; margin-top: 3px; flex: none; }
   details { font-size: 14px; color: var(--muted); }
   details p { margin-top: 4px; }
+  .kind { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .kind .chip { border-radius: 12px; padding: 12px; font-weight: 700; font-size: 16px; }
   .person .car input { width: 7em; padding: 8px; }
 </style>
 </head>
@@ -24,7 +26,7 @@
   <p class="eyebrow">2026 광주 여성친화마을<b>성과공유회 및 네트워크 데이</b></p>
   <div class="logo"><svg viewBox="0 0 400 96" preserveAspectRatio="none" aria-hidden="true"><path d="M0 70 C12 70 24 66 34 58 C12 40 8 18 22 12 C30 9 36 15 37 22 C38 15 45 9 53 12 C68 19 60 42 34 58 C70 78 120 30 190 60 S320 92 400 40" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><h1>시그널<span class="en">SIGNAL</span></h1></div>
   <p class="tagline">마음을 보내고 연결을 발견하다</p>
-  <p class="sub">공동체 사전신청</p>
+  <p class="sub">사전신청</p>
   <p class="meta">2026. 12. 10.(목) 10~13시 · 광주교육대학교 창의융합관 1층</p>
 </div></header>
 <main class="wrap" style="padding-bottom:40px">
@@ -35,18 +37,26 @@
     <p class="small muted">행사 전에 안내 문자를 보내 드려요. 인원이 바뀌면 다시 신청해 주시면 마지막 신청서로 정리해요.</p>
   </div>
   <form id="form" class="sec" novalidate>
+    <div class="field"><span>신청 구분</span>
+      <div class="kind" role="group" aria-label="신청 구분">
+        <button type="button" class="chip" id="k-group" aria-pressed="true">공동체 신청</button>
+        <button type="button" class="chip" id="k-person" aria-pressed="false">개인 신청</button>
+      </div>
+    </div>
     <div class="card small">
-      <p><b>공동체마다 <span id="min"></span>명은 꼭 신청해 주세요.</b> 단체 대표께서 한꺼번에 신청해 주세요.</p>
+      <p class="g"><b>공동체마다 <span id="min"></span>명은 꼭 신청해 주세요.</b> 단체 대표께서 한꺼번에 신청해 주세요.</p>
+      <p class="p" hidden><b>공동체가 아닌 개인으로 오시는 분</b>은 한 분씩 신청해 주세요.</p>
       <p class="muted">신청 마감 <span id="by"></span></p>
     </div>
-    <label class="field"><span>공동체(단체) 이름</span><input type="text" id="f-orgname" maxlength="30" placeholder="예: 북구 신안동 안전넷·여친넷"></label>
+    <label class="field"><span id="l-org">공동체(단체) 이름</span><input type="text" id="f-orgname" maxlength="30" placeholder="예: 북구 신안동 안전넷·여친넷"></label>
     <div class="row" style="gap:12px">
-      <label class="field" style="flex:1;min-width:140px"><span>단체 대표 이름</span><input type="text" id="f-cname" maxlength="20" autocomplete="name"></label>
-      <label class="field" style="flex:1.3;min-width:160px"><span>단체 대표 휴대폰</span><input type="tel" id="f-cphone" maxlength="13" placeholder="010-0000-0000" autocomplete="tel"></label>
+      <label class="field" style="flex:1;min-width:140px"><span id="l-cname">단체 대표 이름</span><input type="text" id="f-cname" maxlength="20" autocomplete="name"></label>
+      <label class="field" style="flex:1.3;min-width:160px"><span id="l-cphone">단체 대표 휴대폰</span><input type="tel" id="f-cphone" maxlength="13" placeholder="010-0000-0000" autocomplete="tel"></label>
     </div>
-    <div class="field"><span>참석자</span><span class="small muted"><span id="min2"></span>명은 꼭 적어 주세요. 더 오시면 아래 [+ 참석자 한 명 더]를 눌러 주세요. 단체 대표도 참석하시면 함께 적어 주세요. 차를 가져오시면 주차 정산을 위해 차량 번호 뒤 4자리를 적어 주세요.</span></div>
-    <div id="people" class="sec" style="gap:12px"></div>
-    <button class="btn ghost" type="button" id="add">+ 참석자 한 명 더</button>
+    <label class="field p" hidden><span>차량 번호 뒤 4자리</span><input type="text" id="f-pcar" maxlength="4" inputmode="numeric" placeholder="차를 가져오시면 적어 주세요 (예: 1234)"></label>
+    <div class="field g"><span>참석자</span><span class="small muted"><span id="min2"></span>명은 꼭 적어 주세요. 더 오시면 아래 [+ 참석자 한 명 더]를 눌러 주세요. 단체 대표도 참석하시면 함께 적어 주세요. 차를 가져오시면 주차 정산을 위해 차량 번호 뒤 4자리를 적어 주세요.</span></div>
+    <div id="people" class="sec g" style="gap:12px"></div>
+    <button class="btn ghost g" type="button" id="add">+ 참석자 한 명 더</button>
     <div class="card">
       <label class="check"><input type="checkbox" id="f-agree"><span><b>(필수)</b> 개인정보 수집·이용에 동의합니다.</span></label>
       <details><summary>자세히 보기</summary>
@@ -90,13 +100,33 @@ function addRow() {
 for (let i = 0; i < EVENT.applyMin; i++) addRow();
 $('add').addEventListener('click', () => { addRow(); rows[rows.length - 1].name.focus(); });
 
+// 공동체 신청 / 개인 신청: 같은 칸을 쓰고 이름표와 보이는 칸만 바꾼다
+let kind = 'group';
+function setKind(k) {
+  kind = k;
+  const person = k === 'person';
+  $('k-group').setAttribute('aria-pressed', String(!person));
+  $('k-person').setAttribute('aria-pressed', String(person));
+  document.querySelectorAll('.g').forEach((el) => { el.hidden = person; });
+  document.querySelectorAll('.p').forEach((el) => { el.hidden = !person; });
+  $('l-org').textContent = person ? '소속 (선택)' : '공동체(단체) 이름';
+  $('f-orgname').placeholder = person ? '예: ○○마을, ○○센터 (없으면 비워 두세요)' : '예: 북구 신안동 안전넷·여친넷';
+  $('l-cname').textContent = person ? '이름' : '단체 대표 이름';
+  $('l-cphone').textContent = person ? '휴대폰' : '단체 대표 휴대폰';
+  $('err').textContent = '';
+}
+$('k-group').addEventListener('click', () => setKind('group'));
+$('k-person').addEventListener('click', () => setKind('person'));
+
 $('form').addEventListener('submit', async (e) => {
   e.preventDefault();
+  const contactName = $('f-cname').value.trim(), contactPhone = $('f-cphone').value.trim();
   const application = {
-    org: 'other', orgName: $('f-orgname').value.trim(),
-    contactName: $('f-cname').value.trim(), contactPhone: $('f-cphone').value.trim(),
-    people: rows.map((r) => ({ name: r.name.value.trim(), phone: r.phone.value.trim(), car: r.car.value.trim() }))
-      .filter((p) => p.name || p.phone),
+    type: kind, org: 'other', orgName: $('f-orgname').value.trim(), contactName, contactPhone,
+    people: kind === 'person'
+      ? [{ name: contactName, phone: contactPhone, car: $('f-pcar').value.trim() }]
+      : rows.map((r) => ({ name: r.name.value.trim(), phone: r.phone.value.trim(), car: r.car.value.trim() }))
+        .filter((p) => p.name || p.phone),
     agreePrivacy: $('f-agree').checked, agreePhoto: $('f-photo').checked,
   };
   const msg = validateApplication(application);
@@ -108,7 +138,9 @@ $('form').addEventListener('submit', async (e) => {
   const btn = $('send'); btn.disabled = true; btn.textContent = '보내는 중…';
   try {
     await call('apply', { application });
-    $('done-title').textContent = `${application.orgName} ${application.people.length}명 신청을 받았어요`;
+    $('done-title').textContent = kind === 'person'
+      ? `${contactName} 님 개인 신청을 받았어요`
+      : `${application.orgName} ${application.people.length}명 신청을 받았어요`;
     $('done-list').textContent = application.people.map((p) => p.name).join(', ');
     $('done').hidden = false; $('form').hidden = true; window.scrollTo(0, 0);
   } catch (ex) {
