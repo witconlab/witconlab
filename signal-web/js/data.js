@@ -8,7 +8,7 @@ export const EVENT = {
   tourStart: '10:00', // 투어 시작 시각 (웹자보 10:00~11:30)
   slotMin: 15, // 부스당 시간(분): 체험 12 + 시그널 3, 6곳 × 15 = 90분
   applyBy: '12월 5일(금)', // 사전신청 마감 (확정되면 고친다)
-  applyMin: 5, // 공동체별 필수 신청 인원
+  applyMin: 6, // 공동체별 필수 신청 인원
 };
 
 export const BOOTHS = [

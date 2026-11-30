@@ -122,8 +122,8 @@ function signal_(s, remove) {
   return { ok: true };
 }
 
-// 사전신청: 참석자 한 명당 한 줄. 공동체마다 5명 이상 (js/apply-rules.js와 같은 규칙)
-var APPLY_MIN = 5, APPLY_MAX = 50; // 상한은 없지만 잘못된 요청으로 시트가 넘치지 않게
+// 사전신청: 참석자 한 명당 한 줄. 공동체마다 6명 이상 (js/apply-rules.js와 같은 규칙)
+var APPLY_MIN = 6, APPLY_MAX = 50; // 상한은 없지만 잘못된 요청으로 시트가 넘치지 않게
 function phone_(s) {
   s = str_(s, 13).trim();
   if (!/^01[0-9]-?\d{3,4}-?\d{4}$/.test(s)) throw new Error('휴대폰 번호를 확인해 주세요.');
