@@ -7,30 +7,30 @@
 <link rel="stylesheet" href="css/style.css">
 <style>
   /* 행사장 스크린용: 어두운 바탕 한 가지로 고정 */
-  body { background: #14283a; color: #f2f5f7; }
+  body { background: #24215e; color: #f2f5f7; }
   .stage { max-width: 1400px; margin: 0 auto; padding: 4vh 4vw; display: flex; flex-direction: column; gap: 3vh; min-height: 100vh; }
   .top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; }
   .top h1 { font-size: clamp(40px, 6vw, 88px); line-height: 1; font-weight: 800; }
-  .top p { color: #f4b4a4; font-weight: 700; }
+  .top p { color: #f7b6d6; font-weight: 700; }
   .nums { display: flex; gap: 4vw; }
   .nums div { display: flex; flex-direction: column; }
-  .nums b { font-size: clamp(36px, 5vw, 72px); line-height: 1; color: #ff9a82; font-variant-numeric: tabular-nums; }
-  .nums span { color: #bfd0dc; }
+  .nums b { font-size: clamp(36px, 5vw, 72px); line-height: 1; color: #ff8cc0; font-variant-numeric: tabular-nums; }
+  .nums span { color: #c9c5ec; }
   .bars { display: grid; gap: 1.6vh; }
   .bar { display: grid; grid-template-columns: minmax(120px, 18vw) 1fr 4em; gap: 16px; align-items: center; font-size: clamp(16px, 1.6vw, 26px); }
-  .bar .track { height: 2.4vh; background: #1d3549; border-radius: 99px; overflow: hidden; }
-  .bar .fill { height: 100%; background: #e8664a; border-radius: 99px; transition: width .6s; }
+  .bar .track { height: 2.4vh; background: #332f7a; border-radius: 99px; overflow: hidden; }
+  .bar .fill { height: 100%; background: #d63b86; border-radius: 99px; transition: width .6s; }
   .bar .n { text-align: right; font-variant-numeric: tabular-nums; }
   .big-q { font-size: clamp(40px, 7vw, 120px); font-weight: 800; line-height: 1.1; }
   .pairs { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2vh 2vw; }
-  .pair { background: #1d3549; border-radius: 18px; padding: 2.4vh 2vw; display: flex; flex-direction: column; gap: 6px; }
-  .pair .t { color: #ff9a82; font-weight: 800; font-size: clamp(20px, 2vw, 32px); }
+  .pair { background: #332f7a; border-radius: 18px; padding: 2.4vh 2vw; display: flex; flex-direction: column; gap: 6px; }
+  .pair .t { color: #ff8cc0; font-weight: 800; font-size: clamp(20px, 2vw, 32px); }
   .pair .names { font-size: clamp(22px, 2.2vw, 36px); font-weight: 700; }
   .hot { font-size: clamp(20px, 2vw, 32px); }
   .admin { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; opacity: .55; }
   .admin:focus-within, .admin:hover { opacity: 1; }
-  .admin input { width: 200px; background: #1d3549; border-color: #2e4a61; color: #f2f5f7; }
-  .admin .btn.ghost { color: #f2f5f7; border-color: #2e4a61; }
+  .admin input { width: 200px; background: #332f7a; border-color: #4a4596; color: #f2f5f7; }
+  .admin .btn.ghost { color: #f2f5f7; border-color: #4a4596; }
 </style>
 </head>
 <body>
