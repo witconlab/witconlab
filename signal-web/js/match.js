@@ -1,5 +1,5 @@
 // 조별 투어 순서와 매칭 계산 (순수 함수). 서버는 원자료(profiles, signals)만 저장하고 계산은 여기서 한다.
-import { BOOTHS, OTHER } from './data.js';
+import { BOOTHS, KEYWORDS, isBooth } from './data.js';
 
 const toMin = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
 const toHHMM = (min) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
@@ -22,7 +22,7 @@ export function currentStop(now, n, start = '10:00', slot = 15) {
 }
 
 // 보내는 쪽 단위: 부스 공동체 소속이면 그 공동체, 아니면 그 사람.
-const unitOf = (p) => (p && p.org && p.org !== OTHER ? p.org : 'p:' + (p && p.id));
+const unitOf = (p) => (p && isBooth(p.org) ? p.org : 'p:' + (p && p.id));
 
 /**
  * profiles: [{id, name, org, group, give[], take[]}]
@@ -74,8 +74,8 @@ export function computeMatches(profiles, signals, booths = BOOTHS, maxTables = 6
     const me = byId.get(pid);
     if (!me) return null;
     const mine = signals.filter((s) => s.from === pid);
-    const sent = mine.map((s) => ({ ...s, match: me.org !== OTHER && isMatch(me.org, s.to) }));
-    const fromOthers = me.org && me.org !== OTHER
+    const sent = mine.map((s) => ({ ...s, match: isBooth(me.org) && isMatch(me.org, s.to) }));
+    const fromOthers = isBooth(me.org)
       ? signals.filter((s) => s.to === me.org && (byId.get(s.from) || {}).org !== me.org).map((s) => ({ ...s, fromName: (byId.get(s.from) || {}).name || '' }))
       : [];
     // 내가 필요한 것을 가진 곳: 부스 공동체의 give + 다른 참여자의 give
@@ -95,4 +95,60 @@ export function computeMatches(profiles, signals, booths = BOOTHS, maxTables = 6
   }
 
   return { pairs, tableOf, hot, counts, personal };
+}
+
+const overlap = (a, b) => { const s = new Set(b || []); return (a || []).filter((k) => s.has(k)); };
+
+/**
+ * 사람 사이 Give·Take 연결: 그 사람이 가진 것 중 내가 필요한 것(iGet), 내가 가진 것 중 그 사람이 필요한 것(iGive).
+ * 둘 다 있으면 서로 주고받는 짝(mutual). 같은 부스 공동체 사람은 뺀다. 부스 공동체가 가진 것도 함께 본다.
+ */
+export function connections(profiles, pid, booths = BOOTHS) {
+  const me = profiles.find((p) => p.id === pid);
+  if (!me) return [];
+  const out = [];
+  for (const p of profiles) {
+    if (p.id === pid || (isBooth(me.org) && p.org === me.org)) continue;
+    const iGet = overlap(p.give, me.take), iGive = overlap(me.give, p.take);
+    if (!iGet.length && !iGive.length) continue;
+    out.push({ person: p.id, who: p.name, org: p.org, aff: p.aff || '', note: p.giveNote || '', iGet, iGive,
+      mutual: !!(iGet.length && iGive.length), score: iGet.length + iGive.length });
+  }
+  for (const b of booths) {
+    if (b.id === me.org) continue;
+    const iGet = overlap(b.give, me.take);
+    if (iGet.length) out.push({ booth: b.id, who: b.name, iGet, iGive: [], mutual: false, score: iGet.length });
+  }
+  return out.sort((x, y) => (y.mutual - x.mutual) || (y.score - x.score));
+}
+
+/** 키워드별로 가진 사람·필요한 사람 수, 서로 주고받는 짝 수 (라이브월용) */
+export function networkStats(profiles) {
+  const kw = KEYWORDS.map((k) => ({ k, give: 0, take: 0 }));
+  const at = new Map(kw.map((x) => [x.k, x]));
+  for (const p of profiles) {
+    for (const k of p.give || []) if (at.has(k)) at.get(k).give++;
+    for (const k of p.take || []) if (at.has(k)) at.get(k).take++;
+  }
+  let mutualPairs = 0, links = 0;
+  for (let i = 0; i < profiles.length; i++) {
+    for (let j = i + 1; j < profiles.length; j++) {
+      const a = profiles[i], b = profiles[j];
+      if (isBooth(a.org) && a.org === b.org) continue;
+      const ab = overlap(a.give, b.take).length, ba = overlap(b.give, a.take).length;
+      if (ab || ba) links++;
+      if (ab && ba) mutualPairs++;
+    }
+  }
+  return { keywords: kw, mutualPairs, links };
+}
+
+/**
+ * 오픈 테이블 주제: 필요한 사람이 많은 키워드 n개. 사람마다 내 필요한 것 → 내가 가진 것 순으로 맞는 주제에 앉는다.
+ */
+export function themeTables(profiles, n = 4) {
+  const { keywords } = networkStats(profiles);
+  const themes = keywords.filter((x) => x.take > 0).sort((a, b) => (b.take - a.take) || (b.give - a.give)).slice(0, n).map((x) => x.k);
+  const themeOf = (p) => (p.take || []).find((k) => themes.includes(k)) || (p.give || []).find((k) => themes.includes(k)) || null;
+  return { themes, themeOf };
 }

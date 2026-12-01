@@ -49,6 +49,15 @@
   @media (prefers-reduced-motion: reduce) { .sig-item.new { animation: none; } }
   @media (max-width: 900px) { .live { grid-template-columns: 1fr; } }
   .live .big-q { font-size: clamp(32px, 4vw, 72px); }
+  .net { display: grid; gap: 1vh; }
+  .net h2, .themes h2 { font-size: clamp(16px, 1.4vw, 24px); color: #c9c5ec; letter-spacing: .08em; }
+  .kw { display: grid; grid-template-columns: minmax(120px, 13vw) 1fr 1fr; gap: 10px; align-items: center; font-size: clamp(14px, 1.2vw, 20px); }
+  .kw .g, .kw .t { height: 1.8vh; border-radius: 99px; min-width: 4px; }
+  .kw .g { background: #8f8bff; justify-self: end; } .kw .t { background: #ff8cc0; }
+  .legend { display: flex; gap: 18px; font-size: clamp(13px, 1vw, 18px); color: #c9c5ec; }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .themes { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+  .themes span { background: #332f7a; border-radius: 99px; padding: 8px 18px; font-size: clamp(16px, 1.5vw, 26px); font-weight: 700; }
 </style>
 </head>
 <body>
@@ -69,7 +78,7 @@
 </div>
 <script type="module">
 import { BOOTHS, PROGRAM, SIGNALS, sessionAt } from './js/data.js';
-import { computeMatches } from './js/match.js';
+import { computeMatches, networkStats, themeTables } from './js/match.js';
 import { call, isPractice, seedDemo } from './js/api.js';
 
 const main = document.getElementById('main');
@@ -103,10 +112,30 @@ function feed() {
 const h = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 let data = { profiles: [], signals: [], revealed: false };
 
+// 가진 것(보라)·필요한 것(분홍): 필요한 사람이 많은 키워드부터
+function network(ns) {
+  const box = h('div', 'net');
+  box.append(h('h2', null, '가진 것 · 필요한 것 네트워크'));
+  const lg = h('div', 'legend'); const a = h('span', null, '가진 사람'), b = h('span', null, '필요한 사람');
+  a.prepend(Object.assign(h('i'), { style: 'background:#8f8bff' })); b.prepend(Object.assign(h('i'), { style: 'background:#ff8cc0' }));
+  lg.append(a, b); box.append(lg);
+  const top = ns.keywords.filter((x) => x.give || x.take).sort((x, y) => (y.take + y.give) - (x.take + x.give)).slice(0, 6);
+  const max = Math.max(1, ...top.map((x) => Math.max(x.give, x.take)));
+  for (const x of top) {
+    const row = h('div', 'kw'); const g = h('span', 'g'), t = h('span', 't');
+    g.style.width = (x.give / max * 100) + '%'; t.style.width = (x.take / max * 100) + '%';
+    g.title = `가진 사람 ${x.give}`; t.title = `필요한 사람 ${x.take}`;
+    row.append(h('span', null, `${x.k}  ${x.give}·${x.take}`), g, t); box.append(row);
+  }
+  if (!top.length) box.append(h('p', 'small', '내 정보에서 가진 것과 필요한 것을 고르면 여기에 나타나요.'));
+  return box;
+}
+
 function draw() {
   const m = computeMatches(data.profiles, data.signals);
+  const ns = networkStats(data.profiles);
   const nums = h('div', 'nums');
-  const stats = [[data.profiles.length, '참여자'], [data.signals.length, '보낸 시그널']];
+  const stats = [[data.profiles.length, '참여자'], [data.signals.length, '부스 시그널'], [ns.links, '연결 가능'], [ns.mutualPairs, '서로 주고받는 짝']];
   if (data.revealed) stats.push([m.pairs.length, 'MATCH']); // 공개 전에는 MATCH 수를 숨긴다
   for (const [n, l] of stats) {
     const d = h('div'); d.append(h('b', null, n), h('span', null, l)); nums.append(d);
@@ -121,7 +150,7 @@ function draw() {
       row.append(h('span', null, byId[c.booth].short), track, h('span', 'n', c.count));
       bars.append(row);
     }
-    const left = h('div', 'sec'); left.append(h('p', 'big-q', '시그널이 닿았을까요?'), bars);
+    const left = h('div', 'sec'); left.append(h('p', 'big-q', '시그널이 닿았을까요?'), bars, network(ns));
     const live = h('div', 'live'); live.append(left, feed());
     parts.push(live);
   } else {
@@ -134,7 +163,13 @@ function draw() {
     if (!m.pairs.length) grid.append(h('p', 'hot', '아직 서로 보낸 공동체가 없어요. 모두 오픈 테이블에서 만나요!'));
     parts.push(grid);
     if (m.hot.length) parts.push(h('p', 'hot', 'HOT SIGNAL!  ' + m.hot.map((id) => byId[id].name).join(', ')));
-    parts.push(h('p', 'small', '그 밖의 분들은 오픈 테이블에서 만나요. 내 자리는 휴대폰 [결과] 탭에서 볼 수 있어요.'));
+    const { themes } = themeTables(data.profiles);
+    if (themes.length) {
+      const th = h('div', 'themes'); th.append(h('h2', null, '오픈 테이블 주제'));
+      themes.forEach((t, i) => th.append(h('span', null, `${String.fromCharCode(65 + i)} · ${t}`)));
+      parts.push(th);
+    }
+    parts.push(h('p', 'small', '그 밖의 분들은 필요한 것 주제별 오픈 테이블에서 만나요. 내 자리와 연결될 사람은 휴대폰 [연결] 탭에서 볼 수 있어요.'));
   }
   main.replaceChildren(...parts);
 }

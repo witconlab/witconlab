@@ -58,13 +58,14 @@ function mock(action, body) {
 
 // 연습 모드에서 화면을 둘러보기 위한 예시 자료 (실제 참여자가 아님)
 export function seedDemo() {
-  const kw = ['안전·재난 교육', '생활수리', '책·독서 모임', '모임 공간', '강사·전문가 연결', '생태·환경', '돌봄', '사진·영상 기록'];
-  const orgs = ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'other'];
+  const kw = ['안전·재난 교육', '생활수리', '홍보물·디자인', '모임·활동 공간', '강사·전문가 연결', '공모사업·예산 정보', '돌봄(아이·어르신)', '사진·영상 기록'];
+  const orgs = ['b1', 'b2', 'b3', 'b4', 'b5', 'b6', 'public'];
   const kinds = ['curious', 'learn', 'together', 'share'];
   const db = mockDb();
   for (let i = 0; i < 14; i++) {
     db.profiles = db.profiles.filter((p) => p.id !== 'demo' + i).concat({
-      id: 'demo' + i, name: '예시 참여자 ' + (i + 1), org: orgs[i % 7], group: (i % 6) + 1, give: [kw[i % 8]], take: [kw[(i + 3) % 8]] });
+      id: 'demo' + i, name: '예시 참여자 ' + (i + 1), org: orgs[i % 7], group: 1, aff: orgs[i % 7] === 'public' ? '북구 주민' : '',
+      give: [kw[i % 8], kw[(i + 6) % 8]], take: [kw[(i + 3) % 8]], giveNote: i % 4 === 0 ? '토요일 오전에 함께할 수 있어요' : '' });
   }
   const to = ['b5', 'b1', 'b4', 'b2', 'b6', 'b1', 'b1', 'b3', 'b1', 'b5', 'b2', 'b4', 'b3'];
   const from = [0, 4, 1, 3, 2, 6, 7, 8, 9, 11, 12, 13, 5];

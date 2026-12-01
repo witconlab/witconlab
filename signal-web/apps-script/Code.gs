@@ -5,7 +5,7 @@
  */
 
 var BOOTHS = ['b1', 'b2', 'b3', 'b4', 'b5', 'b6'];
-var ORGS = BOOTHS.concat(['other']);
+var ORGS = BOOTHS.concat(['other', 'public']); // public: 공동체 없이 개인으로 온 참여자
 var KINDS = ['curious', 'learn', 'together', 'share'];
 var CACHE_SEC = 5; // 60명이 동시에 새로고침해도 시트를 매번 읽지 않게
 
@@ -13,7 +13,7 @@ function setup() {
   var props = PropertiesService.getScriptProperties();
   if (props.getProperty('SHEET_ID')) { Logger.log('이미 설치됨: ' + props.getProperty('SHEET_ID')); return; }
   var ss = SpreadsheetApp.create('SIGNAL 행사 데이터');
-  ss.getSheets()[0].setName('profiles').appendRow(['id', 'name', 'org', 'group', 'give', 'take', 'updatedAt']);
+  ss.getSheets()[0].setName('profiles').appendRow(['id', 'name', 'org', 'group', 'give', 'take', 'updatedAt', 'aff', 'giveNote', 'takeNote']);
   ss.insertSheet('signals').appendRow(['from', 'to', 'kind', 'msg', 'at']);
   props.setProperty('SHEET_ID', ss.getId());
   props.setProperty('REVEALED', '0');
@@ -75,7 +75,8 @@ function state_() {
   if (hit) return JSON.parse(hit);
   var profiles = rows_('profiles').map(function (r) {
     return { id: String(r[0]), name: String(r[1]), org: String(r[2]), group: Number(r[3]) || 0,
-      give: r[4] ? String(r[4]).split('|') : [], take: r[5] ? String(r[5]).split('|') : [] };
+      give: r[4] ? String(r[4]).split('|') : [], take: r[5] ? String(r[5]).split('|') : [],
+      aff: String(r[7] || ''), giveNote: String(r[8] || ''), takeNote: String(r[9] || '') };
   });
   var signals = rows_('signals').map(function (r) {
     return { from: String(r[0]), to: String(r[1]), kind: String(r[2]), msg: String(r[3]) };
@@ -95,7 +96,8 @@ function join_(p) {
   var name = str_(p.name, 20).trim();
   if (!name) throw new Error('이름을 적어 주세요.');
   var group = Math.max(1, Math.min(6, Number(p.group) || 1));
-  var row = [id, name, org, group, list_(p.give).join('|'), list_(p.take).join('|'), new Date()];
+  var row = [id, name, org, group, list_(p.give).join('|'), list_(p.take).join('|'), new Date(),
+    str_(p.aff, 30).trim(), str_(p.giveNote, 60).trim(), str_(p.takeNote, 60).trim()];
   var sh = sheet_('profiles');
   var ids = sh.getRange(1, 1, sh.getLastRow(), 1).getValues();
   for (var i = 1; i < ids.length; i++) {

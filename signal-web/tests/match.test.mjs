@@ -1,7 +1,7 @@
 // node signal-web/tests/match.test.mjs
 import assert from 'node:assert/strict';
-import { route, currentStop, computeMatches } from '../js/match.js';
-import { BOOTHS } from '../js/data.js';
+import { route, currentStop, computeMatches, connections, networkStats, themeTables } from '../js/match.js';
+import { BOOTHS, KEYWORDS } from '../js/data.js';
 
 // 같은 시간대에 두 조가 같은 부스에 있지 않다
 const routes = [1, 2, 3, 4, 5, 6].map((g) => route(g));
@@ -47,4 +47,28 @@ assert.equal(other.table, null);
 assert.equal(other.sent[0].match, false);
 assert.ok(other.fits.some((f) => f.booth === 'b1') && other.fits.some((f) => f.person === 'u2'));
 assert.equal(BOOTHS.length, 6);
+// 부스가 가진 것은 모두 키워드 목록에 있다 (매칭에 쓰이므로)
+for (const b of BOOTHS) for (const k of b.give) assert.ok(KEYWORDS.includes(k), k);
+
+// 사람 사이 Give·Take: 일반 참여자(public)도 같이 연결된다
+const Q = [
+  { id: 'a', name: '공간 있는 분', org: 'public', give: ['모임·활동 공간'], take: ['홍보물·디자인'] },
+  { id: 'b', name: '디자이너', org: 'other', give: ['홍보물·디자인'], take: ['모임·활동 공간'] },
+  { id: 'c', name: '신안동1', org: 'b1', give: [], take: ['모임·활동 공간', '생활수리'] },
+  { id: 'd', name: '신안동2', org: 'b1', give: ['모임·활동 공간'], take: [] },
+];
+const ca = connections(Q, 'a');
+assert.equal(ca[0].person, 'b'); assert.equal(ca[0].mutual, true);   // 서로 주고받는 짝이 먼저
+assert.ok(ca.some((x) => x.person === 'c' && x.iGive[0] === '모임·활동 공간'));
+const cc = connections(Q, 'c');
+assert.ok(!cc.some((x) => x.person === 'd'));                          // 같은 부스 공동체 사람은 빼기
+assert.ok(cc.some((x) => x.booth === 'b5') === false && cc.some((x) => x.person === 'a'));
+const ns = networkStats(Q);
+assert.equal(ns.mutualPairs, 1);
+assert.equal(ns.keywords.find((x) => x.k === '모임·활동 공간').take, 2);
+const tt = themeTables(Q, 2);
+assert.equal(tt.themes[0], '모임·활동 공간');
+assert.equal(tt.themeOf(Q[0]), '홍보물·디자인');
+// 'public'은 부스 공동체로 세지 않는다
+assert.equal(computeMatches(Q, [{ from: 'a', to: 'b1', kind: 'curious' }]).personal('a').table, null);
 console.log('match tests ok');
