@@ -1,6 +1,18 @@
 // 서버 연결. API_URL이 'mock'이면 이 기기의 localStorage에만 저장하는 연습 모드.
 // 실제 행사 전에 Apps Script 웹 앱 주소로 바꾼다 (SETUP.md).
-export const API_URL = 'https://script.google.com/macros/s/AKfycbyGa7PxA4dKxaWtcUFT20BtNP-ttNj-Qmdu9dQOX7VcvRnTysXYaOpPbmjz6crSZ-2I/exec';
+const SERVER_URL = 'https://script.google.com/macros/s/AKfycbyGa7PxA4dKxaWtcUFT20BtNP-ttNj-Qmdu9dQOX7VcvRnTysXYaOpPbmjz6crSZ-2I/exec';
+// 시연용: 주소 끝에 ?practice 를 붙이면 이 브라우저만 연습 모드(실제 시트에 안 쌓임), ?live 로 되돌린다.
+// 같은 브라우저의 다른 탭(참여자 화면·라이브월)도 함께 연습 모드가 된다.
+const PRACTICE_KEY = 'signal.practice';
+function practiceFlag() {
+  try {
+    const q = new URLSearchParams(location.search);
+    if (q.has('practice')) localStorage.setItem(PRACTICE_KEY, '1');
+    if (q.has('live')) localStorage.removeItem(PRACTICE_KEY);
+    return localStorage.getItem(PRACTICE_KEY) === '1';
+  } catch (e) { return false; }
+}
+export const API_URL = globalThis.location && practiceFlag() ? 'mock' : SERVER_URL;
 
 const DB_KEY = 'signal.db';
 const ME_KEY = 'signal.me';
