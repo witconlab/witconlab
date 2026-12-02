@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2강 AI 활용 사전 설문 · 마을을 움직이는 힘</title>
+<meta name="description" content="2026 주민자치 실전 학습과정 2강(AI 활용) 사전 설문">
+<meta property="og:title" content="2강 AI 활용 사전 설문">
+<meta property="og:description" content="1분이면 끝나요. 12월 7일(월) 수업을 여러분에게 맞추는 데 씁니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+  :root { --ink:#14306B; --body:#3D4F6B; --blue:#1E6BE6; --green:#17945A; --cyan:#4AD4E2; --yellow:#F7D94C; --line:#BFE6EE; --white:#FCFEFD; --err:#C2410C; }
+  * { box-sizing:border-box; margin:0; }
+  body { font-family:'Noto Sans KR', sans-serif; color:var(--ink); word-break:keep-all; min-height:100vh;
+         background:linear-gradient(180deg,#D8F1FA 0%,#EEF9F1 50%,#E2F4D9 100%) fixed; }
+  .wrap { max-width:560px; margin:0 auto; padding:28px 16px 56px; }
+  .top { display:inline-flex; border:2px solid var(--ink); border-radius:30px; overflow:hidden; background:var(--white); font-weight:900; font-size:14px; }
+  .top span { padding:5px 12px; } .top .c { background:var(--cyan); border-left:2px solid var(--ink); }
+  h1 { font-family:'Black Han Sans', sans-serif; font-weight:400; font-size:40px; line-height:1.15; margin-top:14px;
+       text-shadow:2px 0 #FCFEFD,-2px 0 #FCFEFD,0 2px #FCFEFD,0 -2px #FCFEFD,0 6px 12px rgba(20,48,107,.18); }
+  h1 .g { color:var(--green); } h1 .b { color:var(--blue); }
+  .lead { margin-top:12px; font-size:16px; line-height:1.65; color:var(--body); }
+  .lead b { color:var(--ink); }
+  .meta { display:inline-block; margin-top:12px; font-size:14px; font-weight:700; background:var(--yellow); border:2px solid var(--ink); border-radius:20px; padding:3px 12px; }
+
+  form { margin-top:24px; display:flex; flex-direction:column; gap:14px; }
+  fieldset, .q { border:2px solid var(--line); background:var(--white); border-radius:20px; padding:18px 16px; box-shadow:0 6px 16px rgba(20,48,107,.07); }
+  legend, .q > label.t { float:left; width:100%; font-size:17px; font-weight:900; line-height:1.4; margin-bottom:12px; padding:0; }
+  .num { display:inline-block; min-width:26px; height:26px; line-height:26px; text-align:center; border-radius:13px; background:var(--blue); color:var(--white); font-size:14px; margin-right:6px; }
+  .opt-tag { font-size:13px; font-weight:500; color:var(--body); margin-left:4px; }
+  .hint { clear:both; font-size:14px; color:var(--body); margin:-4px 0 10px; }
+  .choices { clear:both; display:flex; flex-direction:column; gap:8px; }
+  .choice { position:relative; display:flex; align-items:center; gap:10px; min-height:48px; padding:10px 14px; border:2px solid #DCEBF2; border-radius:14px; font-size:16px; cursor:pointer; background:#F7FBFD; }
+  .choice input { width:22px; height:22px; accent-color:var(--blue); flex:none; }
+  .choice:has(input:checked) { border-color:var(--blue); background:#EAF2FF; font-weight:700; }
+  .choice:has(input:focus-visible) { outline:3px solid var(--cyan); outline-offset:2px; }
+  input[type=text], textarea { clear:both; display:block; width:100%; font:inherit; font-size:16px; color:var(--ink); border:2px solid #DCEBF2; border-radius:14px; padding:12px 14px; background:#F7FBFD; }
+  textarea { min-height:96px; resize:vertical; line-height:1.55; }
+  input[type=text]:focus, textarea:focus { outline:none; border-color:var(--blue); background:var(--white); }
+  .other { margin-top:8px; }
+  .err { clear:both; display:none; color:var(--err); font-size:14px; font-weight:700; margin-top:8px; }
+  .invalid .err { display:block; } .invalid { border-color:#F3B49A; }
+  .hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+
+  .submit { margin-top:6px; min-height:56px; font:inherit; font-size:18px; font-weight:900; color:var(--ink); background:var(--yellow); border:2px solid var(--ink); border-radius:30px; box-shadow:0 5px 0 rgba(20,48,107,.25); cursor:pointer; }
+  .submit:active { transform:translateY(3px); box-shadow:0 2px 0 rgba(20,48,107,.25); }
+  .submit[disabled] { opacity:.6; cursor:wait; }
+  .status { font-size:15px; font-weight:700; color:var(--err); text-align:center; min-height:1.5em; }
+  .privacy { font-size:13px; color:var(--body); text-align:center; line-height:1.6; }
+
+  .done { display:none; margin-top:24px; background:var(--white); border:2px solid var(--line); border-radius:24px; padding:24px 18px; box-shadow:0 6px 16px rgba(20,48,107,.07); }
+  .done h2 { font-size:28px; font-weight:900; color:var(--green); }
+  .done p { margin-top:10px; font-size:16px; line-height:1.65; color:var(--body); }
+  .todo { margin-top:16px; background:#FFF8D6; border:2px solid var(--yellow); border-radius:16px; padding:14px 16px; }
+  .todo h3 { font-size:16px; font-weight:900; }
+  .todo ol { margin-top:8px; padding-left:20px; font-size:15px; line-height:1.75; color:var(--ink); }
+  .stores { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .stores a { flex:1; min-width:140px; text-align:center; font-size:15px; font-weight:700; color:var(--white); background:var(--blue); border-radius:12px; padding:11px 8px; text-decoration:none; }
+  body.sent form { display:none; } body.sent .done { display:block; }
+  .foot { margin-top:28px; text-align:center; font-size:13px; color:var(--body); }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top"><span>마을을 움직이는 힘</span><span class="c">2강 사전 설문</span></div>
+  <h1><span class="g">AI 활용</span> 수업,<br>여러분께 <span class="b">맞춰</span> 준비할게요</h1>
+  <p class="lead">1분이면 끝나요. <b>1강에서 나눈 고민</b>과 평소 활동에서 손이 많이 가는 일을 알려주시면, 그걸로 직접 실습할 수 있게 준비하겠습니다.</p>
+  <p class="meta">12월 7일(월) 오전 10시 · 휴대폰으로 실습해요</p>
+
+  <form id="f" novalidate>
+    <div class="q">
+      <label class="t" for="name"><span class="num">1</span>이름 또는 별칭<span class="opt-tag">(선택)</span></label>
+      <input type="text" id="name" name="name" maxlength="30" autocomplete="name" placeholder="예: 김마을">
+    </div>
+
+    <fieldset data-required>
+      <legend><span class="num">2</span>AI(챗GPT 같은 것)를 써본 적 있으세요?</legend>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="experience" value="처음이에요">처음이에요</label>
+        <label class="choice"><input type="radio" name="experience" value="몇 번 해봤어요">몇 번 해봤어요</label>
+        <label class="choice"><input type="radio" name="experience" value="가끔 써요">가끔 써요</label>
+        <label class="choice"><input type="radio" name="experience" value="자주 써요">자주 써요</label>
+      </div>
+      <p class="err">하나를 골라주세요.</p>
+    </fieldset>
+
+    <fieldset data-required>
+      <legend><span class="num">3</span>쓰시는 휴대폰은요?</legend>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="phone" value="갤럭시(안드로이드)">갤럭시 (안드로이드)</label>
+        <label class="choice"><input type="radio" name="phone" value="아이폰">아이폰</label>
+        <label class="choice"><input type="radio" name="phone" value="잘 모르겠어요">잘 모르겠어요</label>
+      </div>
+      <p class="err">하나를 골라주세요.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend><span class="num">4</span>휴대폰에 깔려 있는 AI 앱이 있나요?</legend>
+      <p class="hint">해당하는 것을 모두 골라주세요.</p>
+      <div class="choices">
+        <label class="choice"><input type="checkbox" name="apps" value="ChatGPT">ChatGPT (챗GPT)</label>
+        <label class="choice"><input type="checkbox" name="apps" value="Gemini">Gemini (제미나이)</label>
+        <label class="choice"><input type="checkbox" name="apps" value="Claude">Claude (클로드)</label>
+        <label class="choice"><input type="checkbox" name="apps" value="뤼튼">뤼튼</label>
+        <label class="choice"><input type="checkbox" name="apps" value="없음" data-none>없어요 / 모르겠어요</label>
+      </div>
+    </fieldset>
+
+    <fieldset data-required>
+      <legend><span class="num">5</span>활동하면서 시간이 가장 많이 드는 일은?</legend>
+      <p class="hint">해당하는 것을 모두 골라주세요.</p>
+      <div class="choices">
+        <label class="choice"><input type="checkbox" name="tasks" value="공문·보고서 쓰기">공문·보고서 쓰기</label>
+        <label class="choice"><input type="checkbox" name="tasks" value="회의록 정리">회의록 정리</label>
+        <label class="choice"><input type="checkbox" name="tasks" value="홍보물·공지문 만들기">홍보물·공지문 만들기</label>
+        <label class="choice"><input type="checkbox" name="tasks" value="사업계획서·지원사업 신청서">사업계획서·지원사업 신청서</label>
+        <label class="choice"><input type="checkbox" name="tasks" value="정산·증빙 서류">정산·증빙 서류</label>
+        <label class="choice"><input type="checkbox" name="tasks" value="주민 의견 모으고 정리하기">주민 의견 모으고 정리하기</label>
+        <label class="choice"><input type="checkbox" name="tasks" value="기타" data-other="tasksOther">기타</label>
+      </div>
+      <input type="text" class="other" id="tasksOther" name="tasksOther" maxlength="100" placeholder="어떤 일인지 적어주세요" hidden>
+      <p class="err">하나 이상 골라주세요.</p>
+    </fieldset>
+
+    <div class="q" data-required>
+      <label class="t" for="concern"><span class="num">6</span>1강에서 나눈 내 고민을 한 줄로 적어주세요</label>
+      <p class="hint">2강에서 이 고민으로 사업 아이디어를 함께 만들어 봐요.</p>
+      <textarea id="concern" name="concern" maxlength="500" placeholder="예: 마을 회의에 젊은 사람들이 잘 안 와요"></textarea>
+      <p class="err">한 줄만 적어주셔도 돼요.</p>
+    </div>
+
+    <div class="q">
+      <label class="t" for="wish"><span class="num">7</span>2강에서 꼭 해보고 싶은 것<span class="opt-tag">(선택)</span></label>
+      <textarea id="wish" name="wish" maxlength="500" placeholder="예: 지원사업 신청서 초안을 AI로 써보고 싶어요"></textarea>
+    </div>
+
+    <div class="hp" aria-hidden="true"><label>비워두세요 <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+    <button class="submit" type="submit">설문 보내기</button>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+    <p class="privacy">응답은 2강 수업 준비에만 쓰고, 과정이 끝나면 지웁니다.</p>
+  </form>
+
+  <section class="done" aria-live="polite">
+    <h2>고맙습니다!</h2>
+    <p>보내주신 고민으로 실습을 준비할게요. 12월 7일(월) 오전 10시, 광주여성기업종합지원센터 3층 교육실에서 만나요.</p>
+    <div class="todo">
+      <h3>수업 전에 하나만 부탁드려요</h3>
+      <ol>
+        <li>휴대폰에 <b>ChatGPT 앱</b>을 설치해 주세요.</li>
+        <li>앱을 열어 구글이나 카카오 계정 등으로 <b>로그인</b>까지 해두세요.</li>
+        <li>휴대폰을 <b>충전</b>해서 오세요.</li>
+      </ol>
+      <div class="stores">
+        <a href="https://play.google.com/store/apps/details?id=com.openai.chatgpt" target="_blank" rel="noopener">갤럭시 · 플레이스토어</a>
+        <a href="https://apps.apple.com/app/chatgpt/id6448311069" target="_blank" rel="noopener">아이폰 · 앱스토어</a>
+      </div>
+    </div>
+  </section>
+
+  <p class="foot">2026 주민자치 실전 학습과정 · 위트콘텐츠연구소</p>
+</main>
+
+<script>
+// 응답 저장 주소: apps-script/Code.gs 를 웹 앱으로 배포한 뒤 받은 /exec 주소를 넣는다.
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbzyUalkTRZYR_XhCbU664WeDPhOto33lIhOUgRpgp3mMFRvmWZBeqlMHj3QWI2iiDEe/exec';
+
+const form = document.getElementById('f');
+const statusEl = document.getElementById('status');
+
+// '기타' 고르면 입력칸 보이기, '없어요' 고르면 다른 앱 체크 해제
+form.addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.dataset.other) {
+    const box = document.getElementById(t.dataset.other);
+    box.hidden = !t.checked;
+    if (t.checked) box.focus();
+  }
+  if (t.name === 'apps') {
+    const none = form.querySelector('[name=apps][data-none]');
+    if (t === none && t.checked) form.querySelectorAll('[name=apps]:not([data-none])').forEach(x => x.checked = false);
+    else if (t !== none && t.checked) none.checked = false;
+  }
+  const block = t.closest('[data-required]');
+  if (block) block.classList.remove('invalid');
+});
+form.addEventListener('input', (e) => { const b = e.target.closest('[data-required]'); if (b) b.classList.remove('invalid'); });
+
+function collect() {
+  const fd = new FormData(form);
+  const tasks = fd.getAll('tasks');
+  const other = (fd.get('tasksOther') || '').trim();
+  return {
+    name: (fd.get('name') || '').trim(),
+    experience: fd.get('experience') || '',
+    phone: fd.get('phone') || '',
+    apps: fd.getAll('apps').join(', '),
+    tasks: tasks.map(v => v === '기타' && other ? '기타: ' + other : v).join(', '),
+    concern: (fd.get('concern') || '').trim(),
+    wish: (fd.get('wish') || '').trim(),
+    website: fd.get('website') || '',
+  };
+}
+
+function validate(d) {
+  const bad = [];
+  const blocks = form.querySelectorAll('[data-required]');
+  const empty = [!d.experience, !d.phone, !d.tasks, !d.concern];
+  blocks.forEach((b, i) => { b.classList.toggle('invalid', empty[i]); if (empty[i]) bad.push(b); });
+  return bad;
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const data = collect();
+  const bad = validate(data);
+  if (bad.length) {
+    statusEl.textContent = '빠진 문항이 있어요.';
+    bad[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  const btn = form.querySelector('.submit');
+  btn.disabled = true; btn.textContent = '보내는 중…'; statusEl.textContent = '';
+  try {
+    if (ENDPOINT.startsWith('PASTE')) throw new Error('저장 주소가 아직 연결되지 않았어요.');
+    // Content-Type 을 지정하지 않아 text/plain 단순 요청으로 보낸다 (Apps Script CORS 사전 요청 회피)
+    const res = await fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(data) });
+    const out = await res.json();
+    if (!out.ok) throw new Error(out.error || '저장하지 못했어요.');
+    document.body.classList.add('sent');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (err) {
+    statusEl.textContent = '전송에 실패했어요. 잠시 뒤 다시 눌러주세요. (' + err.message + ')';
+    btn.disabled = false; btn.textContent = '설문 보내기';
+  }
+});
+</script>
+</body>
+</html>
