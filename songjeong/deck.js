@@ -21,6 +21,15 @@
     el.textContent = (joinUrl + (el.dataset.url || '')).replace(/^https?:\/\//, '').replace(/\/$/, '');
   });
 
+  // 새 사진이 아직 없으면 예전 사진으로 대신 보이기
+  document.querySelectorAll('img[data-fallback]').forEach(function (img) {
+    img.addEventListener('error', function () {
+      if (img.dataset.fallback && img.getAttribute('src') !== img.dataset.fallback) img.src = img.dataset.fallback;
+    }, { once: true });
+    // 스크립트보다 먼저 실패한 경우
+    if (img.complete && img.naturalWidth === 0) img.src = img.dataset.fallback;
+  });
+
   // 아직 없는 이미지는 '넣을 자리'로 표시
   document.querySelectorAll('img[data-slot]').forEach(function (img) {
     img.addEventListener('error', function () {
