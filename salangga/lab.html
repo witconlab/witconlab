@@ -339,10 +339,11 @@ function paintEditPhotos(){
   $('photoHint').textContent=editPhotos.length?'사진을 누르면 빼요. 최대 3장.':'밝은 창가, 무늬 없는 배경에서 찍으면 좋아요. 사진은 줄여서 올려요.';
 }
 function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const M=1000;let w=im.naturalWidth,h=im.naturalHeight;const s=Math.min(1,M/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);let q=.78,d=c.toDataURL('image/jpeg',q);while(d.length>560000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q);}res(d.split(',')[1]);};im.onerror=rej;im.src=fr.result;};fr.onerror=rej;fr.readAsDataURL(file);});}
-$('fPhoto').onchange=async e=>{
-  const files=[...e.target.files].slice(0,3-editPhotos.length);
-  for(const f of files){try{editPhotos.push({id:null,data:await shrink(f)});}catch(err){$('saveStatus').className='status err';$('saveStatus').textContent='사진을 읽지 못했어요. 다른 사진으로 해 보세요.';}}
-  e.target.value='';paintEditPhotos();
+let photoWork=Promise.resolve();
+$('fPhoto').onchange=e=>{
+  const files=[...e.target.files].slice(0,3-editPhotos.length);e.target.value='';
+  $('photoHint').textContent='사진 준비 중…';
+  photoWork=photoWork.then(async()=>{for(const f of files){try{editPhotos.push({id:null,data:await shrink(f)});}catch(err){$('saveStatus').className='status err';$('saveStatus').textContent='사진을 읽지 못했어요. 다른 사진으로 해 보세요.';}}paintEditPhotos();});
 };
 $('save').onclick=async()=>{
   const s=$('saveStatus');
@@ -351,6 +352,7 @@ $('save').onclick=async()=>{
   if(!edit.name){s.className='status err';s.textContent='상품 이름은 꼭 적어 주세요.';return;}
   $('save').disabled=true;s.className='status';
   try{
+    s.textContent='사진 준비 중…';await photoWork; // 사진을 고르자마자 눌러도 사진이 빠지지 않게
     const ids=[];
     for(let i=0;i<editPhotos.length;i++){const ph=editPhotos[i];if(ph.data){s.textContent='사진 올리는 중… ('+(i+1)+'/'+editPhotos.length+')';const pid=edit.id+'_'+rid('');await put({photo:pid,data:ph.data});photoCache[pid]=Promise.resolve('data:image/jpeg;base64,'+ph.data);ph.id=pid;delete ph.data;}ids.push(ph.id);}
     edit.photos=ids;edit.at=edit.at||Date.now();edit.updated=Date.now();
@@ -381,14 +383,16 @@ function paintCompare(){
 
 // ---------- 화면 전환 ----------
 let view='list',arg='';
-function route(){
+function route(fromLoad){
   const h=location.hash.replace(/^#/,'');const [v,a]=h.split('/');
   view=['p','r','edit','compare'].includes(v)?v:'list';arg=a||'';
   if(view==='compare'&&!host)view='list';
   $('vList').hidden=view!=='list';$('vDetail').hidden=!(view==='p'||view==='r');$('vEdit').hidden=view!=='edit';$('vCompare').hidden=view!=='compare';
   $('tList').setAttribute('aria-current',String(view==='list'||view==='p'||view==='r')==='true'?'page':'false');
   $('tEdit').setAttribute('aria-current',view==='edit'?'page':'false');$('tCmp').setAttribute('aria-current',view==='compare'?'page':'false');
-  paint(true);window.scrollTo(0,0);
+  // 첫 불러오기가 늦게 끝나도, 이미 쓰고 있는 등록 칸(사진 포함)은 지우지 않아요
+  if(fromLoad===true&&view==='edit'&&edit){return;}
+  paint(true);if(fromLoad!==true)window.scrollTo(0,0);
 }
 function paint(force){
   if(view==='list')paintList();
@@ -400,11 +404,11 @@ function paint(force){
 if(host){$('hostBar').hidden=false;$('tCmp').hidden=false;
   $('stageBtn').onclick=()=>{const on=document.body.classList.toggle('stage');$('stageBtn').setAttribute('aria-pressed',String(on));};
   $('newBtn').onclick=()=>{location.hash='#edit/new';if(view==='edit')paintEdit('');};}
-window.addEventListener('hashchange',route);
+window.addEventListener('hashchange',()=>route());
 let busy=false;
 async function refresh(first){
   if(busy)return;busy=true;
-  try{await loadAll();if(first)route();else if(view==='list'||view==='r'||view==='compare')paint(false);}
+  try{await loadAll();if(first)route(true);else if(view==='list'||view==='r'||view==='compare')paint(false);}
   catch(e){if(first){$('grid').textContent='';$('grid').appendChild(el('p','empty','불러오지 못했어요. 새로고침해 주세요.'));}}
   finally{busy=false;}
 }
