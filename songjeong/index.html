@@ -42,6 +42,11 @@ button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--in
 .votes button.on{background:var(--ink);color:var(--paper)}
 .votes button.on b{color:#F2A65A}
 footer{font-size:13px;color:var(--muted);padding-top:28px}
+/* QR로 특정 질문만 열었을 때: 그 질문만 보이기 */
+body.single h1,body.single .lede,body.single nav,body.single section:not(.on),body.single footer{display:none}
+body.single section.on{border-bottom:0;padding-top:22px}
+.all{display:none;font-size:14px;color:var(--muted);margin-top:18px}
+body.single .all{display:block}
 </style>
 </head>
 <body>
@@ -142,12 +147,24 @@ P(좋은 점), M(아쉬운 점), I(흥미로운 점)를 각각 3가지씩 쓰고
     <p class="msg" data-msg="vote"></p>
   </section>
 
+  <a class="all" href="./">전체 질문 보기</a>
   <footer>위트콘텐츠연구소 · 위서영 — 이 페이지는 클로드 코드로 직접 만들었습니다.</footer>
 </div>
 <script src="config.js"></script>
 <script src="common.js"></script>
 <script>
 (function () {
+  // 주소 끝(#pj, #q1 …)에 해당하는 질문만 보여 주기
+  function only() {
+    var id = location.hash.slice(1);
+    var sec = id && document.getElementById(id);
+    var one = !!(sec && sec.tagName === 'SECTION');
+    document.body.classList.toggle('single', one);
+    document.querySelectorAll('section').forEach(function (s) { s.classList.toggle('on', s === sec); });
+    if (one) window.scrollTo(0, 0);
+  }
+  only();
+  window.addEventListener('hashchange', only);
   if (SJ.DEMO) document.getElementById('demo').hidden = false;
   var nameEl = document.getElementById('name');
   try { nameEl.value = localStorage.getItem('sj-name') || ''; } catch (e) {}
