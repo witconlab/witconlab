@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마을 디자인단 워크숍 VOL.01</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;900&display=swap">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<main id="deck">
+
+<!-- 01 표지 -->
+<section class="s photo">
+  <img class="bg" src="img/cover.jpg" alt="">
+  <div class="shade"></div>
+  <header class="run"><span><b>VOL.01</b> 송정다누리 마을 디자인단 워크숍</span><span>2026. 12. 3.</span></header>
+  <div class="in">
+    <p class="kick">AI · 직접 만든 도구 · 마을 의제</p>
+    <h1>포스트잇을 넘어,<br><span class="hl">AI와 직접 만든 도구</span>로<br>마을 의제 찾기</h1>
+    <p class="lede">학교 현장에서 청소년과 함께하는 마을 의제 발굴</p>
+    <p class="small">위서영 · 위트콘텐츠연구소</p>
+  </div>
+  <p class="credit">사진 · 2026 전남광주 통합특별시 시민주권 정책 공론장</p>
+  <aside>인사. 오늘 2시간 동안 AI 활용 사례와 직접 만든 도구를 보여 드리고, 11월 26일에 배운 ChatGPT 프로젝트로 짧게 실습한다고 안내합니다.</aside>
+</section>
+
+<!-- 02 목차 -->
+<section class="s">
+  <header class="run"><span><b>VOL.01</b> 송정다누리 마을 디자인단</span><span>CONTENTS · <span class="pg"></span></span></header>
+  <div class="in">
+    <p class="kick">CONTENTS</p>
+    <h2>오늘 2시간, 이렇게 흘러갑니다</h2>
+    <div class="toc">
+      <div><p class="t">13:00</p><h3>여는 마당</h3><p class="body">휴대폰으로 함께 적고 바로 보기</p></div>
+      <div><p class="t">13:10</p><h3>AI를 쓰는 마음가짐</h3><p class="body">기술보다 ‘맥락’과 ‘사람’</p></div>
+      <div><p class="t">13:25</p><h3>현장 사례</h3><p class="body">마을 의제 발굴 4단계와 세 곳의 이야기</p></div>
+      <div><p class="t">13:50</p><h3>직접 만드는 도구</h3><p class="body">플랫폼 대신 클로드 코드로 만든 웹앱</p></div>
+      <div><p class="t">14:05</p><h3>짧은 실습</h3><p class="body">ChatGPT 프로젝트로 의견 묶고 다듬기</p></div>
+      <div><p class="t">14:45</p><h3>나눔과 투표</h3><p class="body">2·3차시에 깊이 배울 영역 고르기</p></div>
+    </div>
+  </div>
+  <aside>전체 흐름을 짧게 보여 줍니다. 오늘은 계속 휴대폰으로 참여한다는 점을 미리 알려 둡니다.</aside>
+</section>
+
+<!-- 03 참여 QR -->
+<section class="s ink">
+  <header class="run"><span><b>VOL.01</b> 여는 마당</span><span>JOIN · <span class="pg"></span></span></header>
+  <div class="in">
+    <p class="kick">여는 마당 · 13:00</p>
+    <div class="join">
+      <div class="qr" data-qr=""></div>
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*2)">
+        <h2>휴대폰을 꺼내<br>QR을 찍어 주세요</h2>
+        <p class="lede">오늘은 포스트잇 대신 이 페이지에 적습니다.<br>적은 내용은 바로 이 화면에 올라와요.</p>
+        <p class="url" data-url=""></p>
+        <p class="small">휴대폰 하나면 충분해요 · 이름은 안 써도 됩니다</p>
+      </div>
+    </div>
+  </div>
+  <aside>모두 접속할 때까지 잠시 기다립니다. 노트북 없이 휴대폰으로만 참여합니다. 이 페이지도 클로드 코드로 직접 만들었다는 것은 뒤에서 이야기한다고 살짝 예고합니다.</aside>
+</section>
+
+<!-- 04 LIVE 0 : 프로젝트로 해 본 일 -->
+<section class="s live alt" data-q="pj">
+  <header class="run"><span><b>LIVE</b> 여는 마당</span><span>Q0 · <span class="pg"></span></span></header>
+  <div class="mini"><span>참여 페이지<br><b>01 내 프로젝트</b></span><div class="qr" data-qr="#pj"></div></div>
+  <div class="in top">
+    <p class="count">지금까지 <b>0</b> 개의 이야기</p>
+    <h2>11. 26. 이후, ChatGPT 프로젝트로<br>어떤 일을 해 보셨나요?</h2>
+    <div class="wall"></div>
+  </div>
+  <aside>지난 교육에서 만든 프로젝트로 실제로 해 본 일을 한 줄씩 적습니다. 못 해 봤다면 해 보고 싶은 일을 적어도 됩니다. 올라온 내용을 읽으며 오늘 사례·실습과 연결합니다.</aside>
+</section>
+
+<!-- 05 LIVE 1 -->
+<section class="s live" data-q="q1">
+  <header class="run"><span><b>LIVE</b> 여는 마당</span><span>Q1 · <span class="pg"></span></span></header>
+  <div class="mini"><span>참여 페이지<br><b>02 어려웠던 점</b></span><div class="qr" data-qr="#q1"></div></div>
+  <div class="in top">
+    <p class="count">지금까지 <b>0</b> 개의 이야기</p>
+    <h2>학교에서 의제 발굴 활동을 하며<br>가장 어려웠던 점은?</h2>
+    <div class="wall"></div>
+  </div>
+  <aside>올라온 내용을 읽어 주며 비슷한 어려움을 묶어 봅니다. 부적절한 글은 카드를 클릭하면 이 화면에서만 숨겨집니다. 나온 어려움은 마무리 때 다시 돌아봅니다.</aside>
+</section>
+
+<!-- 05 마음가짐 -->
+<section class="s photo">
+  <img class="bg" src="img/mind.jpg" alt="">
+  <div class="shade"></div>
+  <header class="run"><span><b>VOL.01</b> AI를 쓰는 마음가짐</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <p class="kick">AI를 쓰는 마음가짐</p>
+    <p class="quote">기술보다<br><span class="hl">‘맥락’</span>과 <span class="hl">‘사람’</span></p>
+    <p class="lede">AI는 화려한 결과물을 찍어내는 도구가 아니라,<br>청소년과 주민의 경험, 마을의 이야기를 건져 올리는<br>디지털 보조 도구입니다.</p>
+  </div>
+  <p class="credit">사진 · 2026 전남광주 통합특별시 시민주권 정책 공론장</p>
+  <aside>AI가 대신 의제를 정해 주는 것이 아니라, 사람들의 목소리를 더 잘 듣고 정리하도록 돕는 도구라는 점을 강조합니다.</aside>
+</section>
+
+<!-- 06 세 가지 -->
+<section class="s">
+  <header class="run"><span><b>VOL.01</b> AI를 쓰는 마음가짐</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <h2>마을에서 AI를 쓸 때<br>기억할 세 가지</h2>
+    <div class="cols">
+      <div class="col"><p class="no">01</p><h3>목소리를 건져 올리기</h3><p class="body">AI가 의제를 정하지 않아요. 청소년이 한 말을 놓치지 않고 정리하도록 돕습니다.</p></div>
+      <div class="col"><p class="no">02</p><h3>사라지지 않게 쌓기</h3><p class="body">포스트잇과 종이 보고서로 끝나던 의견을 QR·온라인 지도·디지털 자료로 남겨 마을 자산으로 만듭니다.</p></div>
+      <div class="col"><p class="no">03</p><h3>쉬운 도구부터</h3><p class="body">참여자의 디지털 역량에 맞춰 스마트폰과 웹 브라우저로 바로 쓰는 도구를 연결합니다.</p></div>
+    </div>
+  </div>
+  <aside>현장 경험에서 정리한 세 가지 관점입니다. 기록 부분은 일회성 행사로 끝나던 의견을 다음 활동으로 잇는 데 중요하다고 설명합니다.</aside>
+</section>
+
+<!-- 07 약속 -->
+<section class="s alt">
+  <header class="run"><span><b>VOL.01</b> 청소년과 함께 쓸 때</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <h2>청소년과 함께 쓸 때<br>꼭 지킬 약속</h2>
+    <div class="cols">
+      <div class="col"><p class="no">01</p><h3>개인정보·초상권</h3><p class="body">학생 이름, 학교, 연락처, 얼굴 사진은 AI에 넣지 않아요.</p></div>
+      <div class="col"><p class="no">02</p><h3>AI 답은 확인하기</h3><p class="body">그럴듯한 틀린 정보가 섞일 수 있어요. 마을에 관한 사실은 꼭 다시 확인합니다.</p></div>
+      <div class="col"><p class="no">03</p><h3>학생 말 그대로</h3><p class="body">AI가 다듬기 전의 원래 의견도 함께 남겨, 청소년의 목소리가 사라지지 않게 해요.</p></div>
+    </div>
+  </div>
+  <aside>학교 현장에서 특히 조심할 부분입니다. 학생 의견을 AI에 넣을 때는 이름 없이 의견 문장만 넣도록 안내합니다.</aside>
+</section>
+
+<!-- 08 4단계 -->
+<section class="s photo">
+  <img class="bg" src="img/flow.jpg" alt="">
+  <div class="shade up"></div>
+  <header class="run"><span><b>VOL.01</b> 현장 사례</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <p class="kick">마을 의제 발굴 · 4단계</p>
+    <h2>막연한 아이디어가<br>실행 계획이 되기까지</h2>
+    <div class="cols" style="--n:4">
+      <div class="col"><p class="no">1</p><h3>자료 학습</h3><p class="body">조례·행정계획을 노트북LM에 넣어 ‘우리 동네 정책 챗봇’ 만들기</p></div>
+      <div class="col"><p class="no">2</p><h3>의견 수렴</h3><p class="body">QR로 참여자 의견을 그 자리에서 데이터로</p></div>
+      <div class="col"><p class="no">3</p><h3>숙의</h3><p class="body">AI로 비슷한 의견 묶기, PMI로 좋은 점·아쉬운 점·흥미로운 점 따지기</p></div>
+      <div class="col"><p class="no">4</p><h3>실행 계획</h3><p class="body">배경·목적·추진계획·예산 구조의 계획서 초안</p></div>
+    </div>
+  </div>
+  <p class="credit">사진 · 2026 전남광주 통합특별시 시민주권 정책 공론장</p>
+  <aside>이어서 볼 사례들이 모두 이 4단계를 바탕으로 운영되었습니다. 학교 활동에서는 2·3단계를 청소년과 함께, 1·4단계는 지도자가 준비·정리하는 방식으로 나눌 수 있습니다. 오늘 실습은 3단계를 직접 해 봅니다.</aside>
+</section>
+
+<!-- 09 사례 1 -->
+<section class="s">
+  <header class="run"><span><b>CASE 01</b> 주민자치 공론장</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <div class="split wide">
+      <div class="pics" style="grid-template-columns:1fr 1fr;grid-template-rows:calc(var(--u)*20) calc(var(--u)*17)">
+        <figure style="grid-column:1/3"><img src="img/case1-hall.jpg" alt="공론장 행사장 전경"><figcaption>100인 규모 공론장</figcaption></figure>
+        <figure><img src="img/case1-qr.jpg" alt="테이블 위 AI 정책 공론장 QR 안내판"><figcaption>테이블마다 놓인 QR</figcaption></figure>
+        <figure><img src="img/case1-wall.jpg" alt="의견 벽 앞에서 휴대폰으로 QR을 찍는 참여자"><figcaption>의견 벽과 QR</figcaption></figure>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*1.8)">
+        <p class="kick">CASE 01 · 100인 규모</p>
+        <h2>전남광주<br>자치 공론장</h2>
+        <div class="col"><h3>AI 정책 챗봇</h3><p class="body">관련 자료를 학습시킨 챗봇으로 궁금한 점을 바로 물어봄</p></div>
+        <div class="col"><h3>QR 설문</h3><p class="body">테이블마다 QR을 찍어 의견을 바로 입력</p></div>
+        <div class="col"><h3>PMI 숙의</h3><p class="body">모인 의견의 좋은 점·아쉬운 점·흥미로운 점을 따져 보완점 도출</p></div>
+      </div>
+    </div>
+  </div>
+  <aside>100인 규모에서 정책 챗봇, QR 설문, PMI 숙의를 결합해 운영했습니다. 많은 인원도 짧은 시간에 의견을 모으고 함께 따져 볼 수 있었습니다. 학교에서는 한 학년 단위 활동에 응용할 수 있습니다.</aside>
+</section>
+
+<!-- 10 사례 2 -->
+<section class="s alt">
+  <header class="run"><span><b>CASE 02</b> 마을 의제 발굴</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <div class="split wide">
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*1.8)">
+        <p class="kick">CASE 02 · 2027 마을 의제</p>
+        <h2>화정3동·유덕동<br>주민자치회</h2>
+        <div class="col"><h3>테이블별로 나눠 토의</h3><p class="body">7개 테이블로 나누어 분임 토의를 하고, 테이블마다 나온 의견을 AI로 정리했어요.</p></div>
+        <div class="col"><h3>의견을 액션플랜으로</h3><p class="body">정리한 의제를 ‘누가·언제·무엇을·어떻게’ 실행할지 액션플랜으로 이어 갔어요.</p></div>
+      </div>
+      <div class="pics" style="grid-template-rows:calc(var(--u)*21) calc(var(--u)*17)">
+        <figure><img src="img/case2-group.jpg" alt="화정3동 의제워크숍 단체 사진"><figcaption>화정3동 의제워크숍</figcaption></figure>
+        <figure><img src="img/case2-board.jpg" alt="공원에 세운 주민 의견 포스트잇 보드"><figcaption>골목총회 의견 보드</figcaption></figure>
+      </div>
+    </div>
+  </div>
+  <aside>화정3동과 유덕동 주민자치회에서 2027 마을 의제를 발굴할 때, 7개 테이블 분임 토의 결과를 AI로 정리해 액션플랜까지 도출했습니다. 학교의 모둠 활동과 같은 구조입니다.</aside>
+</section>
+
+<!-- 11 사례 3 -->
+<section class="s">
+  <header class="run"><span><b>CASE 03</b> 현장 모니터링과 정책 제안</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <div class="split wide">
+      <div class="pics" style="grid-template-columns:1fr 1fr;grid-template-rows:calc(var(--u)*38)">
+        <figure><img data-slot src="img/case3-1.jpg" alt="광산구 여성친화도시 시민참여단 교육 사진"></figure>
+        <figure><img data-slot src="img/case3-2.jpg" alt="광산구 여성친화도시 시민참여단 교육 사진"></figure>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*1.8)">
+        <p class="kick">CASE 03 · 시민참여단</p>
+        <h2>광산구·여수시<br>여성친화도시<br>시민참여단</h2>
+        <div class="col"><h3>사진·음성으로 기록</h3><p class="body">스마트폰으로 불편한 곳을 찍고 음성으로 메모</p></div>
+        <div class="col"><h3>틀에 맞춰 정리</h3><p class="body">흩어진 메모를 문제 현황·대상·기대효과로 정리</p></div>
+        <div class="col"><h3>제안서와 카드뉴스</h3><p class="body">행정에 낼 정책 제안서와 시민 공감용 카드뉴스 제작</p></div>
+      </div>
+    </div>
+  </div>
+  <aside>시민참여단이 현장에서 찍은 사진과 음성 메모를 AI로 정리해 정책 제안서와 홍보물을 만든 사례입니다. 청소년이 등굣길과 동네를 걸으며 찾은 문제도 같은 흐름으로 제안까지 이어 갈 수 있습니다.</aside>
+</section>
+
+<!-- 12 청소년과 잇기 -->
+<section class="s alt">
+  <header class="run"><span><b>VOL.01</b> 청소년과 잇기</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <div class="split">
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*1.8)">
+        <p class="kick">찾은 다음에는</p>
+        <h2>의제를 찾고 나서,<br>기록과 콘텐츠로</h2>
+        <div class="col"><h3>북평 꽃대어른학교 · QR 아카이브</h3><p class="body">마을 이야기를 QR로 기록해 누구나 현장에서 볼 수 있게 했어요.</p></div>
+        <div class="col"><h3>AI 그림책 워크숍</h3><p class="body">인터뷰한 이야기를 AI 삽화와 함께 그림책으로 만들었어요.</p></div>
+      </div>
+      <div class="pics" style="grid-template-columns:1fr 1fr;grid-template-rows:calc(var(--u)*34)">
+        <figure style="background:#fff"><img src="img/youth-qr.jpg" alt="북평 꽃대어른학교 영상 갤러리 QR" style="object-fit:contain;padding:12%"></figure>
+        <figure><img src="img/youth-book.jpg" alt="AI로 만든 그림책 삽화"></figure>
+      </div>
+    </div>
+  </div>
+  <aside>찾은 이야기를 기록과 콘텐츠로 남기면 청소년이 더 흥미를 느끼고 다음 활동으로 이어집니다. QR을 직접 찍어 보게 해도 좋습니다.</aside>
+</section>
+
+<!-- 13 직접 만드는 도구 -->
+<section class="s photo">
+  <img class="bg" src="img/tool-venue.jpg" alt="" style="object-position:50% 40%">
+  <div class="shade"></div>
+  <header class="run"><span><b>VOL.01</b> 직접 만드는 도구</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <p class="kick">BUILD · 클로드 코드</p>
+    <p class="quote">플랫폼을 고르는 대신,<br>필요한 도구를<br><span class="hl">직접 만듭니다</span></p>
+    <p class="lede">우리 활동을 클로드 코드에게 말로 설명하면,<br>현장에 꼭 맞는 웹앱이 만들어집니다.</p>
+  </div>
+  <p class="credit">사진 · 2026 광산자치아고라 운영 현장</p>
+  <aside>요즘은 기성 온라인 플랫폼을 고르기보다, 강의와 공론장에 필요한 도구를 클로드 코드로 직접 만들어 쓰고 있다고 소개합니다. 방금 휴대폰으로 적은 페이지도 그렇게 만들었습니다.</aside>
+</section>
+
+<!-- 14 비교 -->
+<section class="s">
+  <header class="run"><span><b>VOL.01</b> 직접 만드는 도구</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <h2>빌려 쓰는 플랫폼과<br>직접 만든 도구</h2>
+    <div class="cols" style="--n:2">
+      <div class="col"><p class="kick" style="color:var(--muted)">빌려 쓰는 플랫폼</p>
+        <p class="body">— 무료로는 인원·기능 제한이 있는 경우가 많아요</p>
+        <p class="body">— 정해진 화면과 순서에 우리 활동을 맞춰야 해요</p>
+        <p class="body">— 결과가 플랫폼 안에 남아 다음 활동으로 옮기기 번거로워요</p>
+      </div>
+      <div class="col"><p class="kick">직접 만든 도구</p>
+        <p class="body">— 주소 하나, QR 하나로 바로 참여해요</p>
+        <p class="body">— 우리 말, 우리 활동 순서 그대로 화면을 짜요</p>
+        <p class="body">— 응답이 우리 스프레드시트에 쌓여 다음 활동에 바로 써요</p>
+        <p class="body">— 필요하면 그날그날 고쳐 쓸 수 있어요</p>
+      </div>
+    </div>
+  </div>
+  <aside>특정 서비스를 깎아내리기보다, 우리 현장에 맞춰 바꿀 수 있다는 점을 중심으로 설명합니다.</aside>
+</section>
+
+<!-- 15 만든 도구들 -->
+<section class="s alt">
+  <header class="run"><span><b>VOL.01</b> 직접 만드는 도구</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <p class="kick">이렇게 만들어 썼어요</p>
+    <h2>실제로 만들어 쓴 도구들</h2>
+    <div class="pics" style="grid-template-columns:2.2fr .8fr 1.6fr;grid-template-rows:calc(var(--u)*31)">
+      <figure style="background:#14181E"><img data-slot src="img/tool-board.jpg" alt="광산자치아고라 실시간 대시보드" style="object-fit:contain"><figcaption>광산자치아고라 · 테이블 의견 실시간 대시보드</figcaption></figure>
+      <figure style="background:#14181E"><img data-slot src="img/tool-phone.jpg" alt="참가자 휴대폰 투표 화면" style="object-fit:contain"><figcaption>참가자 투표 화면</figcaption></figure>
+      <figure><img data-slot src="img/tool-webzine.jpg" alt="청소년 반응형 웹진 화면"><figcaption>청소년 반응형 웹진</figcaption></figure>
+    </div>
+    <p class="small">그리고 오늘 여러분이 휴대폰으로 적은 이 페이지와 지금 보고 있는 발표 화면도 직접 만들었습니다.</p>
+  </div>
+  <aside>각 도구를 어떤 현장에서 썼는지 짧게 이야기합니다. 이미지는 img 폴더의 같은 이름 파일을 바꾸면 교체됩니다.</aside>
+</section>
+
+<!-- 16 만드는 과정 -->
+<section class="s ink">
+  <header class="run"><span><b>VOL.01</b> 직접 만드는 도구</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <h2>이렇게 만들어요</h2>
+    <div class="cols" style="--n:4">
+      <div class="col"><p class="no">01</p><h3>말로 요청하기</h3><p class="body">“참가자가 휴대폰으로 의견을 쓰면 큰 화면에 바로 뜨는 페이지 만들어 줘”</p></div>
+      <div class="col"><p class="no">02</p><h3>화면 보며 고치기</h3><p class="body">글씨 크기, 순서, 질문을 보면서 말로 계속 고쳐요</p></div>
+      <div class="col"><p class="no">03</p><h3>주소 만들기</h3><p class="body">GitHub에 올려 누구나 여는 웹 주소를 만들어요</p></div>
+      <div class="col"><p class="no">04</p><h3>QR로 나누기</h3><p class="body">QR 하나로 참여하고, 응답은 스프레드시트에 쌓여요</p></div>
+    </div>
+  </div>
+  <aside>코딩을 몰라도 말로 설명하고 화면을 보며 고치는 방식이라는 점을 강조합니다. 2·3차시에서 깊이 배울 수 있는 영역(B)으로 연결합니다.</aside>
+</section>
+
+<!-- 17 LIVE 2 -->
+<section class="s live" data-q="q2">
+  <header class="run"><span><b>LIVE</b> 도구 아이디어</span><span>Q2 · <span class="pg"></span></span></header>
+  <div class="mini"><span>참여 페이지<br><b>03 도구 아이디어</b></span><div class="qr" data-qr="#q2"></div></div>
+  <div class="in top">
+    <p class="count">지금까지 <b>0</b> 개의 아이디어</p>
+    <h2>우리 학교 활동에<br>이런 도구가 있으면 좋겠다!</h2>
+    <div class="wall"></div>
+  </div>
+  <aside>올라온 아이디어 중 하나를 골라 클로드 코드로 어떻게 요청할지 함께 말로 바꿔 봅니다.</aside>
+</section>
+
+<!-- 18 실습 안내 -->
+<section class="s photo">
+  <img class="bg" src="img/lab.jpg" alt="">
+  <div class="shade up"></div>
+  <header class="run"><span><b>PRACTICE</b> 짧은 실습 · 40분</span><span><span class="pg"></span></span></header>
+  <div class="mini" style="color:#F6F2EA"><span>프롬프트 복사<br><b>04 실습 프롬프트</b></span><div class="qr" data-qr="#practice"></div></div>
+  <div class="in">
+    <p class="kick">휴대폰 ChatGPT 앱 · 내 프로젝트</p>
+    <h2>학생 의견을 묶고,<br>의제로 다듬어 봐요</h2>
+    <div class="cols" style="--n:4">
+      <div class="col"><p class="no">1</p><h3>지침 넣기</h3><p class="body">프로젝트에 학교 정보와 활동 목적을 지침으로</p></div>
+      <div class="col"><p class="no">2</p><h3>의견 묶기</h3><p class="body">예시 의견을 비슷한 것끼리 묶어 이름 붙이기</p></div>
+      <div class="col"><p class="no">3</p><h3>PMI로 따지기</h3><p class="body">묶은 의제 하나를 좋은 점·아쉬운 점·흥미로운 점으로</p></div>
+      <div class="col"><p class="no">4</p><h3>활동지 초안</h3><p class="body">학교 활동에 바로 쓸 질문지·활동지 만들기</p></div>
+    </div>
+  </div>
+  <p class="credit">사진 · 2026 전남광주 통합특별시 시민주권 정책 공론장</p>
+  <aside>노트북 없이 휴대폰으로 합니다. 참여 페이지 ‘실습 프롬프트’에서 복사해 휴대폰 ChatGPT 앱의 내 프로젝트에 붙여 넣습니다. 강사 화면으로 먼저 시연하고 따라 하게 합니다. 단계마다 약 10분입니다.</aside>
+</section>
+
+<!-- 19 지침 -->
+<section class="s">
+  <header class="run"><span><b>PRACTICE</b> 1 · 프로젝트 지침</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <div class="split" style="grid-template-columns:.8fr 1.4fr">
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*2)">
+        <h2>프로젝트 지침에<br>이렇게 넣어 보세요</h2>
+        <p class="body"><b>역할 → 상황 → 할 일 → 조건</b> 순서로 쓰면 결과가 훨씬 좋아져요.</p>
+        <div style="display:flex;gap:calc(var(--u)*1.4);align-items:center"><div class="qr" data-qr="#practice" style="width:calc(var(--u)*10);height:calc(var(--u)*10);padding:calc(var(--u)*.6)"></div><p class="small">참여 페이지에서<br>복사하기</p></div>
+      </div>
+      <div class="pbox">너는 송정동 ‘마을 디자인단’의 의제 발굴 도우미야.
+[학교명] 학생들이 적은 의견을 주면
+① 비슷한 의견끼리 3~5개로 묶고
+② 묶음마다 이름을 붙이고
+③ 청소년이 이해하기 쉬운 말로 ‘마을 의제’ 한 문장으로 정리해 줘.
+학생의 원래 표현도 함께 보여 주고, 개인정보는 다루지 않아.</div>
+    </div>
+  </div>
+  <aside>대괄호 부분은 실제 학교 이름으로 바꿉니다. 그대로 복사해도 되고 각자 활동에 맞게 고쳐도 됩니다.</aside>
+</section>
+
+<!-- 20 예시 의견 -->
+<section class="s alt">
+  <header class="run"><span><b>PRACTICE</b> 2 · 예시 학생 의견</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <h2>이 의견들을 넣고<br>묶어 달라고 해 보세요</h2>
+    <div class="chips">
+      <p>버스 정류장에 앉을 곳이 없어요</p><p>학교 가는 길 가로등이 너무 어두워요</p>
+      <p>친구들이랑 놀 수 있는 공간이 없어요</p><p>역 주변에 쓰레기가 많아요</p>
+      <p>공원 운동기구가 낡았어요</p><p>자전거 도로가 중간에 끊겨요</p>
+      <p>시장 골목에 차가 많아 위험해요</p><p>공부할 곳이 부족하고 스터디카페는 비싸요</p>
+      <p>마을 행사 소식을 잘 몰라요</p><p>골목 벽화가 다 벗겨졌어요</p>
+    </div>
+    <p class="small">실습용으로 만든 예시 의견입니다 · 참여 페이지 ‘② 예시 학생 의견 묶기’에서 한 번에 복사</p>
+  </div>
+  <aside>실제 학교 활동에서 받은 의견이 있다면 이름을 빼고 그 의견으로 해도 좋습니다.</aside>
+</section>
+
+<!-- 21 PMI -->
+<section class="s">
+  <header class="run"><span><b>PRACTICE</b> 3 · PMI</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <h2>의제 하나를<br>세 가지 눈으로 봐요</h2>
+    <div class="cols">
+      <div class="col"><p class="no">P</p><h3>좋은 점 · Plus</h3><p class="body">해결되면 누구에게, 무엇이 좋아질까?</p></div>
+      <div class="col"><p class="no">M</p><h3>아쉬운 점 · Minus</h3><p class="body">어려운 점, 빠진 사람은 없을까?</p></div>
+      <div class="col"><p class="no">I</p><h3>흥미로운 점 · Interesting</h3><p class="body">새로 알게 된 것, 더 해 볼 아이디어는?</p></div>
+    </div>
+    <div class="pbox" style="font-size:calc(var(--u)*1.45)">“‘등굣길이 어둡다’는 의제를 PMI로 정리하고, 보완할 점 3가지를 청소년 눈높이로 알려 줘.”</div>
+  </div>
+  <aside>AI가 정리한 PMI를 그대로 쓰지 말고 우리가 생각한 것과 비교해 봅니다. 마지막 단계는 이 결과로 학교 활동지 초안을 만드는 것입니다.</aside>
+</section>
+
+<!-- 22 LIVE 3 -->
+<section class="s live alt" data-q="q3">
+  <header class="run"><span><b>LIVE</b> 실습 결과</span><span>Q3 · <span class="pg"></span></span></header>
+  <div class="mini"><span>참여 페이지<br><b>05 실습 결과</b></span><div class="qr" data-qr="#q3"></div></div>
+  <div class="in top">
+    <p class="count">지금까지 <b>0</b> 개의 의제</p>
+    <h2>AI와 함께 다듬은<br>우리의 마을 의제</h2>
+    <div class="wall"></div>
+  </div>
+  <aside>올라온 의제를 한두 개 골라 어떻게 다듬었는지 발표를 부탁합니다.</aside>
+</section>
+
+<!-- 23 투표 -->
+<section class="s live">
+  <header class="run"><span><b>LIVE</b> 2·3차시 투표</span><span>VOTE · <span class="pg"></span></span></header>
+  <div class="mini"><span>참여 페이지<br><b>06 투표</b></span><div class="qr" data-qr="#vote"></div></div>
+  <div class="in top">
+    <p class="count vote-total">지금까지 <b>0</b> 명 투표</p>
+    <h2>2·3차시에 깊이 배우고 싶은 영역은?</h2>
+    <div class="bars" style="margin-top:calc(var(--u)*2)">
+      <div class="bar" data-v="A"><div class="lab"><span><b>A</b>AI로 의견 정리·분석</span><span class="n">0표</span></div><div class="track"><div class="fill"></div></div></div>
+      <div class="bar" data-v="B"><div class="lab"><span><b>B</b>우리 활동에 맞는 웹 도구 만들기</span><span class="n">0표</span></div><div class="track"><div class="fill"></div></div></div>
+      <div class="bar" data-v="C"><div class="lab"><span><b>C</b>마을 기록 콘텐츠 (지도·카드뉴스·그림책)</span><span class="n">0표</span></div><div class="track"><div class="fill"></div></div></div>
+    </div>
+  </div>
+  <aside>투표 결과로 1월 2·3차시 내용을 정하고 일정도 조율합니다. 여는 마당에서 나온 어려움과 연결해 이야기합니다.</aside>
+</section>
+
+<!-- 24 마무리 -->
+<section class="s photo">
+  <img class="bg" src="img/talk.jpg" alt="">
+  <div class="shade"></div>
+  <header class="run"><span><b>VOL.01</b> 마무리</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <p class="quote">AI는 도구,<br>의제는 <span class="hl">청소년의 목소리</span>에서.</p>
+    <p class="lede">수고하셨습니다. 1월에 다시 만나요.</p>
+    <p class="small">위서영 · 위트콘텐츠연구소</p>
+  </div>
+  <p class="credit">사진 · 2026 전남광주 통합특별시 시민주권 정책 공론장</p>
+  <aside>마무리 인사. 1월 일정 조율을 다시 한 번 안내합니다.</aside>
+</section>
+
+</main>
+<div id="bar"></div><div id="pg"></div><div id="mode"></div><div id="notes"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>
