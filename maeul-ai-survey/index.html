@@ -68,9 +68,10 @@
   <p class="meta">12월 7일(월) 오전 10시 · 휴대폰으로 실습해요</p>
 
   <form id="f" novalidate>
-    <div class="q">
-      <label class="t" for="name"><span class="num">1</span>이름 또는 별칭<span class="opt-tag">(선택)</span></label>
+    <div class="q" data-required>
+      <label class="t" for="name"><span class="num">1</span>이름</label>
       <input type="text" id="name" name="name" maxlength="30" autocomplete="name" placeholder="예: 김마을">
+      <p class="err">이름을 적어주세요.</p>
     </div>
 
     <fieldset data-required>
@@ -129,9 +130,10 @@
       <p class="err">한 줄만 적어주셔도 돼요.</p>
     </div>
 
-    <div class="q">
-      <label class="t" for="wish"><span class="num">7</span>2강에서 꼭 해보고 싶은 것<span class="opt-tag">(선택)</span></label>
+    <div class="q" data-required>
+      <label class="t" for="wish"><span class="num">7</span>2강에서 꼭 해보고 싶은 것</label>
       <textarea id="wish" name="wish" maxlength="500" placeholder="예: 지원사업 신청서 초안을 AI로 써보고 싶어요"></textarea>
+      <p class="err">한 줄만 적어주셔도 돼요.</p>
     </div>
 
     <div class="hp" aria-hidden="true"><label>비워두세요 <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -205,7 +207,7 @@ function collect() {
 function validate(d) {
   const bad = [];
   const blocks = form.querySelectorAll('[data-required]');
-  const empty = [!d.experience, !d.phone, !d.tasks, !d.concern];
+  const empty = [!d.name, !d.experience, !d.phone, !d.tasks, !d.concern, !d.wish];
   blocks.forEach((b, i) => { b.classList.toggle('invalid', empty[i]); if (empty[i]) bad.push(b); });
   return bad;
 }
