@@ -21,6 +21,7 @@ h1{font-family:"Noto Serif KR",serif;font-weight:900;font-size:clamp(30px,8vw,48
 .demo{margin-top:14px;font-size:13px;background:#FFF2D6;padding:8px 12px;border-left:3px solid #D89A00}
 .who{margin:26px 0 6px;display:flex;gap:10px;align-items:center;font-size:15px}
 .who input{flex:1}
+.who input.need{border-color:var(--accent);box-shadow:0 0 0 3px rgba(200,54,27,.18)}
 nav{position:sticky;top:0;background:var(--paper);display:flex;gap:6px;overflow-x:auto;padding:10px 0;border-bottom:1px solid var(--line);z-index:5}
 nav a{flex:none;font-size:14px;font-weight:600;color:var(--ink);text-decoration:none;padding:6px 12px;border:1px solid var(--ink);border-radius:99px}
 section{padding:34px 0 10px;border-bottom:1px solid var(--line);scroll-margin-top:56px}
@@ -55,7 +56,7 @@ body.single .all{display:block}
   <h1>포스트잇 대신,<br>여기에 적어 주세요</h1>
   <p class="lede">적은 내용은 앞 화면에 바로 올라갑니다. 실습에 쓸 프롬프트도 여기서 복사할 수 있어요.</p>
   <p class="demo" id="demo" hidden>연습 모드: 응답 저장 주소가 아직 연결되지 않아, 이 기기 안에서만 보입니다.</p>
-  <label class="who">이름<input id="name" maxlength="20" placeholder="이름 또는 별명 (안 써도 돼요)"></label>
+  <label class="who">이름<input id="name" maxlength="20" required autocomplete="name" placeholder="이름을 꼭 적어 주세요"></label>
 
   <nav>
     <a href="#pj">내 프로젝트</a><a href="#q1">어려웠던 점</a><a href="#q2">도구 아이디어</a><a href="#practice">실습 프롬프트</a><a href="#q3">실습 결과</a><a href="#vote">2·3차시 투표</a>
@@ -168,7 +169,15 @@ P(좋은 점), M(아쉬운 점), I(흥미로운 점)를 각각 3가지씩 쓰고
   if (SJ.DEMO) document.getElementById('demo').hidden = false;
   var nameEl = document.getElementById('name');
   try { nameEl.value = localStorage.getItem('sj-name') || ''; } catch (e) {}
-  nameEl.addEventListener('change', function () { try { localStorage.setItem('sj-name', nameEl.value); } catch (e) {} });
+  nameEl.addEventListener('input', function () { nameEl.classList.remove('need'); try { localStorage.setItem('sj-name', nameEl.value); } catch (e) {} });
+  // 이름이 비어 있으면 올리지 않고 이름 칸으로 보내기
+  function needName(q) {
+    if (nameEl.value.trim()) return false;
+    msg(q, '맨 위에 이름을 먼저 적어 주세요.');
+    nameEl.classList.add('need'); nameEl.focus();
+    nameEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return true;
+  }
 
   function msg(q, t) { document.querySelector('[data-msg="' + q + '"]').textContent = t; }
 
@@ -176,6 +185,7 @@ P(좋은 점), M(아쉬운 점), I(흥미로운 점)를 각각 3가지씩 쓰고
     btn.addEventListener('click', async function () {
       var q = btn.dataset.send;
       var ta = document.querySelector('textarea[data-q="' + q + '"]');
+      if (needName(q)) return;
       if (!ta.value.trim()) { msg(q, '내용을 적어 주세요.'); return; }
       btn.disabled = true; msg(q, '올리는 중…');
       try {
@@ -190,6 +200,7 @@ P(좋은 점), M(아쉬운 점), I(흥미로운 점)를 각각 3가지씩 쓰고
 
   document.querySelectorAll('[data-vote]').forEach(function (btn) {
     btn.addEventListener('click', async function () {
+      if (needName('vote')) return;
       msg('vote', '보내는 중…');
       try {
         await SJ.add('vote', btn.dataset.vote, nameEl.value);
