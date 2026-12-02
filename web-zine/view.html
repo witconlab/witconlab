@@ -2,95 +2,20 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>내 진 보기</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
-<link rel="stylesheet" href="css/zine.css">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>잠시 공개를 멈췄어요</title>
 <style>
-.vw-body { background: #3a3530; color: var(--cream); padding: 0; overflow: hidden; }
-.vw { display: flex; flex-direction: column; height: 100vh; height: calc(100dvh - var(--practice-h, 0px)); padding: env(safe-area-inset-top) var(--gutter) env(safe-area-inset-bottom); }
-.vw-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 0; min-height: 56px; }
-.vw-title { margin: 0; font-size: 28px; line-height: 1.1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.vw-top-btns { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
-.vw .btn { min-height: 44px; padding: 0 16px; font-size: 15px; }
-.vw-stage { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; touch-action: pan-y; user-select: none; }
-.vw-track { display: flex; align-items: center; justify-content: center; }
-/* the book: two A6 halves around the spine; a closed book shows one half (cover right, back cover left) */
-.vw-book { position: relative; display: flex; perspective: 1800px; }
-.vw-slot { position: relative; flex: 1; }
-.vw-slot.has { background: var(--cream); box-shadow: 0 6px 22px rgba(0, 0, 0, .45); }
-.vw-left.has { border-radius: 4px 0 0 4px; }
-.vw-right.has { border-radius: 0 4px 4px 0; }
-.vw-book canvas { display: block; max-width: none; }
-/* spine: pages curve into the fold */
-.vw-left.has::after, .vw-face.sp-r::after { content: ''; position: absolute; top: 0; bottom: 0; right: 0; width: 18%; background: linear-gradient(to right, rgba(0,0,0,0), rgba(0,0,0,.08) 70%, rgba(0,0,0,.22)); pointer-events: none; }
-.vw-right.has::after, .vw-face.sp-l::after { content: ''; position: absolute; top: 0; bottom: 0; left: 0; width: 18%; background: linear-gradient(to left, rgba(0,0,0,0), rgba(0,0,0,.08) 70%, rgba(0,0,0,.22)); pointer-events: none; }
-/* the turning leaf: front face is the page that lifts, back face is the page it becomes */
-.vw-leaf { position: absolute; top: 0; width: 50%; height: 100%; transform-style: preserve-3d; z-index: 3; pointer-events: none; }
-.vw-leaf.vw-on-right { left: 50%; transform-origin: left center; }
-.vw-leaf.vw-on-left { left: 0; transform-origin: right center; }
-.vw-face { position: absolute; inset: 0; background: var(--cream); overflow: hidden; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
-.vw-face.vw-front { transform: translateZ(0); }
-.vw-face.vw-back { transform: rotateY(180deg) translateZ(0); }
-/* Safari can show a child's mirrored back through a turned-away face unless the children hide it too */
-.vw-face > *, .vw-face canvas, .vw-shade { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
-.vw-face.sp-l { border-radius: 0 4px 4px 0; }
-.vw-face.sp-r { border-radius: 4px 0 0 4px; }
-.vw-shade { position: absolute; inset: 0; z-index: 1; opacity: 0; pointer-events: none; }
-.vw-shade.to-l { background: linear-gradient(to left, rgba(0,0,0,.15), rgba(0,0,0,.55)); }
-.vw-shade.to-r { background: linear-gradient(to right, rgba(0,0,0,.15), rgba(0,0,0,.55)); }
-.vw-nav { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 0 6px; }
-.vw-nav button.vw-arrow { min-width: 88px; min-height: 48px; border: 2px solid rgba(246, 239, 220, .5); border-radius: 999px; background: transparent; color: var(--cream); font-weight: 700; font-size: 15px; }
-.vw-nav button.vw-arrow:disabled { opacity: .3; cursor: default; }
-.vw-nav button.vw-arrow:focus-visible, .vw-stage:focus-visible { outline: 3px solid #8fc1f0; outline-offset: 2px; }
-.vw-count { font-size: 14px; }
-.vw-foot { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 6px 0 14px; }
-.vw-warn { margin: 0; max-width: 560px; font-size: 13px; color: #ffd9a8; text-align: center; }
-.vw-stamp { position: absolute; top: 6px; right: 6px; z-index: 2; transform: rotate(8deg); padding: 4px 14px; border: 3px solid var(--red); border-radius: 12px; background: rgba(255,255,255,.92); color: var(--red); font-size: 24px; pointer-events: none; }
-.vw .btn.vw-done[aria-pressed="true"] { background: var(--lime); }
-.vw-head { min-width: 0; }
-.vw-who { margin: 2px 0 0; font-size: 13px; opacity: .9; }
-.vw-who button { margin-left: 4px; padding: 2px 8px; min-height: 28px; border: 1px solid rgba(246, 239, 220, .6); border-radius: 999px; background: transparent; color: var(--cream); font-size: 12px; }
-.vw-unsaved { margin: 0 0 6px; padding: 8px 12px; border-radius: 10px; background: #ffd9a8; color: #3a3530; font-size: 14px; font-weight: 700; text-align: center; }
-.vw-unsaved a { color: inherit; }
-.vw-msg { margin: auto; text-align: center; padding: 24px; }
-.vw-foot-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px; }
-@media (max-width: 480px) { .vw-title { font-size: 22px; } .vw-nav button.vw-arrow { min-width: 72px; } }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #FAFAF8; color: #111; font-family: -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+  main { max-width: 28rem; padding: 2rem 1.25rem; text-align: center; line-height: 1.6; }
+  h1 { font-size: 1.5rem; margin: 0 0 .75rem; }
+  p { margin: 0; color: #444; }
 </style>
 </head>
-<body class="vw-body">
-<div class="vw" id="app">
-  <header class="vw-top">
-    <div class="vw-head">
-      <h1 class="vw-title hand" id="zineTitle"></h1>
-      <p class="vw-who" id="who" hidden><span id="whoName"></span> <button type="button" id="switchUser">다른 이름으로 들어가기</button></p>
-    </div>
-    <div class="vw-top-btns">
-      <a class="btn" id="editBtn" href="edit.html" hidden>편집하기</a>
-      <button class="btn vw-done" id="doneBtn" type="button" aria-pressed="false" hidden>다 만들었어요</button>
-    </div>
-  </header>
-  <p class="vw-unsaved" id="unsaved" role="alert" hidden>저장 안 된 변경이 있어요 · <a href="edit.html">편집기로</a></p>
-  <main class="vw-stage" id="stage" tabindex="0" aria-label="진 보기. 좌우로 쓸거나 방향키로 넘겨요">
-    <div class="vw-track" id="track"></div>
-  </main>
-  <nav class="vw-nav" aria-label="쪽 넘기기">
-    <button class="vw-arrow" id="prev" type="button" aria-label="이전 쪽">‹ 이전</button>
-    <span class="vw-count" id="count" aria-live="polite"></span>
-    <button class="vw-arrow" id="next" type="button" aria-label="다음 쪽">다음 ›</button>
-  </nav>
-  <footer class="vw-foot">
-    <div class="vw-foot-row">
-      <button class="btn btn-primary" id="pdfBtn" type="button" aria-label="PDF 내려받기">PDF 내려받기</button>
-    </div>
-    <p class="vw-warn" id="pdfWarn" role="status" hidden></p>
-  </footer>
-</div>
-<div class="ed-loading" id="loading"><p class="hand">진을 펼치는 중…</p></div>
-<script type="module" src="js/practice-banner.js"></script>
-<script type="module" src="js/viewer.js"></script>
+<body>
+<main>
+  <h1>잠시 공개를 멈췄어요</h1>
+  <p>우리 동네 진 만들기 도구는 지금 열려 있지 않아요.<br>다시 열리면 안내해 드릴게요.<br><br>위트콘텐츠연구소</p>
+</main>
 </body>
 </html>
