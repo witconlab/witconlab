@@ -2,6 +2,8 @@
 // 새 Google 스프레드시트 > 확장 프로그램 > Apps Script 에 붙여 넣고 웹 앱으로 배포합니다. (SETUP.md 참고)
 
 var SHEET = 'responses';
+// 응답이 쌓이는 스프레드시트: 송정다누리 워크숍 응답 (2026.12.3)
+var SPREADSHEET_ID = '1NHOIMbMa9PenJ5hMhK5mAGQiyZVEX1ePi0w1MrfTdCE';
 var QUESTIONS = { pj: 1, q1: 1, q2: 1, q3: 1, vote: 1 };
 var VOTES = { A: 1, B: 1, C: 1 };
 
@@ -43,7 +45,7 @@ function list_() {
 }
 
 function sheet_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = SpreadsheetApp.openById(SPREADSHEET_ID);
   var sh = ss.getSheetByName(SHEET);
   if (!sh) {
     sh = ss.insertSheet(SHEET);
