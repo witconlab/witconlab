@@ -191,11 +191,11 @@ async function put(body){const r=await fetch(API,{method:'POST',headers:{'Conten
 const photoCache={};
 function photo(id){if(!id)return Promise.resolve('');if(!photoCache[id])photoCache[id]=fetch(API+'?photo='+encodeURIComponent(id)).then(r=>r.json()).then(j=>j.ok&&j.data?'data:image/jpeg;base64,'+j.data:'').catch(()=>{delete photoCache[id];return '';});return photoCache[id];}
 
-let products=[],feedback=[],notes=[];
+let products=[],feedback=[],notes=[],loaded=false;
 async function loadAll(){
   const [p,f,n]=await Promise.all([list('products'),list('feedback'),list('notes')]);
   products=p.map(r=>({id:r.id,...r.data})).sort((a,b)=>(a.at||0)-(b.at||0));
-  feedback=f.map(r=>({id:r.id,...r.data}));notes=n.map(r=>({id:r.id,...r.data}));
+  feedback=f.map(r=>({id:r.id,...r.data}));notes=n.map(r=>({id:r.id,...r.data}));loaded=true;
 }
 const mine=p=>p&&p.owner===me;
 const myProduct=()=>products.find(p=>p.owner===me&&!p.byHost);
@@ -210,7 +210,7 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 function paintList(){
   const g=$('grid');g.textContent='';
   const mp=myProduct();$('myBtn').textContent=mp?'내 시제품 고치기':'+ 내 시제품 올리기';
-  if(!products.length){g.appendChild(el('p','empty','아직 올린 시제품이 없어요. 첫 번째로 올려 보세요!'));return;}
+  if(!products.length){g.appendChild(el('p','empty',loaded?'아직 올린 시제품이 없어요. 첫 번째로 올려 보세요!':'불러오는 중…'));return;}
   products.forEach(p=>{
     const a=el('a','pc'+(mine(p)?' mine':''));a.href='#p/'+p.id;
     const ph=el('div','ph','사진 준비 중');a.appendChild(ph);
@@ -230,7 +230,7 @@ function scaleQ(wrap,key,label,val,onSet){
 function paintDetail(id){
   const v=$('vDetail');v.textContent='';
   const p=products.find(x=>x.id===id);
-  if(!p){v.appendChild(el('p','empty','시제품을 찾을 수 없어요. 모아 보기로 돌아가요.'));return;}
+  if(!p){v.appendChild(el('p','empty',loaded?'시제품을 찾을 수 없어요. 모아 보기로 돌아가요.':'불러오는 중…'));return;}
   // 펀딩 페이지 위쪽
   const top=el('section','card hero');
   const big=el('img','big');big.alt=(p.name||'시제품')+' 사진';top.appendChild(big);
@@ -291,7 +291,7 @@ function paintDetail(id){
 function bar(wrap,label,val,cls){const r=el('div','br');const tr=el('div','tr');const f=el('div','fl'+(cls?' '+cls:''));f.style.width=val===null?'0':(val/5*100)+'%';tr.appendChild(f);r.append(el('span','',label),tr,el('em','',f1(val)));wrap.appendChild(r);}
 function paintResult(id){
   const v=$('vDetail');v.textContent='';
-  const p=products.find(x=>x.id===id);if(!p){v.appendChild(el('p','empty','시제품을 찾을 수 없어요.'));return;}
+  const p=products.find(x=>x.id===id);if(!p){v.appendChild(el('p','empty',loaded?'시제품을 찾을 수 없어요.':'불러오는 중…'));return;}
   const fb=fbFor(p.id);
   const hd=el('section','card');hd.append(el('p','kick','RESULT · 받은 피드백 '+fb.length+'개'),el('h2','',p.name||'시제품'),el('p','lead',(p.maker||'')+(p.price?' · '+won(p.price):'')));
   const bk=el('div','btns');const a=el('a','btn ghost','상세로 돌아가기');a.href='#p/'+p.id;bk.appendChild(a);hd.appendChild(bk);v.appendChild(hd);
@@ -412,6 +412,7 @@ async function refresh(first){
   catch(e){if(first){$('grid').textContent='';$('grid').appendChild(el('p','empty','불러오지 못했어요. 새로고침해 주세요.'));}}
   finally{busy=false;}
 }
+route(); // 불러오기 전에 화면부터 준비해요(등록 칸에 먼저 쓰기 시작해도 지워지지 않게)
 refresh(true);
 setInterval(()=>{if(!document.hidden)refresh(false);},6000);
 })();
