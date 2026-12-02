@@ -1,0 +1,564 @@
+<title>살랑가 안심 공예 랩 2차시</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&family=Noto+Sans+KR:wght@500;700;900&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* web-zine/css/guide.css 형식 그대로(차시 안내 16:9). 살랑가용 통계 카드·작은 화면 규칙만 더함. */
+:root {
+  --ink: #111; --white: #fff;
+  --cream: #f6efdc; --yellow: #ffe9a8; --sky: #dbeefa; --lime: #e4f1d0;
+  --red: #e8473a; --blue: #2f6fb3;
+  --font-body: 'Pretendard', 'Noto Sans KR', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --font-hand: 'Nanum Pen Script', 'Noto Sans KR', cursive;
+  --font-mono: 'Space Mono', ui-monospace, monospace;
+  --font-num: 'Space Grotesk', 'Noto Sans KR', sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  font-family: var(--font-body); color: var(--ink); background: var(--white);
+  display: grid; grid-template-rows: auto auto 1fr auto; height: 100dvh; overflow: hidden;
+  -webkit-font-smoothing: antialiased; word-break: keep-all;
+}
+.mono { font-family: var(--font-mono); letter-spacing: .06em; }
+.hand { font-family: var(--font-hand); font-weight: 400; }
+.bar { background: var(--ink); color: var(--white); display: flex; align-items: center; justify-content: space-between; padding: 1.4vh 3vw; }
+.bar__title { margin: 0; font-size: clamp(18px, 2.2vw, 34px); font-weight: 900; letter-spacing: -.05em; }
+.bar__title .q { font-family: var(--font-num); color: var(--red); }
+.bar__title .e { font-family: var(--font-num); color: var(--yellow); }
+.bar__meta { display: flex; align-items: center; gap: 1.6vw; font-size: clamp(11px, 1vw, 16px); color: var(--yellow); }
+.bar__btn { font: inherit; color: var(--white); background: none; border: 1px solid #555; padding: .4em .8em; cursor: pointer; }
+.progress { display: flex; gap: 4px; padding: 2.2vh 3vw 0; }
+.progress span { flex: 1; height: 6px; background: #e5e5e5; }
+.progress span.on { background: var(--ink); }
+.stage { position: relative; padding: 2.4vh 3vw 0; min-height: 0; }
+.meta { display: flex; justify-content: space-between; font-size: clamp(12px, 1.2vw, 20px); font-weight: 700; margin-bottom: 1.6vh; }
+.step { display: none; position: relative; overflow: hidden; height: calc(100% - 4vh); padding: 5vh 4vw; border: 3px solid var(--ink); box-shadow: 12px 12px 0 var(--ink); background: var(--white); }
+.step.on { display: flex; flex-direction: column; justify-content: center; }
+.step::after { content: attr(data-n); position: absolute; right: -.04em; bottom: -.22em; font-family: var(--font-num); font-weight: 700; font-size: 32vh; line-height: 1; letter-spacing: -.06em; opacity: .1; pointer-events: none; }
+.step > * { position: relative; z-index: 1; max-width: 72vw; }
+.kick { margin: 0 0 2vh; font-size: clamp(12px, 1.3vw, 22px); font-weight: 700; }
+.step h2 { margin: 0 0 3vh; font-size: clamp(32px, 5.4vw, 104px); font-weight: 900; letter-spacing: -.05em; line-height: 1.12; }
+.step.cover h2 { font-size: clamp(36px, 6.4vw, 124px); }
+.step.cover { background: linear-gradient(90deg, rgba(17,17,17,.88) 0%, rgba(17,17,17,.6) 45%, rgba(17,17,17,.15) 100%), url("img/scamper/hero.jpg") center / cover no-repeat, var(--ink); }
+.step.cover > * { text-shadow: 0 2px 12px rgba(0,0,0,.5); }
+.step:has(.list) h2 { font-size: clamp(28px, min(4.4vw, 7.4vh), 84px); margin-bottom: 2vh; }
+.step:has(.list) .say { font-size: clamp(22px, min(2.8vw, 4.6vh), 54px); }
+.body { margin: 0 0 2vh; font-size: clamp(18px, 2.3vw, 42px); font-weight: 600; line-height: 1.5; letter-spacing: -.02em; }
+.say { margin: 1vh 0 0; font-size: clamp(26px, 3.4vw, 64px); line-height: 1.15; }
+.list { margin: 0; padding: 0; list-style: none; font-size: clamp(16px, min(2.1vw, 3.6vh), 40px); font-weight: 700; line-height: 1.45; letter-spacing: -.02em; }
+.list li { display: flex; gap: .6em; padding: .35em 0; border-top: 2px solid currentColor; }
+.list li:last-child { border-bottom: 2px solid currentColor; }
+.list b { font-family: var(--font-num); min-width: 1.4em; flex: none; }
+.list small { display: block; font-size: .72em; font-weight: 600; }
+.qe { display: grid; grid-template-columns: auto 1fr; gap: .4em .8em; font-size: clamp(18px, 2.3vw, 42px); font-weight: 700; line-height: 1.35; margin: 0 0 2vh; }
+.qe dt { font-family: var(--font-num); font-weight: 700; width: 1.6em; height: 1.6em; display: grid; place-items: center; background: var(--ink); color: var(--white); }
+.qe dd { margin: 0; align-self: center; }
+.qe--how { font-size: clamp(16px, min(1.9vw, 3.3vh), 36px); gap: .7em .8em; }
+.qe--how small { display: block; font-size: .8em; font-weight: 600; margin-top: .2em; color: var(--yellow); }
+.ex { display: grid; grid-template-columns: auto 1fr 1fr; gap: 0 1.6vw; font-size: clamp(15px, min(1.8vw, 3.2vh), 34px); font-weight: 700; line-height: 1.35; letter-spacing: -.02em; margin-bottom: 1vh; }
+.ex p { margin: 0; padding: .45em 0; border-top: 2px solid var(--ink); }
+.e7 { display: grid; grid-template-columns: auto auto auto auto 1fr; gap: 0 1.6vw; align-items: center; font-size: clamp(13px, min(1.45vw, 2.5vh), 28px); font-weight: 600; line-height: 1.25; margin-bottom: 1.2vh; }
+.e7 p { margin: 0; padding: .38em 0; border-top: 2px solid var(--ink); height: 100%; display: flex; align-items: center; }
+.e7 p:nth-last-child(-n+5) { border-bottom: 2px solid var(--ink); }
+.e7__l { font-family: var(--font-num); font-weight: 700; justify-content: center; }
+.e7__l::before { content: none; }
+.e7 .e7__l { background: var(--ink); color: var(--white); padding: .38em .5em; }
+.step:has(.e7) h2 { font-size: clamp(26px, min(3.6vw, 6.4vh), 72px); margin-bottom: 1.6vh; }
+.step:has(.e7) .say { font-size: clamp(18px, min(2.2vw, 3.8vh), 42px); margin: 0; }
+.e7__en { font: 700 .72em/1.15 var(--font-mono); flex-direction: column; align-items: flex-start !important; justify-content: center; }
+.e7__en small { font: 600 .95em/1.2 var(--font-body); color: var(--muted, #555); }
+.e7__why { margin: 0 0 1.4vh; font-weight: 600; font-size: clamp(13px, min(1.35vw, 2.4vh), 26px); }
+.e7__q { color: var(--muted, #555); }
+.ex p:nth-last-child(-n+3) { border-bottom: 2px solid var(--ink); }
+.ex__what { font-weight: 900; }
+.ex i { font-style: normal; font-family: var(--font-num); display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; margin-right: .4em; background: var(--ink); color: var(--white); }
+.ex__e i { background: var(--red); }
+.step:has(.ex) h2 { font-size: clamp(28px, min(4.4vw, 7.4vh), 84px); margin-bottom: 2vh; }
+.step:has(.ex) .say { font-size: clamp(22px, min(2.8vw, 4.6vh), 54px); }
+.bg-yellow { background: var(--yellow); }
+.bg-sky { background: var(--sky); }
+.bg-lime { background: var(--lime); }
+.bg-cream { background: var(--cream); }
+.bg-white { background: var(--white); }
+.bg-ink { background: var(--ink); color: var(--white); box-shadow: 12px 12px 0 var(--red); }
+.bg-ink .qe dt { background: var(--white); color: var(--ink); }
+.nav { display: flex; gap: 10px; padding: 3.4vh 3vw 3vh; }
+.nav button { font-family: var(--font-body); border: 0; border-radius: 0; cursor: pointer; font-weight: 800; letter-spacing: -.03em; min-height: 7vh; font-size: clamp(16px, 1.8vw, 30px); }
+.nav .prev { background: var(--white); color: var(--ink); border: 3px solid var(--ink); padding: 0 2.4vw; }
+.nav .next { flex: 1; background: var(--ink); color: var(--white); display: flex; justify-content: space-between; align-items: center; padding: 0 2vw; }
+.nav button:disabled { opacity: .3; cursor: default; }
+button:focus-visible, a:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
+.step.split.on { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 0 3vw; align-items: center; }
+.step.split > .txt { max-width: none; min-width: 0; }
+.step.split h2 { font-size: clamp(28px, min(4.4vw, 7.6vh), 88px); }
+.step.split:has(.list) .list { font-size: clamp(14px, min(1.6vw, 2.8vh), 30px); }
+.step.split .list.long { font-size: clamp(11px, min(1.1vw, 1.95vh), 22px); }
+.step.split .list.long li { padding-top: .35em; padding-bottom: .35em; }
+.tags { display: flex; flex-wrap: wrap; gap: .4em; margin: 0 0 1.6vh; font-size: clamp(11px, min(1.15vw, 2vh), 22px); font-weight: 700; }
+.tags span { border: 2px solid currentColor; padding: .15em .55em; background: var(--yellow, #ffe9a8); }
+.tags__h { margin: 0 0 .6vh; }
+.step.split .list.long { display: grid; grid-template-columns: 1fr 1fr; column-gap: 1.2em; }
+.step.split .list.long li { border-bottom: 0; }
+.step.split:has(.list.long) .body { font-size: clamp(14px, min(1.5vw, 2.6vh), 28px); }
+.step.split:has(.list.long) h2 { margin-bottom: 1vh; }
+.fig { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 1.2vh; max-width: none; min-width: 0; }
+.fig img { display: block; max-width: 100%; max-height: 50vh; object-fit: contain; border: 3px solid var(--ink); background: var(--white); box-shadow: 8px 8px 0 var(--ink); }
+.fig figcaption { font: 400 clamp(11px, .95vw, 16px)/1.35 var(--font-mono); letter-spacing: .03em; text-align: center; }
+.fmt { font-style: normal; align-self: flex-start; font-size: .72em; font-weight: 800; padding: .15em .5em; color: var(--white); background: var(--ink); white-space: nowrap; }
+.f-sound { background: var(--red); } .f-light { background: #d98a00; } .f-kit { background: #2e8a52; } .f-story { background: #7a4fb8; } .f-fail { background: #6b6259; } .f-local { background: var(--blue); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; font-size: clamp(13px, min(1.3vw, 2.3vh), 24px); max-width: none; }
+.arch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6vw; max-width: none; }
+.arch.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ac { border: 3px solid var(--ink); background: var(--white); color: var(--ink); display: flex; flex-direction: column; min-width: 0; }
+.ac__m { position: relative; border-bottom: 3px solid var(--ink); overflow: hidden; background: var(--cream); display: grid; place-items: center; }
+.ac__m .fmt { position: absolute; left: 0; top: 0; font-size: clamp(12px, 1.1vw, 20px); padding: .35em .7em; }
+.ac__b { padding: 1.2vh .9vw 1.4vh; font-size: clamp(12px, min(1.2vw, 2.2vh), 23px); line-height: 1.38; font-weight: 600; }
+.ac__b b { display: block; font-size: 1.15em; font-weight: 900; letter-spacing: -.03em; margin-bottom: .25em; }
+.ac__who { display: block; font-size: .85em; font-weight: 800; margin-bottom: .35em; }
+.ac__work { display: block; font-weight: 500; line-height: 1.4; }
+.ac__meta { display: block; margin-top: .55em; padding-top: .45em; border-top: 2px dashed var(--ink); font-weight: 800; font-size: .9em; }
+.step:has(.arch) h2 { font-size: clamp(24px, min(3.2vw, 5.6vh), 64px); margin-bottom: 1.4vh; }
+.step:has(.arch) .kick { margin-bottom: 1vh; }
+.step:has(.arch) .say { font-size: clamp(18px, min(2vw, 3.4vh), 40px); margin-top: 1.4vh; }
+/* 살랑가: 사례 카드 윗칸을 사진 대신 펀딩 숫자로 */
+.ac__m.stat { height: 16vh; padding: 5.2vh .9vw 1vh; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; }
+.ac__m.stat strong { font-family: var(--font-num); font-weight: 700; font-size: clamp(28px, min(4vw, 7vh), 80px); line-height: .95; letter-spacing: -.04em; }
+.ac__m.stat span { font-family: var(--font-mono); font-size: clamp(10px, min(.95vw, 1.7vh), 17px); margin-top: .5vh; }
+.ac.fail .ac__m { background: #e5e2dc; }
+/* 살랑가: 사례 1장 1건 */
+.step.case.on { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 0 3vw; align-items: center; }
+.step.case > * { max-width: none; min-width: 0; }
+.case__img { margin: 0; display: flex; flex-direction: column; gap: 1vh; align-items: center; }
+.case__img img { display: block; max-width: 100%; max-height: 40vh; object-fit: contain; border: 3px solid var(--ink); background: var(--white); box-shadow: 8px 8px 0 var(--ink); }
+.case__img figcaption { font: 400 clamp(10px, .85vw, 15px)/1.3 var(--font-mono); }
+.case__txt .fmt { display: inline-block; font-size: clamp(13px, 1.2vw, 22px); padding: .3em .7em; margin-bottom: 1.4vh; }
+.case__txt h2 { font-size: clamp(24px, min(3.2vw, 5.8vh), 62px); margin-bottom: 1.6vh; }
+.case__num { margin: 0 0 1.8vh; display: flex; flex-direction: column; }
+.case__num strong { font-family: var(--font-num); font-weight: 700; font-size: clamp(40px, min(6vw, 11vh), 128px); line-height: .95; letter-spacing: -.04em; }
+.case__num span { font-family: var(--font-mono); font-size: clamp(11px, min(1.05vw, 1.9vh), 19px); margin-top: .6vh; }
+.case__who { font-weight: 800; font-size: clamp(15px, min(1.5vw, 2.7vh), 28px); line-height: 1.4; margin: 0 0 1vh; }
+.case__work { font-weight: 500; font-size: clamp(14px, min(1.35vw, 2.4vh), 25px); line-height: 1.5; margin: 0 0 1.8vh; }
+.case__link { margin: 1.2vh 0 0; font: 700 clamp(12px, min(1.15vw, 2vh), 20px)/1.3 var(--font-mono); }
+.case__link a { color: inherit; }
+.case__go { display: flex; align-items: center; gap: 1.2vw; margin-top: .4vh; }
+.case__go .case__link { margin: 0; display: flex; flex-direction: column; gap: .4vh; }
+.case__go small { font: 600 clamp(11px, min(1vw, 1.8vh), 17px)/1.3 var(--font-body); }
+.case__qr { width: min(13vh, 9vw); aspect-ratio: 1; flex: none; background: var(--white); border: 3px solid var(--ink); padding: .4vh; }
+.case__qr svg { display: block; width: 100%; height: 100%; }
+.case__img figcaption a { color: inherit; }
+.case__us { font-weight: 700; font-size: clamp(14px, min(1.35vw, 2.4vh), 25px); line-height: 1.45; margin: 0; padding-top: 1.2vh; border-top: 2px dashed currentColor; }
+.pat { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.4vw; max-width: none; }
+.pat li { display: flex; flex-direction: column; gap: .6vh; font-size: clamp(13px, min(1.35vw, 2.4vh), 25px); line-height: 1.35; }
+.pat img { width: 100%; aspect-ratio: 1; object-fit: cover; border: 3px solid var(--ink); background: var(--white); box-shadow: 5px 5px 0 var(--ink); margin-bottom: .8vh; }
+.pat b { font-family: var(--font-num); font-size: 1.6em; line-height: 1; }
+.pat span { font-weight: 900; letter-spacing: -.02em; }
+.pat small { font-size: .78em; font-weight: 500; }
+.step:has(.pat) h2 { margin-bottom: 2.6vh; }
+/* 살랑가: 장면 사진 5장, SCAMPER 사진 카드 */
+.scn { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.2vw; max-width: none; }
+.scn__c { margin: 0; display: flex; flex-direction: column; gap: .8vh; min-width: 0; }
+.scn__c img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); background: var(--white); }
+.scn__c figcaption { font-size: clamp(12px, min(1.2vw, 2.2vh), 22px); line-height: 1.4; font-weight: 600; }
+.scn__c b { display: block; font-size: 1.15em; font-weight: 900; letter-spacing: -.02em; margin-bottom: .2em; }
+.step:has(.scn) h2 { font-size: clamp(24px, min(3.4vw, 6vh), 66px); margin-bottom: 2.4vh; }
+.scp { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4vw; max-width: none; }
+.scp.three { grid-template-columns: repeat(3, minmax(0, 1fr)); width: 78%; }
+.scp__c { margin: 0; display: flex; flex-direction: column; gap: .8vh; min-width: 0; background: var(--white); border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); }
+.scp__c img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-bottom: 3px solid var(--ink); }
+.scp.three .scp__c img { aspect-ratio: 16 / 10; }
+.scp__c figcaption { padding: .4vh .8vw 1.4vh; font-size: clamp(12px, min(1.2vw, 2.2vh), 22px); line-height: 1.4; font-weight: 500; color: var(--ink); }
+.scp__c .L { font-family: var(--font-num); font-weight: 700; display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; margin-right: .4em; background: var(--red); color: var(--white); }
+.scp__c figcaption > b:first-of-type { font-size: 1.2em; font-weight: 900; }
+.scp__c i { display: block; font-style: normal; font-weight: 800; margin: .3em 0 .2em; }
+.step:has(.scp) h2 { font-size: clamp(24px, min(3.2vw, 5.6vh), 62px); margin-bottom: 2.2vh; }
+.qr__mini { margin-top: 1.4vh; width: min(13vh, 9vw); aspect-ratio: 1; background: var(--white); border: 3px solid var(--ink); padding: .6vh; }
+.qr__mini svg, .qr__box svg { display: block; width: 100%; height: 100%; }
+.tt { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(var(--r, 4), auto); grid-auto-flow: column; gap: 0 3vw; font-size: clamp(16px, min(2vw, 3.5vh), 38px); font-weight: 800; line-height: 1.35; letter-spacing: -.02em; max-width: none; }
+.tt li { display: flex; gap: .8em; align-items: baseline; padding: .5em 0; border-top: 2px solid currentColor; }
+.tt b { flex: none; font-size: 1.2em; line-height: 1; }
+.tt span { flex: 1; }
+.tt em { flex: none; font-style: normal; font-family: var(--font-num); font-weight: 700; padding: .1em .5em; background: var(--ink); color: var(--white); font-size: .8em; }
+.step:has(.tt) h2 { font-size: clamp(28px, min(4.4vw, 7.4vh), 84px); margin-bottom: 2.4vh; }
+.step:has(.tt) .say { font-size: clamp(20px, min(2.4vw, 4vh), 46px); margin-top: 2vh; }
+.qr__box { width: min(44vh, 30vw); aspect-ratio: 1; background: var(--white); border: 3px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); padding: 1.2vh; font: 700 14px/1.4 var(--font-mono); word-break: break-all; }
+.qr__box svg { display: block; width: 100%; height: 100%; }
+.fig.qr figcaption { font-size: clamp(13px, 1.2vw, 22px); font-weight: 700; }
+#min:not(:empty) { background: var(--ink); color: var(--yellow); padding: .25em .7em; font-size: 1.15em; }
+/* SCAMPER 글자 */
+.ex.scm { grid-template-columns: auto 1.1fr 1fr; }
+.ex.scm .L { font-family: var(--font-num); font-weight: 700; display: inline-grid; place-items: center; width: 1.5em; height: 1.5em; margin-right: .4em; background: var(--red); color: var(--white); }
+.ex.scm .ex__e { font-weight: 600; }
+.ex.scm .ex__e b { font-weight: 900; }
+.ex.scm .ex__what { white-space: nowrap; }
+.src { columns: 2; gap: 3vw; font: 400 clamp(11px, min(1.05vw, 1.9vh), 18px)/1.55 var(--font-mono); margin: 0; padding: 0; list-style: none; max-width: none; }
+.src a { color: inherit; }
+@media (max-width: 700px) {
+  body { height: auto; min-height: 100dvh; overflow: auto; }
+  .step { height: auto; min-height: 60vh; padding: 4vh 5vw; }
+  .step > * { max-width: none; }
+  .step.split.on, .step.case.on, .arch, .arch.two, .tt, .pat, .scn, .scp, .scp.three { grid-template-columns: 1fr; }
+  .scp.three { width: auto; }
+  .qr__mini { position: static; }
+  .tt { grid-auto-flow: row; grid-template-rows: none; }
+  .ex, .ex.scm { grid-template-columns: 1fr; }
+  .ex p:nth-last-child(-n+3) { border-bottom: 0; }
+  .src { columns: 1; }
+  .bar, .progress, .stage, .nav { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+}
+.g7 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.2vw; }
+.step:has(.g7) h2 { font-size: clamp(26px, min(3.6vw, 6.4vh), 70px); margin-bottom: 1.8vh; }
+.g7 > div { background: var(--white); border: 3px solid var(--ink); padding: 1.2vh 1vw; font-size: clamp(13px, min(1.45vw, 2.5vh), 28px); line-height: 1.35; box-shadow: 4px 4px 0 var(--ink); }
+.g7 b { display: block; font-size: 1.2em; font-weight: 900; margin-bottom: .3em; }
+.g7 i { font-style: normal; display: inline-block; font: 700 .8em/1.3 var(--font-mono); background: var(--ink); color: var(--yellow); padding: .1em .4em; margin-bottom: .35em; }
+.g7 em { display: block; font-style: normal; font-weight: 800; margin-top: .3em; border-top: 2px dashed currentColor; padding-top: .3em; }
+.g7.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.step.split .g7.two > div { padding: .9vh .9vw; font-size: clamp(12px, min(1.25vw, 2.15vh), 24px); }
+.step.split .g7.two { gap: .9vw; }
+.g7.five img { aspect-ratio: 16 / 10; }
+.g7 img { display: block; width: calc(100% + 2vw); max-width: none; margin: -1.2vh -1vw .8vh; aspect-ratio: 4 / 3; object-fit: cover; border-bottom: 3px solid var(--ink); }
+.g7.five > div:has(img) .big { font-size: 1.1em; }
+.step.split .fig img { max-height: 62vh; }
+.g7.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.g7 .big { font-size: 1.6em; line-height: 1; display: block; margin-bottom: .15em; }
+.live-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(19vw, 30vh), 1fr)); gap: 1.4vw; }
+.live-grid .lp { background: var(--white); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
+.live-grid .lp .im { aspect-ratio: 4 / 3; background: var(--sky) center / cover no-repeat; border-bottom: 3px solid var(--ink); }
+.live-grid .lp b { display: block; padding: .8vh .8vw 0; font-size: clamp(15px, min(1.7vw, 3vh), 32px); font-weight: 900; line-height: 1.25; }
+.live-grid .lp span { display: block; padding: 0 .7vw .8vh; font: 700 clamp(12px, min(1.2vw, 2.1vh), 22px)/1.3 var(--font-mono); }
+.live-empty { font-size: clamp(16px, 1.8vw, 32px); font-weight: 700; border: 3px dashed var(--ink); padding: 2vh 1.5vw; background: var(--white); margin: 0; }
+.live-bars { display: grid; gap: 1vh; }
+.live-bars .r { display: grid; grid-template-columns: minmax(0, 16em) 1fr 3em; gap: 1vw; align-items: center; font-size: clamp(14px, min(1.6vw, 2.8vh), 30px); font-weight: 800; }
+.live-bars .t { height: 1.1em; border: 3px solid var(--ink); background: var(--white); }
+.live-bars .f { height: 100%; background: var(--ink); transition: width .6s; }
+.live-bars em { font-style: normal; font-family: var(--font-num); text-align: right; }
+.step .tw { overflow: hidden; }
+.step table.cmp { border-collapse: collapse; width: 100%; background: var(--white); font-size: clamp(14px, min(1.65vw, 2.9vh), 30px); }
+.step table.cmp th, .step table.cmp td { border: 2px solid var(--ink); padding: .8vh .8vw; text-align: left; }
+.step table.cmp th { background: var(--ink); color: var(--white); }
+.step table.cmp td.n { font-family: var(--font-num); text-align: right; }
+.step table.cmp tr.top td { background: var(--yellow); }
+.live-note { font-size: clamp(10px, .95vw, 16px); margin: 1vh 0 0; }
+.live-walls { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(22vw, 40vh), 1fr)); gap: 1.2vw; }
+.live-walls > div { background: var(--white); border: 3px solid var(--ink); padding: 1.2vh 1vw; font-size: clamp(14px, min(1.6vw, 2.8vh), 30px); line-height: 1.35; }
+.live-walls b { display: block; font-weight: 900; margin-bottom: .4vh; border-bottom: 2px solid var(--ink); }
+.live-walls ul { margin: 0; padding-left: 1.1em; display: grid; gap: .3vh; }
+</style>
+
+<header class="bar">
+  <h1 class="bar__title">살랑가 안심 공예 랩 <span class="q">7</span><span class="e">×1</span></h1>
+  <div class="bar__meta mono"><span>살랑가협동조합 · 2차시</span><button class="bar__btn" id="full" type="button">전체 화면 (F)</button></div>
+</header>
+<div class="progress" aria-hidden="true"></div>
+
+<main class="stage">
+  <div class="meta mono"><span id="pos"></span><span id="min"></span></div>
+
+  <section class="step cover bg-ink">
+    <p class="kick mono">살랑가협동조합 · 시그니처 제품 워크숍 2차시</p>
+    <h2>내 손으로,<br>경보기에 옷을 입혀요</h2>
+    <p class="body">위트콘텐츠연구소</p>
+  </section>
+  <section class="step bg-yellow" data-min="① 돌아보기 · 10분">
+    <p class="kick mono">TODAY · 오늘 할 일</p>
+    <h2>오늘은 이렇게 해요.</h2>
+    <ol class="tt" style="--r:4"><li><b>①</b><span>돌아보기 · 1차시에 고른 것</span><em>10분</em></li><li><b>②</b><span>내 시제품 올리기 · 휴대폰으로</span><em>15분</em></li><li><b>③</b><span>한 사람씩 2분 소개</span><em>15분</em></li><li><b>④</b><span>돌아가며 써 보고 피드백</span><em>30분</em></li><li><b>⑤</b><span>쉬는 시간</span><em>5분</em></li><li><b>⑥</b><span>결과 보고 고칠 점 3개</span><em>15분</em></li><li><b>⑦</b><span>일곱 개를 나란히</span><em>20분</em></li><li><b>⑧</b><span>다음 이야기</span><em>10분</em></li></ol>
+    <p class="say hand">만들어 온 시제품을, 서로의 손으로 다듬는 날.</p>
+  </section>
+  <section class="step bg-sky" data-min="① 돌아보기 · 10분">
+    <p class="kick mono">LAST TIME · 1차시에 모인 손</p>
+    <h2>일곱 공방이 맡을 수 있다고 한 것.</h2>
+    <div class="g7"><div><i>가죽·토탈공예</i><b>시즈</b>가죽 · 매듭<em>"가죽케이스, 매듭고리"</em></div><div><i>손뜨개</i><b>모닉</b>코바늘 · 뜨개실<em>"인형주머니"</em></div><div><i>비즈·기타</i><b>꼬똥산</b>비즈엮기 · 매듭<em>"경보기에 달 매듭·비즈 장식"</em></div><div><i>패브릭</i><b>비러브드</b>미싱 박음질 · 린넨·면<em>"옷을 만들 수 있음"</em></div><div><i>패브릭</i><b>달콤쏘잉</b>재봉틀 바느질 · 면원단<em>"패브릭 커버 바느질"</em></div><div><i>향기</i><b>스키나드천연공방</b>조향 · 향오일<em>"인증"</em></div><div><i>토탈공예</i><b>봄다방작업실</b>냅킨아트 · 냅킨<em>"냅킨으로 하는 작품"</em></div></div>
+  </section>
+  <section class="step bg-lime split" data-min="① 돌아보기 · 10분">
+    <div class="txt">
+    <p class="kick mono">LAST TIME · 우리가 가장 많이 고른 아이디어</p>
+    <h2>따뜻하게 감싸고, 늘 손에, 선물로.</h2>
+    <ul class="list"><li><b>01</b>호루라기 + 야광 비즈 손목줄 + 반사 태그 → 늘 손목에 <small>안전·편의·돌봄·오래 5점 · ♥2</small></li><li><b>02</b>패브릭이나 뜨개 케이스로 따뜻한 느낌 <small>5점</small></li><li><b>03</b>친구·가족에게 선물, 위험할 때 대신 불어 주기 <small>5점 · ♥1</small></li><li><b>04</b>작게, 립밤이 들어갈 최소 크기로 <small>3점 · ♥2</small></li><li><b>05</b>말랑한 가죽, 안심될 때 손으로 만지작 <small>3점</small></li></ul>
+    </div>
+    <figure class="fig"><img src="img/scamper/C.jpg" alt="야광 비즈와 작은 호루라기가 달린 손목 팔찌"><figcaption>1위 아이디어 · 손목에 다는 안심 팔찌 (AI 예시 사진)</figcaption></figure>
+  </section>
+  <section class="step bg-yellow" data-min="① 돌아보기 · 10분">
+    <p class="kick mono">GOAL · 오늘 손에 들고 나갈 것</p>
+    <h2>오늘이 끝나면<br>이것을 손에 들고 나가요.</h2>
+    <ul class="list"><li><b>01</b>펀딩 페이지처럼 올라간 내 시제품</li><li><b>02</b>다른 공방 여섯 명의 솔직한 피드백</li><li><b>03</b>다음 버전에서 고칠 점 세 개</li></ul>
+    <p class="say hand">잘 만들었나보다, 어떻게 더 좋아질까.</p>
+  </section>
+  <section class="step bg-white split" data-min="② 시제품 올리기 · 15분">
+    <div class="txt">
+    <p class="kick mono">UPLOAD · 내 시제품 올리기</p>
+    <h2>QR을 찍고,<br>펀딩 페이지처럼.</h2>
+    <ul class="list"><li><b>01</b>'+ 내 시제품 올리기' <small>로그인 없이 바로</small></li><li><b>02</b>사진 세 장 · 전체 · 손에 쥔 모습 · 경보기 연결 부분</li><li><b>03</b>이름 · 한 줄 소개 · 누구에게 · 내 공예</li><li><b>04</b>경보기 방식·무게 · 연결 방법 · 자체 시험 5가지</li><li><b>05</b>예상 가격 · 수익의 쓰임 → '올리기'</li></ul>
+    </div>
+    <figure class="fig qr"><div class="qr__box" role="img" aria-label="시제품 랩 QR 코드"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 136 136"  preserveAspectRatio="xMinYMin meet"><rect width="100%" height="100%" fill="white" cx="0" cy="0"/><path d="M2,2l4,0 0,4 -4,0 0,-4z M6,2l4,0 0,4 -4,0 0,-4z M10,2l4,0 0,4 -4,0 0,-4z M14,2l4,0 0,4 -4,0 0,-4z M18,2l4,0 0,4 -4,0 0,-4z M22,2l4,0 0,4 -4,0 0,-4z M26,2l4,0 0,4 -4,0 0,-4z M38,2l4,0 0,4 -4,0 0,-4z M42,2l4,0 0,4 -4,0 0,-4z M50,2l4,0 0,4 -4,0 0,-4z M58,2l4,0 0,4 -4,0 0,-4z M62,2l4,0 0,4 -4,0 0,-4z M74,2l4,0 0,4 -4,0 0,-4z M78,2l4,0 0,4 -4,0 0,-4z M90,2l4,0 0,4 -4,0 0,-4z M94,2l4,0 0,4 -4,0 0,-4z M106,2l4,0 0,4 -4,0 0,-4z M110,2l4,0 0,4 -4,0 0,-4z M114,2l4,0 0,4 -4,0 0,-4z M118,2l4,0 0,4 -4,0 0,-4z M122,2l4,0 0,4 -4,0 0,-4z M126,2l4,0 0,4 -4,0 0,-4z M130,2l4,0 0,4 -4,0 0,-4z M2,6l4,0 0,4 -4,0 0,-4z M26,6l4,0 0,4 -4,0 0,-4z M38,6l4,0 0,4 -4,0 0,-4z M46,6l4,0 0,4 -4,0 0,-4z M62,6l4,0 0,4 -4,0 0,-4z M70,6l4,0 0,4 -4,0 0,-4z M74,6l4,0 0,4 -4,0 0,-4z M94,6l4,0 0,4 -4,0 0,-4z M98,6l4,0 0,4 -4,0 0,-4z M106,6l4,0 0,4 -4,0 0,-4z M130,6l4,0 0,4 -4,0 0,-4z M2,10l4,0 0,4 -4,0 0,-4z M10,10l4,0 0,4 -4,0 0,-4z M14,10l4,0 0,4 -4,0 0,-4z M18,10l4,0 0,4 -4,0 0,-4z M26,10l4,0 0,4 -4,0 0,-4z M38,10l4,0 0,4 -4,0 0,-4z M42,10l4,0 0,4 -4,0 0,-4z M46,10l4,0 0,4 -4,0 0,-4z M58,10l4,0 0,4 -4,0 0,-4z M62,10l4,0 0,4 -4,0 0,-4z M70,10l4,0 0,4 -4,0 0,-4z M74,10l4,0 0,4 -4,0 0,-4z M82,10l4,0 0,4 -4,0 0,-4z M106,10l4,0 0,4 -4,0 0,-4z M114,10l4,0 0,4 -4,0 0,-4z M118,10l4,0 0,4 -4,0 0,-4z M122,10l4,0 0,4 -4,0 0,-4z M130,10l4,0 0,4 -4,0 0,-4z M2,14l4,0 0,4 -4,0 0,-4z M10,14l4,0 0,4 -4,0 0,-4z M14,14l4,0 0,4 -4,0 0,-4z M18,14l4,0 0,4 -4,0 0,-4z M26,14l4,0 0,4 -4,0 0,-4z M38,14l4,0 0,4 -4,0 0,-4z M42,14l4,0 0,4 -4,0 0,-4z M46,14l4,0 0,4 -4,0 0,-4z M54,14l4,0 0,4 -4,0 0,-4z M62,14l4,0 0,4 -4,0 0,-4z M74,14l4,0 0,4 -4,0 0,-4z M78,14l4,0 0,4 -4,0 0,-4z M82,14l4,0 0,4 -4,0 0,-4z M90,14l4,0 0,4 -4,0 0,-4z M106,14l4,0 0,4 -4,0 0,-4z M114,14l4,0 0,4 -4,0 0,-4z M118,14l4,0 0,4 -4,0 0,-4z M122,14l4,0 0,4 -4,0 0,-4z M130,14l4,0 0,4 -4,0 0,-4z M2,18l4,0 0,4 -4,0 0,-4z M10,18l4,0 0,4 -4,0 0,-4z M14,18l4,0 0,4 -4,0 0,-4z M18,18l4,0 0,4 -4,0 0,-4z M26,18l4,0 0,4 -4,0 0,-4z M38,18l4,0 0,4 -4,0 0,-4z M46,18l4,0 0,4 -4,0 0,-4z M66,18l4,0 0,4 -4,0 0,-4z M70,18l4,0 0,4 -4,0 0,-4z M74,18l4,0 0,4 -4,0 0,-4z M86,18l4,0 0,4 -4,0 0,-4z M94,18l4,0 0,4 -4,0 0,-4z M106,18l4,0 0,4 -4,0 0,-4z M114,18l4,0 0,4 -4,0 0,-4z M118,18l4,0 0,4 -4,0 0,-4z M122,18l4,0 0,4 -4,0 0,-4z M130,18l4,0 0,4 -4,0 0,-4z M2,22l4,0 0,4 -4,0 0,-4z M26,22l4,0 0,4 -4,0 0,-4z M34,22l4,0 0,4 -4,0 0,-4z M38,22l4,0 0,4 -4,0 0,-4z M42,22l4,0 0,4 -4,0 0,-4z M50,22l4,0 0,4 -4,0 0,-4z M54,22l4,0 0,4 -4,0 0,-4z M58,22l4,0 0,4 -4,0 0,-4z M78,22l4,0 0,4 -4,0 0,-4z M82,22l4,0 0,4 -4,0 0,-4z M90,22l4,0 0,4 -4,0 0,-4z M98,22l4,0 0,4 -4,0 0,-4z M106,22l4,0 0,4 -4,0 0,-4z M130,22l4,0 0,4 -4,0 0,-4z M2,26l4,0 0,4 -4,0 0,-4z M6,26l4,0 0,4 -4,0 0,-4z M10,26l4,0 0,4 -4,0 0,-4z M14,26l4,0 0,4 -4,0 0,-4z M18,26l4,0 0,4 -4,0 0,-4z M22,26l4,0 0,4 -4,0 0,-4z M26,26l4,0 0,4 -4,0 0,-4z M34,26l4,0 0,4 -4,0 0,-4z M42,26l4,0 0,4 -4,0 0,-4z M50,26l4,0 0,4 -4,0 0,-4z M58,26l4,0 0,4 -4,0 0,-4z M66,26l4,0 0,4 -4,0 0,-4z M74,26l4,0 0,4 -4,0 0,-4z M82,26l4,0 0,4 -4,0 0,-4z M90,26l4,0 0,4 -4,0 0,-4z M98,26l4,0 0,4 -4,0 0,-4z M106,26l4,0 0,4 -4,0 0,-4z M110,26l4,0 0,4 -4,0 0,-4z M114,26l4,0 0,4 -4,0 0,-4z M118,26l4,0 0,4 -4,0 0,-4z M122,26l4,0 0,4 -4,0 0,-4z M126,26l4,0 0,4 -4,0 0,-4z M130,26l4,0 0,4 -4,0 0,-4z M38,30l4,0 0,4 -4,0 0,-4z M42,30l4,0 0,4 -4,0 0,-4z M50,30l4,0 0,4 -4,0 0,-4z M58,30l4,0 0,4 -4,0 0,-4z M70,30l4,0 0,4 -4,0 0,-4z M86,30l4,0 0,4 -4,0 0,-4z M90,30l4,0 0,4 -4,0 0,-4z M98,30l4,0 0,4 -4,0 0,-4z M2,34l4,0 0,4 -4,0 0,-4z M14,34l4,0 0,4 -4,0 0,-4z M22,34l4,0 0,4 -4,0 0,-4z M26,34l4,0 0,4 -4,0 0,-4z M34,34l4,0 0,4 -4,0 0,-4z M38,34l4,0 0,4 -4,0 0,-4z M50,34l4,0 0,4 -4,0 0,-4z M54,34l4,0 0,4 -4,0 0,-4z M58,34l4,0 0,4 -4,0 0,-4z M62,34l4,0 0,4 -4,0 0,-4z M78,34l4,0 0,4 -4,0 0,-4z M82,34l4,0 0,4 -4,0 0,-4z M86,34l4,0 0,4 -4,0 0,-4z M94,34l4,0 0,4 -4,0 0,-4z M98,34l4,0 0,4 -4,0 0,-4z M102,34l4,0 0,4 -4,0 0,-4z M110,34l4,0 0,4 -4,0 0,-4z M10,38l4,0 0,4 -4,0 0,-4z M22,38l4,0 0,4 -4,0 0,-4z M30,38l4,0 0,4 -4,0 0,-4z M34,38l4,0 0,4 -4,0 0,-4z M38,38l4,0 0,4 -4,0 0,-4z M50,38l4,0 0,4 -4,0 0,-4z M58,38l4,0 0,4 -4,0 0,-4z M66,38l4,0 0,4 -4,0 0,-4z M74,38l4,0 0,4 -4,0 0,-4z M82,38l4,0 0,4 -4,0 0,-4z M86,38l4,0 0,4 -4,0 0,-4z M98,38l4,0 0,4 -4,0 0,-4z M102,38l4,0 0,4 -4,0 0,-4z M106,38l4,0 0,4 -4,0 0,-4z M110,38l4,0 0,4 -4,0 0,-4z M126,38l4,0 0,4 -4,0 0,-4z M130,38l4,0 0,4 -4,0 0,-4z M2,42l4,0 0,4 -4,0 0,-4z M10,42l4,0 0,4 -4,0 0,-4z M14,42l4,0 0,4 -4,0 0,-4z M26,42l4,0 0,4 -4,0 0,-4z M34,42l4,0 0,4 -4,0 0,-4z M66,42l4,0 0,4 -4,0 0,-4z M78,42l4,0 0,4 -4,0 0,-4z M102,42l4,0 0,4 -4,0 0,-4z M106,42l4,0 0,4 -4,0 0,-4z M110,42l4,0 0,4 -4,0 0,-4z M114,42l4,0 0,4 -4,0 0,-4z M122,42l4,0 0,4 -4,0 0,-4z M130,42l4,0 0,4 -4,0 0,-4z M2,46l4,0 0,4 -4,0 0,-4z M14,46l4,0 0,4 -4,0 0,-4z M22,46l4,0 0,4 -4,0 0,-4z M30,46l4,0 0,4 -4,0 0,-4z M46,46l4,0 0,4 -4,0 0,-4z M58,46l4,0 0,4 -4,0 0,-4z M66,46l4,0 0,4 -4,0 0,-4z M74,46l4,0 0,4 -4,0 0,-4z M78,46l4,0 0,4 -4,0 0,-4z M82,46l4,0 0,4 -4,0 0,-4z M86,46l4,0 0,4 -4,0 0,-4z M90,46l4,0 0,4 -4,0 0,-4z M94,46l4,0 0,4 -4,0 0,-4z M114,46l4,0 0,4 -4,0 0,-4z M118,46l4,0 0,4 -4,0 0,-4z M6,50l4,0 0,4 -4,0 0,-4z M18,50l4,0 0,4 -4,0 0,-4z M22,50l4,0 0,4 -4,0 0,-4z M26,50l4,0 0,4 -4,0 0,-4z M30,50l4,0 0,4 -4,0 0,-4z M42,50l4,0 0,4 -4,0 0,-4z M62,50l4,0 0,4 -4,0 0,-4z M70,50l4,0 0,4 -4,0 0,-4z M78,50l4,0 0,4 -4,0 0,-4z M82,50l4,0 0,4 -4,0 0,-4z M86,50l4,0 0,4 -4,0 0,-4z M90,50l4,0 0,4 -4,0 0,-4z M98,50l4,0 0,4 -4,0 0,-4z M102,50l4,0 0,4 -4,0 0,-4z M106,50l4,0 0,4 -4,0 0,-4z M110,50l4,0 0,4 -4,0 0,-4z M118,50l4,0 0,4 -4,0 0,-4z M126,50l4,0 0,4 -4,0 0,-4z M2,54l4,0 0,4 -4,0 0,-4z M10,54l4,0 0,4 -4,0 0,-4z M14,54l4,0 0,4 -4,0 0,-4z M18,54l4,0 0,4 -4,0 0,-4z M22,54l4,0 0,4 -4,0 0,-4z M38,54l4,0 0,4 -4,0 0,-4z M46,54l4,0 0,4 -4,0 0,-4z M50,54l4,0 0,4 -4,0 0,-4z M62,54l4,0 0,4 -4,0 0,-4z M66,54l4,0 0,4 -4,0 0,-4z M70,54l4,0 0,4 -4,0 0,-4z M78,54l4,0 0,4 -4,0 0,-4z M82,54l4,0 0,4 -4,0 0,-4z M90,54l4,0 0,4 -4,0 0,-4z M98,54l4,0 0,4 -4,0 0,-4z M106,54l4,0 0,4 -4,0 0,-4z M114,54l4,0 0,4 -4,0 0,-4z M122,54l4,0 0,4 -4,0 0,-4z M126,54l4,0 0,4 -4,0 0,-4z M130,54l4,0 0,4 -4,0 0,-4z M6,58l4,0 0,4 -4,0 0,-4z M14,58l4,0 0,4 -4,0 0,-4z M26,58l4,0 0,4 -4,0 0,-4z M34,58l4,0 0,4 -4,0 0,-4z M38,58l4,0 0,4 -4,0 0,-4z M46,58l4,0 0,4 -4,0 0,-4z M50,58l4,0 0,4 -4,0 0,-4z M54,58l4,0 0,4 -4,0 0,-4z M58,58l4,0 0,4 -4,0 0,-4z M70,58l4,0 0,4 -4,0 0,-4z M94,58l4,0 0,4 -4,0 0,-4z M98,58l4,0 0,4 -4,0 0,-4z M102,58l4,0 0,4 -4,0 0,-4z M106,58l4,0 0,4 -4,0 0,-4z M110,58l4,0 0,4 -4,0 0,-4z M118,58l4,0 0,4 -4,0 0,-4z M126,58l4,0 0,4 -4,0 0,-4z M2,62l4,0 0,4 -4,0 0,-4z M14,62l4,0 0,4 -4,0 0,-4z M22,62l4,0 0,4 -4,0 0,-4z M38,62l4,0 0,4 -4,0 0,-4z M42,62l4,0 0,4 -4,0 0,-4z M50,62l4,0 0,4 -4,0 0,-4z M62,62l4,0 0,4 -4,0 0,-4z M70,62l4,0 0,4 -4,0 0,-4z M74,62l4,0 0,4 -4,0 0,-4z M82,62l4,0 0,4 -4,0 0,-4z M86,62l4,0 0,4 -4,0 0,-4z M98,62l4,0 0,4 -4,0 0,-4z M106,62l4,0 0,4 -4,0 0,-4z M114,62l4,0 0,4 -4,0 0,-4z M126,62l4,0 0,4 -4,0 0,-4z M2,66l4,0 0,4 -4,0 0,-4z M6,66l4,0 0,4 -4,0 0,-4z M18,66l4,0 0,4 -4,0 0,-4z M22,66l4,0 0,4 -4,0 0,-4z M26,66l4,0 0,4 -4,0 0,-4z M30,66l4,0 0,4 -4,0 0,-4z M34,66l4,0 0,4 -4,0 0,-4z M38,66l4,0 0,4 -4,0 0,-4z M42,66l4,0 0,4 -4,0 0,-4z M50,66l4,0 0,4 -4,0 0,-4z M54,66l4,0 0,4 -4,0 0,-4z M70,66l4,0 0,4 -4,0 0,-4z M82,66l4,0 0,4 -4,0 0,-4z M86,66l4,0 0,4 -4,0 0,-4z M90,66l4,0 0,4 -4,0 0,-4z M94,66l4,0 0,4 -4,0 0,-4z M98,66l4,0 0,4 -4,0 0,-4z M106,66l4,0 0,4 -4,0 0,-4z M114,66l4,0 0,4 -4,0 0,-4z M126,66l4,0 0,4 -4,0 0,-4z M2,70l4,0 0,4 -4,0 0,-4z M6,70l4,0 0,4 -4,0 0,-4z M18,70l4,0 0,4 -4,0 0,-4z M22,70l4,0 0,4 -4,0 0,-4z M30,70l4,0 0,4 -4,0 0,-4z M34,70l4,0 0,4 -4,0 0,-4z M38,70l4,0 0,4 -4,0 0,-4z M50,70l4,0 0,4 -4,0 0,-4z M58,70l4,0 0,4 -4,0 0,-4z M70,70l4,0 0,4 -4,0 0,-4z M94,70l4,0 0,4 -4,0 0,-4z M98,70l4,0 0,4 -4,0 0,-4z M110,70l4,0 0,4 -4,0 0,-4z M118,70l4,0 0,4 -4,0 0,-4z M126,70l4,0 0,4 -4,0 0,-4z M6,74l4,0 0,4 -4,0 0,-4z M18,74l4,0 0,4 -4,0 0,-4z M26,74l4,0 0,4 -4,0 0,-4z M30,74l4,0 0,4 -4,0 0,-4z M34,74l4,0 0,4 -4,0 0,-4z M42,74l4,0 0,4 -4,0 0,-4z M46,74l4,0 0,4 -4,0 0,-4z M50,74l4,0 0,4 -4,0 0,-4z M54,74l4,0 0,4 -4,0 0,-4z M58,74l4,0 0,4 -4,0 0,-4z M86,74l4,0 0,4 -4,0 0,-4z M98,74l4,0 0,4 -4,0 0,-4z M106,74l4,0 0,4 -4,0 0,-4z M122,74l4,0 0,4 -4,0 0,-4z M126,74l4,0 0,4 -4,0 0,-4z M130,74l4,0 0,4 -4,0 0,-4z M6,78l4,0 0,4 -4,0 0,-4z M22,78l4,0 0,4 -4,0 0,-4z M30,78l4,0 0,4 -4,0 0,-4z M34,78l4,0 0,4 -4,0 0,-4z M38,78l4,0 0,4 -4,0 0,-4z M42,78l4,0 0,4 -4,0 0,-4z M54,78l4,0 0,4 -4,0 0,-4z M58,78l4,0 0,4 -4,0 0,-4z M70,78l4,0 0,4 -4,0 0,-4z M78,78l4,0 0,4 -4,0 0,-4z M82,78l4,0 0,4 -4,0 0,-4z M86,78l4,0 0,4 -4,0 0,-4z M94,78l4,0 0,4 -4,0 0,-4z M98,78l4,0 0,4 -4,0 0,-4z M102,78l4,0 0,4 -4,0 0,-4z M110,78l4,0 0,4 -4,0 0,-4z M126,78l4,0 0,4 -4,0 0,-4z M130,78l4,0 0,4 -4,0 0,-4z M2,82l4,0 0,4 -4,0 0,-4z M10,82l4,0 0,4 -4,0 0,-4z M14,82l4,0 0,4 -4,0 0,-4z M18,82l4,0 0,4 -4,0 0,-4z M26,82l4,0 0,4 -4,0 0,-4z M34,82l4,0 0,4 -4,0 0,-4z M54,82l4,0 0,4 -4,0 0,-4z M58,82l4,0 0,4 -4,0 0,-4z M62,82l4,0 0,4 -4,0 0,-4z M66,82l4,0 0,4 -4,0 0,-4z M70,82l4,0 0,4 -4,0 0,-4z M74,82l4,0 0,4 -4,0 0,-4z M86,82l4,0 0,4 -4,0 0,-4z M94,82l4,0 0,4 -4,0 0,-4z M98,82l4,0 0,4 -4,0 0,-4z M102,82l4,0 0,4 -4,0 0,-4z M6,86l4,0 0,4 -4,0 0,-4z M18,86l4,0 0,4 -4,0 0,-4z M30,86l4,0 0,4 -4,0 0,-4z M38,86l4,0 0,4 -4,0 0,-4z M50,86l4,0 0,4 -4,0 0,-4z M54,86l4,0 0,4 -4,0 0,-4z M62,86l4,0 0,4 -4,0 0,-4z M66,86l4,0 0,4 -4,0 0,-4z M70,86l4,0 0,4 -4,0 0,-4z M86,86l4,0 0,4 -4,0 0,-4z M98,86l4,0 0,4 -4,0 0,-4z M102,86l4,0 0,4 -4,0 0,-4z M106,86l4,0 0,4 -4,0 0,-4z M110,86l4,0 0,4 -4,0 0,-4z M122,86l4,0 0,4 -4,0 0,-4z M126,86l4,0 0,4 -4,0 0,-4z M130,86l4,0 0,4 -4,0 0,-4z M2,90l4,0 0,4 -4,0 0,-4z M6,90l4,0 0,4 -4,0 0,-4z M14,90l4,0 0,4 -4,0 0,-4z M26,90l4,0 0,4 -4,0 0,-4z M30,90l4,0 0,4 -4,0 0,-4z M38,90l4,0 0,4 -4,0 0,-4z M42,90l4,0 0,4 -4,0 0,-4z M50,90l4,0 0,4 -4,0 0,-4z M54,90l4,0 0,4 -4,0 0,-4z M62,90l4,0 0,4 -4,0 0,-4z M70,90l4,0 0,4 -4,0 0,-4z M74,90l4,0 0,4 -4,0 0,-4z M78,90l4,0 0,4 -4,0 0,-4z M82,90l4,0 0,4 -4,0 0,-4z M106,90l4,0 0,4 -4,0 0,-4z M114,90l4,0 0,4 -4,0 0,-4z M122,90l4,0 0,4 -4,0 0,-4z M130,90l4,0 0,4 -4,0 0,-4z M6,94l4,0 0,4 -4,0 0,-4z M10,94l4,0 0,4 -4,0 0,-4z M22,94l4,0 0,4 -4,0 0,-4z M30,94l4,0 0,4 -4,0 0,-4z M38,94l4,0 0,4 -4,0 0,-4z M50,94l4,0 0,4 -4,0 0,-4z M58,94l4,0 0,4 -4,0 0,-4z M66,94l4,0 0,4 -4,0 0,-4z M82,94l4,0 0,4 -4,0 0,-4z M86,94l4,0 0,4 -4,0 0,-4z M90,94l4,0 0,4 -4,0 0,-4z M110,94l4,0 0,4 -4,0 0,-4z M118,94l4,0 0,4 -4,0 0,-4z M2,98l4,0 0,4 -4,0 0,-4z M18,98l4,0 0,4 -4,0 0,-4z M22,98l4,0 0,4 -4,0 0,-4z M26,98l4,0 0,4 -4,0 0,-4z M30,98l4,0 0,4 -4,0 0,-4z M34,98l4,0 0,4 -4,0 0,-4z M38,98l4,0 0,4 -4,0 0,-4z M58,98l4,0 0,4 -4,0 0,-4z M62,98l4,0 0,4 -4,0 0,-4z M66,98l4,0 0,4 -4,0 0,-4z M70,98l4,0 0,4 -4,0 0,-4z M74,98l4,0 0,4 -4,0 0,-4z M82,98l4,0 0,4 -4,0 0,-4z M86,98l4,0 0,4 -4,0 0,-4z M98,98l4,0 0,4 -4,0 0,-4z M102,98l4,0 0,4 -4,0 0,-4z M106,98l4,0 0,4 -4,0 0,-4z M110,98l4,0 0,4 -4,0 0,-4z M114,98l4,0 0,4 -4,0 0,-4z M126,98l4,0 0,4 -4,0 0,-4z M130,98l4,0 0,4 -4,0 0,-4z M34,102l4,0 0,4 -4,0 0,-4z M42,102l4,0 0,4 -4,0 0,-4z M46,102l4,0 0,4 -4,0 0,-4z M78,102l4,0 0,4 -4,0 0,-4z M82,102l4,0 0,4 -4,0 0,-4z M90,102l4,0 0,4 -4,0 0,-4z M98,102l4,0 0,4 -4,0 0,-4z M114,102l4,0 0,4 -4,0 0,-4z M118,102l4,0 0,4 -4,0 0,-4z M130,102l4,0 0,4 -4,0 0,-4z M2,106l4,0 0,4 -4,0 0,-4z M6,106l4,0 0,4 -4,0 0,-4z M10,106l4,0 0,4 -4,0 0,-4z M14,106l4,0 0,4 -4,0 0,-4z M18,106l4,0 0,4 -4,0 0,-4z M22,106l4,0 0,4 -4,0 0,-4z M26,106l4,0 0,4 -4,0 0,-4z M38,106l4,0 0,4 -4,0 0,-4z M42,106l4,0 0,4 -4,0 0,-4z M46,106l4,0 0,4 -4,0 0,-4z M54,106l4,0 0,4 -4,0 0,-4z M98,106l4,0 0,4 -4,0 0,-4z M106,106l4,0 0,4 -4,0 0,-4z M114,106l4,0 0,4 -4,0 0,-4z M118,106l4,0 0,4 -4,0 0,-4z M122,106l4,0 0,4 -4,0 0,-4z M126,106l4,0 0,4 -4,0 0,-4z M2,110l4,0 0,4 -4,0 0,-4z M26,110l4,0 0,4 -4,0 0,-4z M34,110l4,0 0,4 -4,0 0,-4z M38,110l4,0 0,4 -4,0 0,-4z M42,110l4,0 0,4 -4,0 0,-4z M46,110l4,0 0,4 -4,0 0,-4z M54,110l4,0 0,4 -4,0 0,-4z M58,110l4,0 0,4 -4,0 0,-4z M62,110l4,0 0,4 -4,0 0,-4z M82,110l4,0 0,4 -4,0 0,-4z M86,110l4,0 0,4 -4,0 0,-4z M98,110l4,0 0,4 -4,0 0,-4z M114,110l4,0 0,4 -4,0 0,-4z M126,110l4,0 0,4 -4,0 0,-4z M2,114l4,0 0,4 -4,0 0,-4z M10,114l4,0 0,4 -4,0 0,-4z M14,114l4,0 0,4 -4,0 0,-4z M18,114l4,0 0,4 -4,0 0,-4z M26,114l4,0 0,4 -4,0 0,-4z M46,114l4,0 0,4 -4,0 0,-4z M50,114l4,0 0,4 -4,0 0,-4z M54,114l4,0 0,4 -4,0 0,-4z M62,114l4,0 0,4 -4,0 0,-4z M66,114l4,0 0,4 -4,0 0,-4z M82,114l4,0 0,4 -4,0 0,-4z M86,114l4,0 0,4 -4,0 0,-4z M90,114l4,0 0,4 -4,0 0,-4z M98,114l4,0 0,4 -4,0 0,-4z M102,114l4,0 0,4 -4,0 0,-4z M106,114l4,0 0,4 -4,0 0,-4z M110,114l4,0 0,4 -4,0 0,-4z M114,114l4,0 0,4 -4,0 0,-4z M118,114l4,0 0,4 -4,0 0,-4z M130,114l4,0 0,4 -4,0 0,-4z M2,118l4,0 0,4 -4,0 0,-4z M10,118l4,0 0,4 -4,0 0,-4z M14,118l4,0 0,4 -4,0 0,-4z M18,118l4,0 0,4 -4,0 0,-4z M26,118l4,0 0,4 -4,0 0,-4z M34,118l4,0 0,4 -4,0 0,-4z M46,118l4,0 0,4 -4,0 0,-4z M58,118l4,0 0,4 -4,0 0,-4z M62,118l4,0 0,4 -4,0 0,-4z M70,118l4,0 0,4 -4,0 0,-4z M86,118l4,0 0,4 -4,0 0,-4z M94,118l4,0 0,4 -4,0 0,-4z M106,118l4,0 0,4 -4,0 0,-4z M114,118l4,0 0,4 -4,0 0,-4z M2,122l4,0 0,4 -4,0 0,-4z M10,122l4,0 0,4 -4,0 0,-4z M14,122l4,0 0,4 -4,0 0,-4z M18,122l4,0 0,4 -4,0 0,-4z M26,122l4,0 0,4 -4,0 0,-4z M70,122l4,0 0,4 -4,0 0,-4z M86,122l4,0 0,4 -4,0 0,-4z M90,122l4,0 0,4 -4,0 0,-4z M114,122l4,0 0,4 -4,0 0,-4z M118,122l4,0 0,4 -4,0 0,-4z M122,122l4,0 0,4 -4,0 0,-4z M130,122l4,0 0,4 -4,0 0,-4z M2,126l4,0 0,4 -4,0 0,-4z M26,126l4,0 0,4 -4,0 0,-4z M38,126l4,0 0,4 -4,0 0,-4z M50,126l4,0 0,4 -4,0 0,-4z M54,126l4,0 0,4 -4,0 0,-4z M62,126l4,0 0,4 -4,0 0,-4z M66,126l4,0 0,4 -4,0 0,-4z M70,126l4,0 0,4 -4,0 0,-4z M86,126l4,0 0,4 -4,0 0,-4z M90,126l4,0 0,4 -4,0 0,-4z M94,126l4,0 0,4 -4,0 0,-4z M98,126l4,0 0,4 -4,0 0,-4z M102,126l4,0 0,4 -4,0 0,-4z M106,126l4,0 0,4 -4,0 0,-4z M2,130l4,0 0,4 -4,0 0,-4z M6,130l4,0 0,4 -4,0 0,-4z M10,130l4,0 0,4 -4,0 0,-4z M14,130l4,0 0,4 -4,0 0,-4z M18,130l4,0 0,4 -4,0 0,-4z M22,130l4,0 0,4 -4,0 0,-4z M26,130l4,0 0,4 -4,0 0,-4z M34,130l4,0 0,4 -4,0 0,-4z M38,130l4,0 0,4 -4,0 0,-4z M58,130l4,0 0,4 -4,0 0,-4z M66,130l4,0 0,4 -4,0 0,-4z M86,130l4,0 0,4 -4,0 0,-4z M90,130l4,0 0,4 -4,0 0,-4z M98,130l4,0 0,4 -4,0 0,-4z M114,130l4,0 0,4 -4,0 0,-4z M118,130l4,0 0,4 -4,0 0,-4z M126,130l4,0 0,4 -4,0 0,-4z " stroke="transparent" fill="black"/></svg></div><figcaption>살랑가 시제품 랩 · 휴대폰 카메라로 비추세요</figcaption></figure>
+  </section>
+  <section class="step bg-white split" data-min="② 시제품 올리기 · 15분">
+    <div class="txt">
+    <p class="kick mono">CHECK · 올리기 전에 재 볼 것</p>
+    <h2>무게와 방식,<br>숫자로 적어요.</h2>
+    <div class="g7 two">
+      <div><b>크기·무게</b>가로·세로·두께를 재고, 무게도 적어요</div>
+      <div><b>울리는 방법</b>핀을 당기나요, 버튼을 누르나요?</div>
+      <div><b>소리 구멍</b>소리가 나오는 곳은 어디인가요?</div>
+      <div><b>고리 자리</b>줄이나 고리를 꿸 구멍이 있나요?</div>
+      <div><b>배터리</b>뚜껑·나사로 바꿀 수 있나요?</div>
+      <div><b>KC 표시</b>뒷면이나 포장에 인증 표시가 있나요?</div>
+                </div>
+    </div>
+    <figure class="fig"><img src="img/s2/check.jpg" alt="작업대 위 흰 경보기와 당겨 뺀 핀, 자와 저울, 치수를 적은 노트"><figcaption>AI로 만든 예시 사진</figcaption></figure>
+  </section>
+  <section class="step bg-white" data-min="② 시제품 올리기 · 15분">
+    <p class="kick mono">HOW · '연결 방법' 칸에서 고를 말 · 사진은 AI로 만든 예시</p>
+    <h2>감싸고, 넣고, 매달고, 묶고, 꾸미고.</h2>
+    <div class="g7 five">
+      <div><img src="img/s2/wrap.jpg" alt="가죽 케이스로 감싼 경보기, 소리 구멍은 뚫려 있음"><span class="big">①</span><b>감싸기</b>경보기 모양대로 케이스·커버<em>가죽 · 패브릭 · 뜨개</em></div>
+      <div><img src="img/s2/pocket.jpg" alt="보라색 뜨개 인형 등 주머니에 넣은 경보기, 핀 줄은 꼬리"><span class="big">②</span><b>넣기</b>인형·파우치 속에 작은 주머니<em>핀 줄은 꼬리·손잡이로 밖에</em></div>
+      <div><img src="img/s2/hang.jpg" alt="경보기 핀에 매단 마크라메·비즈 손잡이"><span class="big">③</span><b>매달기</b>고리에 매듭·비즈 줄을 달아 손잡이로<em>매듭 · 비즈 · 반사사</em></div>
+      <div><img src="img/s2/bundle.jpg" alt="한 고리에 경보기, 뜨개 커버 립밤, 라벤더 주머니"><span class="big">④</span><b>묶기</b>한 고리에 경보기 + 립밤·향 주머니<em>매일 꺼내는 물건과 함께</em></div>
+      <div><img src="img/s2/deco.jpg" alt="남색 경보기에 냅킨아트 나무 이름표와 반사 리본"><span class="big">⑤</span><b>꾸미기</b>겉면 이름표·태그로 내 것처럼<em>냅킨아트 · 반사 태그</em></div>
+    </div>
+    <p class="say hand">섞어도 돼요! 감싸고 + 매달기 = 가죽 케이스에 매듭 손잡이.</p>
+  </section>
+  <section class="step bg-sky live" data-min="② 시제품 올리기 · 15분">
+    <p class="kick mono">LIVE · 지금 올라온 시제품</p>
+    <h2>올라온 시제품 <span data-live="count">–</span> / 7</h2>
+    <div class="live-grid" data-live="products"><p class="live-empty">불러오는 중…</p></div>
+  </section>
+  <section class="step bg-cream" data-min="③ 한 사람씩 소개 · 15분">
+    <p class="kick mono">PITCH · 한 사람씩 2분</p>
+    <h2>손에 들고, 네 가지만 말해요.</h2>
+    <ul class="list"><li><b>01</b>누구에게 · 안심을 건넬 사람</li><li><b>02</b>내 공예 · 어떤 기법과 소재로</li><li><b>03</b>경보기는 어디에 · 감싸기·넣기·매달기·묶기·꾸미기</li><li><b>04</b>아직 고민인 것 하나 · 피드백 받고 싶은 점</li></ul>
+    <p class="say hand">앞 화면에 내 상품 페이지를 띄워 줄게요!</p>
+  </section>
+  <section class="step bg-lime split" data-min="④ 써 보고 피드백 · 30분">
+    <div class="txt">
+    <p class="kick mono">TRY · 받은 시제품으로 해 볼 것</p>
+    <h2>당겨 보고,<br>가방에 넣었다 꺼내 보고.</h2>
+    <ul class="list"><li><b>3초</b>가방 속에서 꺼내 3초 안에 울리나요?</li><li><b>한 손</b>다른 손에 짐을 든 채로도 되나요?</li><li><b>♪</b>옷 입히기 전과 소리가 비슷한가요?</li><li><b>⇄</b>배터리를 바꾸려고 뺄 수 있나요?</li><li><b>↓</b>흔들고 떨어뜨려도 빠지지 않나요?</li></ul>
+    <p class="say hand">소리 시험은 짧게, 귀에서 멀리! 고칠 점 하나를 꼭 적어요.</p>
+    </div>
+    <figure class="fig"><img src="img/s2/test.jpg" alt="한 손에 쇼핑백을 든 채 가방끈의 경보기 손잡이를 당기는 손"><figcaption>AI로 만든 예시 사진</figcaption></figure>
+  </section>
+  <section class="step bg-yellow" data-min="④ 써 보고 피드백 · 30분">
+    <p class="kick mono">FEEDBACK · 피드백 남기는 법</p>
+    <h2>"예뻐요" 대신, 무엇이 어떻게.</h2>
+    <ul class="list"><li><b>01</b>오른쪽 사람에게 시제품 넘기기 · 3분마다 한 칸씩</li><li><b>02</b>휴대폰에서 그 상품 카드 → 맨 아래 '피드백 남기기'</li><li><b>03</b>점수 10개 · 가격 · 지킬 것 / 바꿀 것 / 더할 것</li><li><b>04</b>바꿀 것은 방법까지 · 예) 똑딱이 대신 고무줄 고리</li></ul>
+    <p class="say hand">이름은 안 남아요. 솔직하게, 그러나 다정하게.</p>
+  </section>
+  <section class="step bg-lime live" data-min="④ 써 보고 피드백 · 30분">
+    <p class="kick mono">LIVE · 피드백이 모이는 중</p>
+    <h2>시제품마다 받은 피드백</h2>
+    <div class="live-bars" data-live="progress"><p class="live-empty">불러오는 중…</p></div>
+    <p class="say hand">적은 곳으로 시제품을 먼저 보내 주세요!</p>
+  </section>
+  <section class="step bg-cream" data-min="⑤ 쉬는 시간 · 5분">
+    <p class="kick mono">BREAK</p>
+    <h2>쉬는 시간.</h2>
+    <p class="body">돌아오면 내 결과를 함께 열어 봐요.</p>
+  </section>
+  <section class="step bg-white live" data-min="⑥ 결과와 고칠 점 · 15분">
+    <p class="kick mono">LIVE · 일곱 시제품 결과</p>
+    <h2>같은 기준으로 나란히.</h2>
+    <div class="tw" data-live="compare"><p class="live-empty">불러오는 중…</p></div>
+    <p class="mono live-note">점수는 1~5 평균 · 써 보기 = 핀 잡기·소리·빼고 넣기·무게 · 4기준 = 안전·편의·돌봄·오래</p>
+  </section>
+  <section class="step bg-yellow live" data-min="⑥ 결과와 고칠 점 · 15분">
+    <p class="kick mono">LIVE · 바꿀 것 모아 보기</p>
+    <h2>가장 많이 나온 이야기</h2>
+    <div class="live-walls" data-live="change"><p class="live-empty">불러오는 중…</p></div>
+  </section>
+  <section class="step bg-lime" data-min="⑥ 결과와 고칠 점 · 15분">
+    <p class="kick mono">NEXT VERSION · 고칠 점 세 개</p>
+    <h2>내 결과에서, 세 개만 골라요.</h2>
+    <ul class="list"><li><b>01</b>'결과 보기'에서 바꿀 것을 먼저 읽기</li><li><b>02</b>가장 많이 나온 것, 가장 쉽게 고칠 것, 가장 아쉬운 것</li><li><b>03</b>가격은 '나라면' 평균과 비교해 다시 정하기</li></ul>
+    <p class="say hand">예) ① 똑딱이 → 고무줄 고리 ② 반사 실 한 줄 ③ 27,000원으로</p>
+  </section>
+  <section class="step bg-sky split" data-min="⑦ 일곱 개를 나란히 · 20분">
+    <div class="txt">
+    <p class="kick mono">TOGETHER · 일곱 개를 나란히</p>
+    <h2>함께 놓고 보면, 무엇이 같을까?</h2>
+    <ul class="list"><li><b>01</b>모두 쓸 수 있는 같은 고리·같은 경보기?</li><li><b>02</b>이름 있는 색 · 달빛·새벽·라벤더처럼</li><li><b>03</b>세트로 묶는다면 · 경보기 + 립밤·향 주머니 + 반사 태그</li><li><b>04</b>포장과 카드 · "잘 들어갔어?" 한 줄</li></ul>
+    <p class="say hand">따로 만들어도, 같은 이름 아래 모이면 시그니처.</p>
+    </div>
+    <figure class="fig"><img src="img/s2/lineup.jpg" alt="나란히 놓인 일곱 가지 공예 경보기 커버"><figcaption>AI로 만든 예시 사진</figcaption></figure>
+  </section>
+  <section class="step bg-yellow" data-min="⑧ 다음 이야기 · 10분">
+    <p class="kick mono">NEXT · 다음에 이어서</p>
+    <h2>v2를 들고 다시 만나요.</h2>
+    <ul class="list"><li><b>✓</b>고칠 점 세 개를 고친 v2 · 같은 휴대폰에서 '고치기'로 사진 바꾸기</li><li><b>✓</b>일주일 동안 지인·이웃에게 링크 보내 피드백 더 받기</li><li><b>✓</b>함께 쓸 경보기 모델·고리·색 이름 정하기</li><li><b>✓</b>판매 전 확인 · 경보기는 인증 완제품 그대로</li></ul>
+    <p class="say hand">수고하셨어요! 일곱 손이 다듬은 첫 안심.</p>
+  </section>
+
+</main>
+
+<nav class="nav">
+  <button class="prev" type="button" aria-label="이전">←</button>
+  <button class="next" type="button" data-last="처음으로"><span>다음</span><span aria-hidden="true">→</span></button>
+</nav>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+// web-zine/js/guide.js 그대로: .step 을 한 장씩 보여 주고 키보드·리모컨으로 넘긴다.
+(function () {
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.step'));
+  var n = steps.length, i = 0;
+  var bar = document.querySelector('.progress');
+  var pos = document.getElementById('pos'), min = document.getElementById('min');
+  var prev = document.querySelector('.nav .prev'), next = document.querySelector('.nav .next');
+  var nextLabel = next.querySelector('span');
+  var lastLabel = next.dataset.last || '처음으로';
+  steps.forEach(function (s, k) { s.dataset.n = String(k + 1).padStart(2, '0'); bar.appendChild(document.createElement('span')); });
+  function pad(x) { return String(x).padStart(2, '0'); }
+  function go(k) {
+    i = Math.max(0, Math.min(n - 1, k));
+    steps.forEach(function (s, j) { s.classList.toggle('on', j === i); });
+    Array.prototype.forEach.call(bar.children, function (b, j) { b.classList.toggle('on', j <= i); });
+    pos.textContent = pad(i + 1) + ' / ' + pad(n);
+    min.textContent = steps[i].dataset.min || '';
+    prev.disabled = i === 0;
+    nextLabel.textContent = i === n - 1 ? lastLabel : '다음';
+    try { history.replaceState(null, '', '#' + (i + 1)); } catch (e) {}
+  }
+  function forward() { go(i === n - 1 ? 0 : i + 1); }
+  prev.addEventListener('click', function () { go(i - 1); });
+  next.addEventListener('click', forward);
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    switch (e.key) {
+      case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'Enter':
+        if (e.key === 'Enter' && e.target.closest && e.target.closest('button, a')) return;
+        e.preventDefault(); if (i < n - 1) go(i + 1); break;
+      case 'ArrowLeft': case 'ArrowUp': case 'PageUp': case 'Backspace':
+        e.preventDefault(); go(i - 1); break;
+      case 'Home': e.preventDefault(); go(0); break;
+      case 'End': e.preventDefault(); go(n - 1); break;
+      case 'f': case 'F': toggleFull(); break;
+    }
+  });
+  var fullBtn = document.getElementById('full');
+  function toggleFull() {
+    try {
+      if (!document.fullscreenElement) { var p = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); if (p && p.catch) p.catch(function () {}); }
+      else document.exitFullscreen();
+    } catch (e) {}
+  }
+  if (fullBtn) fullBtn.addEventListener('click', toggleFull);
+  document.querySelectorAll('[data-qr]').forEach(function (el) {
+    if (!window.qrcode) { el.textContent = el.dataset.qr; return; }
+    var q = qrcode(0, 'M'); q.addData(el.dataset.qr); q.make();
+    el.innerHTML = q.createSvgTag({ cellSize: 8, margin: 2, scalable: true });
+  });
+  function fromHash() { go((parseInt(location.hash.slice(1), 10) || 1) - 1); }
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+})();
+</script>
+<script>
+// 2차시 발표 화면 실시간 패널: 지금 보이는 장에 data-live가 있으면 시제품 랩(같은 Apps Script)에서 6초마다 새로 불러와요.
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbyZphSmKlKUyrZKougFBCh49V2KbHqGFvXMX-CLH7_SXfndj7p-xhOkJ8sbSvCuozXRjg/exec';
+  var USE = ['u1', 'u2', 'u3', 'u4'], CRIT = ['s1', 's2', 's3', 's4'], FIRST = ['want', 'gift'];
+  var photoCache = {}, busy = false;
+  function list(kind) { return fetch(API + '?kind=' + kind + '&t=' + Date.now()).then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw new Error(j.error); return j.rows; }); }
+  function photo(id) {
+    if (!photoCache[id]) photoCache[id] = fetch(API + '?photo=' + encodeURIComponent(id)).then(function (r) { return r.json(); })
+      .then(function (j) { return j.ok && j.data ? 'data:image/jpeg;base64,' + j.data : ''; }).catch(function () { delete photoCache[id]; return ''; });
+    return photoCache[id];
+  }
+  function el(t, c, x) { var e = document.createElement(t); if (c) e.className = c; if (x !== undefined && x !== null) e.textContent = String(x); return e; }
+  function avg(a, k) { var v = a.map(function (x) { return +x[k]; }).filter(function (x) { return x >= 1 && x <= 5; }); return v.length ? v.reduce(function (p, q) { return p + q; }, 0) / v.length : null; }
+  function avgK(a, ks) { var v = ks.map(function (k) { return avg(a, k); }).filter(function (x) { return x !== null; }); return v.length ? v.reduce(function (p, q) { return p + q; }, 0) / v.length : null; }
+  function f1(x) { return x === null ? '–' : x.toFixed(1); }
+  function won(n) { return n ? (Math.round(n / 100) * 100).toLocaleString('ko-KR') + '원' : '–'; }
+  function empty(box, t) { box.textContent = ''; box.appendChild(el('p', 'live-empty', t)); }
+
+  function paint(prods, fbs) {
+    prods.sort(function (a, b) { return (a.at || 0) - (b.at || 0); });
+    var fbOf = function (id) { return fbs.filter(function (f) { return f.pid === id; }); };
+    document.querySelectorAll('[data-live="count"]').forEach(function (e) { e.textContent = prods.length; });
+
+    document.querySelectorAll('[data-live="products"]').forEach(function (box) {
+      if (!prods.length) return empty(box, '아직 올라온 시제품이 없어요. QR을 찍고 첫 번째로 올려 주세요!');
+      box.textContent = '';
+      prods.forEach(function (p) {
+        var c = el('div', 'lp'), im = el('div', 'im');
+        c.appendChild(im);
+        if (p.photos && p.photos[0]) photo(p.photos[0]).then(function (u) { if (u) im.style.backgroundImage = 'url("' + u + '")'; });
+        c.append(el('b', '', p.name || '이름 없는 시제품'), el('span', '', p.maker || ''));
+        box.appendChild(c);
+      });
+    });
+
+    document.querySelectorAll('[data-live="progress"]').forEach(function (box) {
+      if (!prods.length) return empty(box, '아직 올라온 시제품이 없어요.');
+      box.textContent = '';
+      var max = Math.max(6, Math.max.apply(null, prods.map(function (p) { return fbOf(p.id).length; })));
+      prods.forEach(function (p) {
+        var n = fbOf(p.id).length, r = el('div', 'r'), t = el('div', 't'), f = el('div', 'f');
+        f.style.width = (n / max * 100) + '%';
+        t.appendChild(f);
+        r.append(el('span', '', (p.maker ? p.maker + ' · ' : '') + (p.name || '')), t, el('em', '', n));
+        box.appendChild(r);
+      });
+    });
+
+    document.querySelectorAll('[data-live="compare"]').forEach(function (box) {
+      if (!prods.length) return empty(box, '아직 올라온 시제품이 없어요.');
+      var rows = prods.map(function (p) {
+        var fb = fbOf(p.id), fe = fb.filter(function (f) { return f.feel; }), mp = fb.map(function (f) { return +f.myPrice; }).filter(function (x) { return x > 0; });
+        return { name: p.name || '', maker: p.maker || '', n: fb.length, first: avgK(fb, FIRST), use: avgK(fb, USE), crit: avgK(fb, CRIT),
+          fair: fe.length ? fe.filter(function (f) { return f.feel === '적당하다'; }).length / fe.length : null,
+          price: +p.price || 0, my: mp.length ? mp.reduce(function (a, b) { return a + b; }, 0) / mp.length : 0 };
+      });
+      rows.sort(function (a, b) { return ((b.use || 0) + (b.crit || 0)) - ((a.use || 0) + (a.crit || 0)); });
+      var t = el('table', 'cmp'), h = el('tr');
+      ['시제품', '공방', '피드백', '첫인상', '써 보기', '4기준', '가격 적당', '가격', '나라면'].forEach(function (x) { h.appendChild(el('th', '', x)); });
+      t.appendChild(h);
+      rows.forEach(function (r, i) {
+        var tr = el('tr', i < 2 && r.n ? 'top' : '');
+        [[r.name, ''], [r.maker, ''], [r.n, 'n'], [f1(r.first), 'n'], [f1(r.use), 'n'], [f1(r.crit), 'n'],
+          [r.fair === null ? '–' : Math.round(r.fair * 100) + '%', 'n'], [won(r.price), 'n'], [won(r.my), 'n']]
+          .forEach(function (c) { tr.appendChild(el('td', c[1], c[0])); });
+        t.appendChild(tr);
+      });
+      box.textContent = '';
+      box.appendChild(t);
+    });
+
+    document.querySelectorAll('[data-live="change"]').forEach(function (box) {
+      var any = false;
+      box.textContent = '';
+      prods.forEach(function (p) {
+        var items = fbOf(p.id).filter(function (f) { return f.change; });
+        if (!items.length) return;
+        any = true;
+        var d = el('div'), ul = el('ul');
+        d.appendChild(el('b', '', p.name || ''));
+        items.slice(0, 6).forEach(function (f) { ul.appendChild(el('li', '', f.change)); });
+        d.appendChild(ul);
+        box.appendChild(d);
+      });
+      if (!any) empty(box, "아직 '바꿀 것'이 모이지 않았어요.");
+    });
+  }
+
+  function tick() {
+    var on = document.querySelector('.step.on.live');
+    if (!on || busy || document.hidden) return;
+    busy = true;
+    Promise.all([list('products'), list('feedback')]).then(function (r) {
+      var toObj = function (x) { var o = x.data || {}; o.id = x.id; return o; };
+      paint(r[0].map(toObj), r[1].map(toObj));
+    }).catch(function () {
+      on.querySelectorAll('[data-live]').forEach(function (b) {
+        if (b.dataset.live !== 'count' && !b.querySelector('.lp, .r, table, ul')) empty(b, '불러오지 못했어요. 인터넷 연결을 확인해 주세요.');
+      });
+    }).then(function () { busy = false; });
+  }
+  setInterval(tick, 6000);
+  ['hashchange', 'keydown', 'click'].forEach(function (ev) { window.addEventListener(ev, function () { setTimeout(tick, 60); }); });
+  setTimeout(tick, 300);
+})();
+</script>
