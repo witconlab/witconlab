@@ -18,6 +18,12 @@ test('tossLink encodes bank and strips non-digits from account', () => {
     'supertoss://send?bank=' + encodeURIComponent('농협') + '&accountNo=3510000000000&amount=52000');
 });
 
+test('tossLink maps bank names to Toss short names', () => {
+  assert.ok(tossLink('지역농협', '351-1234-5678-90', 1).startsWith('supertoss://send?bank=' + encodeURIComponent('농협') + '&accountNo=3511234567890'));
+  assert.ok(tossLink('국민은행', '1', 1).includes('bank=' + encodeURIComponent('국민') + '&'));
+  assert.ok(tossLink('카카오뱅크', '1', 1).includes('bank=' + encodeURIComponent('카카오뱅크') + '&'));
+});
+
 test('cartTotal sums price*qty and ignores unpriced/zero items', () => {
   const prices = { P15: 30000, DL: 20000 };
   assert.equal(cartTotal({ P15: 2, DL: 1, XX: 5, P29: 0 }, prices), 80000);
@@ -70,6 +76,9 @@ test('joinAddress and isGwangjuAddress', () => {
   assert.equal(isGwangjuAddress('광주 북구 내방로 1'), true);
   assert.equal(isGwangjuAddress('광주광역시 서구 1'), true);
   assert.equal(isGwangjuAddress('경기 광주시 오포로 1'), false);
+  assert.equal(isGwangjuAddress('전남광주통합특별시 북구 용봉로 77'), true);
+  assert.equal(isGwangjuAddress('전남광주통합특별시 광산구 첨단중앙로 1'), true);
+  assert.equal(isGwangjuAddress('전남광주통합특별시 나주시 빛가람로 1'), false);
 });
 
 test('isPlaceholderApi', () => {

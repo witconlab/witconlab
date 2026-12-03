@@ -115,15 +115,14 @@ function renderForm() {
   refresh();
 }
 
-let sido = ''; // 검색으로 고른 주소의 시·도 (직접 입력이면 '')
 let manual = false; // 주소 검색을 못 불러와 직접 입력 중
 
 function paintAddr() {
   const base = $('#addrBase').value.trim();
   $('#addrHint').textContent = manual ? '주소 검색이 안 되면 직접 입력해 주세요' : base && !$('#addrDetail').value.trim() ? '동·호수가 없으면 비워 두셔도 돼요' : '';
   const re = $('#regionErr');
-  const bad = type === '직거래' && base && (sido ? !/^광주/.test(sido) : !isGwangjuAddress(base));
-  re.textContent = bad ? '직거래는 광주광역시만 가능해요. 택배로 주문해 주세요.' : '';
+  const bad = type === '직거래' && base && !isGwangjuAddress(base);
+  re.textContent = bad ? '직거래는 광주 동·서·남·북·광산구만 가능해요. 택배로 주문해 주세요.' : '';
   re.hidden = !bad;
 }
 
@@ -131,7 +130,7 @@ function useManual() {
   manual = true;
   const b = $('#addrBase');
   b.readOnly = false; b.placeholder = '주소를 직접 적어 주세요';
-  b.oninput = () => { sido = ''; paintAddr(); };
+  b.oninput = paintAddr;
   b.focus(); paintAddr();
 }
 
@@ -150,7 +149,7 @@ async function openPostcode() {
     oncomplete: (d) => {
       $('#addrBase').value = d.roadAddress || d.jibunAddress || '';
       $('#zip').textContent = d.zonecode ? `우편번호 ${d.zonecode}` : '';
-      sido = d.sido || ''; manual = false;
+      manual = false;
       $('#addrBase').readOnly = true; $('#addrBase').oninput = null;
       layer.remove(); paintAddr(); $('#addrDetail').focus();
     },
@@ -185,7 +184,7 @@ function refresh() {
   $('#slotCard').hidden = !direct;
   if (direct) {
     $('#confirmNote').textContent = confirmNote();
-    $('#wedLine').textContent = `배달일: ${dateLabel(cfg.wed)} · 광주광역시 권역만 가능해요`;
+    $('#wedLine').textContent = `배달일: ${dateLabel(cfg.wed)} · 광주 동·서·남·북·광산구만 가능해요`;
     $('#deadlineLine').textContent = `주문 마감: 화요일 ${hourLabel(Number.isInteger(cfg.deadlineHour) ? cfg.deadlineHour : 17)} (이후 주문은 다음 주 수요일 배달)`;
     const box = $('#slots');
     box.replaceChildren(...cfg.slots.map((s) => {
@@ -222,7 +221,7 @@ async function submit(ev) {
     phone.focus(); return showErr('');
   }
   if (!base) { (manual ? $('#addrBase') : $('#addrBtn')).focus(); return showErr(manual ? '주소를 적어 주세요.' : '[주소 검색]을 눌러 주소를 골라 주세요.'); }
-  if (type === '직거래' && !$('#regionErr').hidden) { $('#regionErr').scrollIntoView({ block: 'center' }); return showErr('직거래는 광주광역시만 가능해요. 택배로 주문해 주세요.'); }
+  if (type === '직거래' && !$('#regionErr').hidden) { $('#regionErr').scrollIntoView({ block: 'center' }); return showErr('직거래는 광주 동·서·남·북·광산구만 가능해요. 택배로 주문해 주세요.'); }
   if (!$('#agree').checked) return showErr('개인정보 수집·이용에 동의해 주세요.');
   const btn = $('#submit');
   submitting = true; btn.disabled = true; btn.textContent = '주문 중이에요…'; showErr('');

@@ -9,8 +9,16 @@ export function dateLabel(ymd) {
   return `${+m[2]}월 ${+m[3]}일 (${DAYS[d.getUTCDay()]})`;
 }
 
+// 토스 송금 링크는 '농협'·'국민' 같은 짧은 은행 이름만 알아듣는다
+// shortcut: 토스 공식 문서가 없어 흔한 이름만 맞춤, 다른 은행에서 오류가 나면 여기에 추가
+export const tossBank = (bank) => {
+  const b = String(bank || '').replace(/\s/g, '');
+  if (/농협|농축협/.test(b)) return '농협';
+  if (/^(카카오|토스|케이)뱅크$/.test(b)) return b;
+  return b.replace(/^(NH|KB|IBK)/i, '').replace(/은행$/, '');
+};
 export const tossLink = (bank, account, amount) =>
-  `supertoss://send?bank=${encodeURIComponent(bank)}&accountNo=${encodeURIComponent(String(account).replace(/\D/g, ''))}&amount=${encodeURIComponent(amount)}`;
+  `supertoss://send?bank=${encodeURIComponent(tossBank(bank))}&accountNo=${encodeURIComponent(String(account).replace(/\D/g, ''))}&amount=${encodeURIComponent(amount)}`;
 
 export function cartTotal(qtys, prices) {
   let t = 0;
@@ -39,7 +47,8 @@ export const isMobilePhone = (raw) => /^01[016789]\d{7,8}$/.test(String(raw || '
 export const joinAddress = (base, detail) => `${String(base || '').trim()} ${String(detail || '').trim()}`.trim();
 
 // 서버 isGwangju와 같은 규칙
-export const isGwangjuAddress = (a) => /광주광역시/.test(a) || /^광주 /.test(String(a || '').trim()) || /광주시\s*(동|서|남|북|광산)구/.test(a);
+export const isGwangjuAddress = (a) => /광주광역시/.test(a) || /^광주 /.test(String(a || '').trim()) || /광주시\s*(동|서|남|북|광산)구/.test(a) ||
+  /전남광주\S*\s+(광주\s*)?(동|서|남|북|광산)구/.test(a);
 
 // API 주소가 아직 배포 전 자리표시자인지
 export const isPlaceholderApi = (url) => /REPLACE_WITH/.test(String(url || ''));

@@ -38,6 +38,8 @@ test('isGwangju', () => {
   assert.equal(L.isGwangju('(61000) 광주광역시 북구 1'), true);
   assert.equal(L.isGwangju('대한민국 광주광역시 북구 1'), true);
   assert.equal(L.isGwangju('서울 강남구'), false);
+  assert.equal(L.isGwangju('전남광주통합특별시 서구 상무중앙로 1'), true);
+  assert.equal(L.isGwangju('전남광주통합특별시 목포시 1'), false);
 });
 
 test('validateOrder', () => {
