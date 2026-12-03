@@ -43,6 +43,7 @@ function setup() {
   var have = {};
   readRows_('설정').forEach(function (r) { have[r[0]] = true; });
   DEFAULT_SETTINGS.forEach(function (kv) { if (!have[kv[0]]) sheet_('설정').appendRow(kv); });
+  installTriggers();
 }
 
 function readRows_(name) { // 헤더 제외

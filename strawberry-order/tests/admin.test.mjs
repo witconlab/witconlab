@@ -145,6 +145,7 @@ test('dashboard: confirmed at minDirect, unpaid, notifyFailed excludes cancelled
   const d = a('dashboard');
   assert.equal(d.wed.date, '2026-12-09'); assert.equal(d.wed.count, 5); assert.equal(d.wed.confirmed, true);
   assert.equal(d.week.unpaid, 5); assert.equal(d.todo.unpaid, 5); assert.equal(d.week.pending, 125000);
+  g.book.rows('알림로그').length = 1; // 알림 설정 전이라 쌓인 NOT_CONFIGURED 기록은 비운다
   g.book.rows('알림로그').push(['', ids[0], 'new', false, ''], ['', ids[1], 'new', 'FALSE', ''], ['', ids[2], 'new', true, '']);
   assert.equal(a('dashboard').todo.notifyFailed, 2);
   a('cancel', { id: ids[1] });

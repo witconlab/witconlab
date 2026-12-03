@@ -104,11 +104,26 @@ export function loadGas(files) {
       return buf.toString('base64');
     },
     base64Decode: (s) => Array.from(Buffer.from(s, 'base64'), toSigned),
+    computeHmacSha256Signature: (v, k) => Array.from(crypto.createHmac('sha256', k).update(v).digest(), toSigned),
+    computeRsaSha256Signature: (v, k) => Array.from(crypto.createSign('RSA-SHA256').update(v).sign(k), toSigned),
+    base64EncodeWebSafe(x) {
+      const buf = typeof x === 'string' ? Buffer.from(x, 'utf8') : Buffer.from(x.map(toUnsigned));
+      return buf.toString('base64url') + (buf.length % 3 ? '='.repeat(3 - (buf.length % 3)) : '');
+    },
     getUuid: () => crypto.randomUUID(),
     // Only the zone-aware 'HH:mm' / 'yyyy-MM-dd' patterns the code uses.
     formatDate(d, tz, pat) {
       const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(d).map((x) => [x.type, x.value]));
       return pat.replace('yyyy', p.year).replace('MM', p.month).replace('dd', p.day).replace('HH', p.hour).replace('mm', p.minute);
+    },
+  };
+  const triggers = [];
+  ctx.ScriptApp = {
+    getProjectTriggers: () => triggers.slice(),
+    deleteTrigger(t) { triggers.splice(triggers.indexOf(t), 1); },
+    newTrigger(fn) {
+      const t = { fn, getHandlerFunction: () => fn };
+      return { timeBased() { return { everyHours(n) { t.hours = n; return { create() { triggers.push(t); return t; } }; } }; } };
     },
   };
   ctx.ContentService = {
@@ -135,7 +150,7 @@ export function loadGas(files) {
     const out = ctx.doPost({ postData: { contents: JSON.stringify({ action, ...body }) } });
     return JSON.parse(out.getContent());
   }
-  return { ctx, call, book, fetches, props, cache, lockState };
+  return { ctx, call, book, fetches, props, cache, lockState, triggers };
 }
 
 const dir = new URL('../apps-script/', import.meta.url).pathname;
