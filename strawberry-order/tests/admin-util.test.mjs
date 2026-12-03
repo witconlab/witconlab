@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { seoulToday, barPct, wedText, unitOf, fmtQty, stockView, telHref, periodLabel } from '../admin/admin-util.js';
+import { seoulToday, barPct, wedText, unitOf, fmtQty, stockView, telHref, periodLabel, pickTracking } from '../admin/admin-util.js';
 
 test('seoulToday uses Seoul date across the UTC boundary', () => {
   assert.equal(seoulToday(new Date('2026-12-03T15:30:00Z')), '2026-12-04');
@@ -46,4 +46,11 @@ test('splitProps separates dataset and hyphenated attrs', () => {
   assert.deepEqual(r.direct, { className: 'a', type: 'button' });
   assert.deepEqual(r.attrs, [['aria-label', 'L']]);
   assert.deepEqual(r.dataset, { tab: 'x' });
+});
+
+test('pickTracking picks the tracking-number-looking barcode', () => {
+  assert.equal(pickTracking(['ABC123', '6012-3456-7890', '12']), '601234567890');
+  assert.equal(pickTracking(['12345678901', '1234567890123']), '1234567890123'); // 12·13자리 우선
+  assert.equal(pickTracking(['https://x.y/1234567890', 'A1']), '');
+  assert.equal(pickTracking([]), '');
 });

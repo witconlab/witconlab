@@ -77,3 +77,15 @@ table { width: 100%; border-collapse: collapse; } th, td { text-align: left; pad
 .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .pad button { min-height: 72px; font-size: 28px; font-weight: 700; border: 2px solid var(--line); background: #fff; border-radius: 14px; cursor: pointer; }
 .push-bar { margin: 8px 0; }
+.modal .scan { margin: 0 0 10px; min-height: 56px; font-size: 17px; }
+.modal .note { margin: 8px 0 0; }
+/* 줄간격 통일: 본문 1.6, 카드 안 줄 사이 6~8px, 모달 버튼은 같은 높이·같은 선 */
+.modal .modal-btns .btn, .modal .modal-btns .btn.ghost { margin: 0; }
+.modal input[type=text] { display: block; margin: 0; }
+.o-top { margin-bottom: 2px; }
+.tel { line-height: 1.6; min-height: 44px; display: inline-flex; align-items: center; }
+.o-items { margin: 6px 0 2px; line-height: 1.6; }
+.o-meta { margin: 0 0 4px; line-height: 1.6; }
+.o-btns { margin-top: 10px; }
+.bar-row .note { margin: 2px 0 0; }
+.card > h2 + * { margin-top: 0; }

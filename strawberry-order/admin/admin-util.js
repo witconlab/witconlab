@@ -45,3 +45,10 @@ export function splitProps(props) {
   }
   return { direct, attrs, dataset };
 }
+
+// 송장 바코드 값들 중 송장번호처럼 생긴 것(숫자 10~14자리, 하이픈·공백 허용)을 고른다. 12·13자리 우선.
+export function pickTracking(values) {
+  const c = (values || []).map((v) => String(v || '').trim()).filter((v) => /^[\d\s-]+$/.test(v))
+    .map((v) => v.replace(/\D/g, '')).filter((d) => d.length >= 10 && d.length <= 14);
+  return c.find((d) => d.length === 12 || d.length === 13) || c[0] || '';
+}
