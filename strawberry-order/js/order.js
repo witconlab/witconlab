@@ -6,7 +6,7 @@ const KEYS = { 택배: ['P15', 'P29'], 직거래: ['DL', 'DM', 'DS'] };
 const SIZE_NOTE = '수확 시기마다 크기가 다를 수 있습니다. 불편하신 분은 신청을 고민해 주세요.';
 const PARCEL_NOTE = '날씨와 운송 상황에 따라 눌림이 생길 수 있습니다.';
 const PAY_NOTE = '입금자명은 주문자 이름으로 해 주세요.';
-const CONFIRM_NOTE = '이번 주 수요일 주문이 5건 이상 모이면 배달이 확정되고 카톡으로 알려드려요.';
+const CONFIRM_NOTE = '이번 주 수요일 주문이 5건 이상 모이면 배달이 확정되고 문자로 알려드려요.';
 const UNIT = { P15: '박스', P29: '박스', DL: 'kg', DM: 'kg', DS: 'kg' };
 const TIMEOUT_MS = 30000;
 
@@ -145,7 +145,7 @@ async function submit(ev) {
   submitting = true; btn.disabled = true; btn.textContent = '주문 중이에요…'; showErr('');
   const payload = { action: 'order', type, name: $('#name').value, phone: $('#phone').value, address: $('#address').value, items, agree: true };
   if (type === '직거래') payload.slot = slot;
-  const r = await post(payload, '연결이 불안정해요. 주문이 이미 접수됐을 수 있어요. 다시 주문하기 전에 카톡 접수 메시지를 확인하시거나 농장에 문의해 주세요.');
+  const r = await post(payload, '연결이 불안정해요. 주문이 이미 접수됐을 수 있어요. 다시 주문하기 전에 문자 접수 메시지를 확인하시거나 농장에 문의해 주세요.');
   submitting = false; btn.disabled = false; btn.textContent = '주문하기';
   if (r.ok) return renderDone(r, items);
   let msg = r.message || '주문하지 못했어요. 다시 시도해 주세요.';
