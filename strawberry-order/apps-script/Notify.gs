@@ -120,7 +120,7 @@ function notifyOrder_(o, kind) {
 function notifyNewOrder_(id) {
   var f = findOrder_(id);
   if (!f) return;
-  notifyOrder_(f.o, 'RECEIVED');
+  try { notifyOrder_(f.o, 'RECEIVED'); } catch (e) { console.error(e); } // 실패해도 푸시·확정 단계는 계속
   pushOwner_('새 주문', f.o.name + ' ' + f.o.total + '원 (' + f.o.type + ')');
   if (f.o.type !== '직거래') return;
   // 상태가 중복 방지 장치: 접수 -> 확정으로 바꾼 주문에만 CONFIRMED를 보낸다

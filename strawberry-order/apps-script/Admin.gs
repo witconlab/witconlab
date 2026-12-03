@@ -78,7 +78,8 @@ function dashboard_() {
   var cancelled = {};
   orders.forEach(function (o) { if (o.status === '취소') cancelled[o.id] = true; });
   var notifyFailed = readRows_('알림로그').filter(function (r) {
-    return String(r[3]).toUpperCase() === 'FALSE' && !cancelled[String(r[1])];
+    // 취소된 주문의 실패 기록은 빼되, 취소 안내(CANCELED) 실패는 손님이 가장 필요한 알림이라 항상 센다
+    return String(r[3]).toUpperCase() === 'FALSE' && (r[2] === 'CANCELED' || !cancelled[String(r[1])]);
   }).length;
   return {
     ok: true,

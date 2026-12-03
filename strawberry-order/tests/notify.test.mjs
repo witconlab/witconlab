@@ -142,3 +142,21 @@ test('installTriggers is idempotent', () => {
   g.ctx.installTriggers(); g.ctx.installTriggers();
   assert.equal(g.triggers.length, 1);
 });
+
+test('failed CANCELED send still counts in dashboard todo', () => {
+  const { g } = boot();
+  for (let i = 0; i < 4; i++) place(g, i);
+  g.fetches.default = { code: 500, body: 'boom' };
+  g.ctx.__now = at('2026-12-08T20:05:00'); g.ctx.hourlyJob();
+  const failed = g.book.rows('알림로그').filter((r) => r[2] === 'CANCELED' && r[3] === false).length;
+  assert.equal(failed, 4);
+  assert.equal(g.ctx.dashboard_().todo.notifyFailed, 4);
+});
+
+test('RECEIVED path throwing does not skip confirmation', () => {
+  const { g, orders } = boot();
+  for (let i = 0; i < 4; i++) place(g, i);
+  g.ctx.itemsText_ = () => { throw new Error('boom'); };
+  assert.equal(place(g, 4).ok, true);
+  assert.ok(orders().every((r) => r[10] === '확정'));
+});
