@@ -5,8 +5,16 @@ export const el = (tag, props = {}, ...kids) => {
   const e = Object.assign(document.createElement(tag), direct);
   attrs.forEach(([k, v]) => e.setAttribute(k, v));
   Object.assign(e.dataset, dataset);
-  kids.flat(Infinity).forEach((k) => { if (k != null && k !== false) e.append(k); });
+  const k = clean(kids);
+  if (k.length) e.append(...k); // no kids: keep textContent set via props
   return e;
+};
+
+// Native append/replaceChildren stringify arrays and null; flatten and drop empties instead.
+const clean = (kids) => kids.flat(Infinity).filter((k) => k != null && k !== false && k !== '');
+export const fill = (node, ...kids) => {
+  node.replaceChildren(...clean(kids));
+  return node;
 };
 
 let toastTimer;

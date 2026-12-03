@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { el } from '../ui.js';
+import { el, fill } from '../ui.js';
 import { KEYS, LABELS, won, periodLabel, barPct, fmtQty } from '../admin-util.js';
 
 const UNITS = [['day', '일'], ['week', '주'], ['month', '월']];
@@ -10,9 +10,9 @@ export async function renderStats(root, ctx) {
   const tabs = el('div', { className: 'tabs3' }, UNITS.map(([u, t]) =>
     el('button', { type: 'button', className: 'tab', textContent: t, 'aria-selected': String(u === unit), onclick: () => { ctx.unit = u; ctx.go('stats'); } })));
   const [r, o] = await Promise.all([api('stats', { unit }), api('orders', { filter: 'all' })]);
-  if (!r.ok) return root.replaceChildren(tabs, el('p', { className: 'error', textContent: r.message || '불러오지 못했어요' }));
+  if (!r.ok) return fill(root, tabs, el('p', { className: 'error', textContent: r.message || '불러오지 못했어요' }));
   const rows = r.stats.slice(-LAST[unit]);
-  if (!rows.length) return root.replaceChildren(tabs, el('p', { className: 'loading', textContent: '아직 기록이 없어요' }));
+  if (!rows.length) return fill(root, tabs, el('p', { className: 'loading', textContent: '아직 기록이 없어요' }));
   const max = Math.max(1, ...rows.map((x) => x.revenue + x.pending));
   const chart = el('div', { className: 'chart' }, rows.map((x) => el('div', { className: 'col' },
     el('small', { className: 'val', textContent: x.revenue + x.pending ? Math.round((x.revenue + x.pending) / 1000) + '천' : '0' }),
@@ -30,7 +30,7 @@ export async function renderStats(root, ctx) {
     const par = live.filter((x) => x.type === '택배').length, dir = live.length - par;
     if (live.length) ratio = el('p', { textContent: `택배 ${par}건 (${Math.round((par / live.length) * 100)}%) · 직거래 ${dir}건 (${Math.round((dir / live.length) * 100)}%)` });
   }
-  root.replaceChildren(tabs,
+  fill(root, tabs,
     el('div', { className: 'card' }, el('h2', { textContent: '매출' }), chart,
       el('p', { className: 'note', textContent: '진한 막대 = 입금완료, 연한 막대 = 대기 · 합계 ' + won(sum((x) => x.revenue)) + ' (대기 ' + won(sum((x) => x.pending)) + ')' })),
     el('div', { className: 'card' }, el('h2', { textContent: '수확 대비 판매' }), table),

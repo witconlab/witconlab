@@ -1,10 +1,10 @@
 import { api } from '../api.js';
-import { el, toast, num } from '../ui.js';
+import { el, toast, num, fill } from '../ui.js';
 import { KEYS, LABELS, stockView, unitOf } from '../admin-util.js';
 
 export async function renderStock(root) {
   const [d, s] = await Promise.all([api('dashboard'), api('settings')]);
-  if (!d.ok || !s.ok) return root.replaceChildren(el('p', { className: 'error', textContent: (d.message || s.message) || '불러오지 못했어요' }));
+  if (!d.ok || !s.ok) return fill(root, el('p', { className: 'error', textContent: (d.message || s.message) || '불러오지 못했어요' }));
 
   const stockRows = KEYS.map((k) => {
     const sv = stockView(d.stock[k]);
@@ -28,7 +28,7 @@ export async function renderStock(root) {
   const price = {}, priceNodes = KEYS.map((k) => { const [n, i] = field(LABELS[k] + ' 가격(원)', { type: 'number', inputMode: 'numeric', min: 0, value: s.prices[k] ?? 0 }); price[k] = i; return n; });
   const slotBox = el('div', { className: 'slots-edit' });
   const slots = s.slots.map((x) => ({ ...x }));
-  const drawSlots = () => slotBox.replaceChildren(slots.map((x, i) => el('div', { className: 'slot-row' },
+  const drawSlots = () => fill(slotBox, slots.map((x, i) => el('div', { className: 'slot-row' },
     el('input', { type: 'time', value: x.time, onchange: (e) => { x.time = e.target.value; }, 'aria-label': '시간' }),
     el('input', { type: 'number', inputMode: 'numeric', min: 0, max: 99, value: x.cap, onchange: (e) => { x.cap = Number(e.target.value); }, 'aria-label': '정원' }),
     el('span', { textContent: '명' }),
@@ -50,7 +50,7 @@ export async function renderStock(root) {
     });
     toast(r.ok ? '설정을 저장했어요' : r.message || '저장하지 못했어요', !r.ok);
   } });
-  root.replaceChildren(
+  fill(root, 
     el('div', { className: 'card' }, el('h2', { textContent: '재고' }), stockRows),
     el('div', { className: 'card' }, el('h2', { textContent: '판매' }),
       el('label', { className: 'sw-row' }, el('span', { textContent: '판매 중 (끄면 손님이 주문 못 해요)' }), selling)),

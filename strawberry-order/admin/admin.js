@@ -1,5 +1,5 @@
 import { api, login, hasToken, clearToken, setAuthFailHandler } from './api.js';
-import { el, toast } from './ui.js';
+import { el, toast, fill } from './ui.js';
 import { firebaseConfig, VAPID_KEY, firebaseReady } from './firebase-config.js';
 import { renderDash } from './screens/dash.js';
 import { renderOrders } from './screens/orders.js';
@@ -22,10 +22,10 @@ async function go(tab, filter, note) {
   if (tab === 'orders') { ctx.filter = filter || 'all'; ctx.note = note || ''; }
   $('#nav').querySelectorAll('button').forEach((b) => { if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   const mine = ++seq, root = $('#screen');
-  root.replaceChildren(el('p', { className: 'loading', textContent: '불러오는 중이에요…' }));
+  fill(root, el('p', { className: 'loading', textContent: '불러오는 중이에요…' }));
   const holder = el('div');
   await TABS.find((t) => t[0] === tab)[2](holder, ctx);
-  if (mine === seq) root.replaceChildren(pushBar(), holder);
+  if (mine === seq) fill(root, pushBar(), holder);
 }
 
 function pushBar() {
@@ -71,13 +71,13 @@ function showLogin(msg = '') {
     if (r.ok) return showShell();
     pin = ''; paint(); err.textContent = r.message || '로그인하지 못했어요';
   };
-  box.replaceChildren(el('div', { className: 'berry', style: 'font-size:48px', textContent: '🍓' }), el('h1', { textContent: '딸기 주문 관리' }),
+  fill(box, el('div', { className: 'berry', style: 'font-size:48px', textContent: '🍓' }), el('h1', { textContent: '딸기 주문 관리' }),
     el('p', { className: 'note', textContent: '비밀번호 4자리를 눌러 주세요' }), dots, err,
     el('div', { className: 'pad' }, ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map((d) =>
       d ? el('button', { type: 'button', textContent: d, 'aria-label': d === '⌫' ? '지우기' : d, onclick: () => press(d) }) : el('span'))));
 }
 
 setAuthFailHandler(() => showLogin('다시 로그인해 주세요.'));
-$('#nav').replaceChildren(...TABS.map(([k, t]) => el('button', { type: 'button', textContent: t, onclick: () => go(k, 'all'), dataset: { tab: k } })));
+fill($('#nav'), ...TABS.map(([k, t]) => el('button', { type: 'button', textContent: t, onclick: () => go(k, 'all'), dataset: { tab: k } })));
 $('#harvest').onclick = () => openHarvest(() => go(ctx.tab, ctx.filter, ctx.note));
 if (hasToken()) showShell(); else showLogin();

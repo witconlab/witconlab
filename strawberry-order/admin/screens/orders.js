@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { el, toast, dialog } from '../ui.js';
+import { el, toast, dialog, fill } from '../ui.js';
 import { LABELS, won, fmtQty, telHref } from '../admin-util.js';
 
 const FILTERS = [['all', '전체'], ['unpaid', '미입금'], ['toShip', '송장 필요'], ['direct', '수요일 직거래']];
@@ -10,9 +10,9 @@ export async function renderOrders(root, ctx) {
     el('button', { type: 'button', className: 'chip' + (f === filter ? ' on' : ''), textContent: t, onclick: () => ctx.go('orders', f) })));
   const note = ctx.note ? el('p', { className: 'note warn', textContent: ctx.note }) : '';
   const r = await api('orders', { filter });
-  if (!r.ok) return root.replaceChildren(head, el('p', { className: 'error', textContent: r.message || '불러오지 못했어요' }));
+  if (!r.ok) return fill(root, head, el('p', { className: 'error', textContent: r.message || '불러오지 못했어요' }));
   const redo = () => ctx.go('orders', filter, ctx.note);
-  root.replaceChildren(head, note, r.orders.length ? r.orders.map((o) => row(o, redo)) : el('p', { className: 'loading', textContent: '주문이 없어요' }));
+  fill(root, head, note, r.orders.length ? r.orders.map((o) => row(o, redo)) : el('p', { className: 'loading', textContent: '주문이 없어요' }));
 }
 
 function row(o, redo) {

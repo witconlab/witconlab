@@ -1,10 +1,10 @@
 import { api } from '../api.js';
-import { el } from '../ui.js';
+import { el, fill } from '../ui.js';
 import { KEYS, LABELS, won, barPct, wedText, stockView, fmtQty } from '../admin-util.js';
 
 export async function renderDash(root, ctx) {
   const [d, s] = await Promise.all([api('dashboard'), api('settings')]);
-  if (!d.ok) return root.replaceChildren(el('p', { className: 'error', textContent: d.message || '불러오지 못했어요' }));
+  if (!d.ok) return fill(root, el('p', { className: 'error', textContent: d.message || '불러오지 못했어요' }));
   const w = d.week, need = s.ok ? s.minDirect : 5;
   const stat = (label, val, cls = '') => el('div', { className: 'stat ' + cls }, el('small', { textContent: label }), el('strong', { textContent: val }));
   const max = Math.max(1, ...KEYS.map((k) => Math.max(d.stock[k] || 0, d.harvestedTotal[k] || 0)));
@@ -21,7 +21,7 @@ export async function renderDash(root, ctx) {
     type: 'button', className: 'chip' + (n ? ' hot' : ''), textContent: `${text} ${n}`,
     onclick: () => ctx.go('orders', filter, note),
   });
-  root.replaceChildren(
+  fill(root, 
     el('div', { className: 'card' }, el('h2', { textContent: '이번 주' }),
       el('div', { className: 'stats' },
         stat('매출(입금완료)', won(w.revenue)), stat('대기', won(w.pending)),
