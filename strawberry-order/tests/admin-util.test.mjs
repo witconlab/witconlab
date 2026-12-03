@@ -39,3 +39,11 @@ test('periodLabel', () => {
   assert.equal(periodLabel('2026-12-01', 'week'), '12/1~');
   assert.equal(periodLabel('2026-12', 'month'), '12월');
 });
+
+import { splitProps } from '../admin/admin-util.js';
+test('splitProps separates dataset and hyphenated attrs', () => {
+  const r = splitProps({ className: 'a', dataset: { tab: 'x' }, 'aria-label': 'L', type: 'button' });
+  assert.deepEqual(r.direct, { className: 'a', type: 'button' });
+  assert.deepEqual(r.attrs, [['aria-label', 'L']]);
+  assert.deepEqual(r.dataset, { tab: 'x' });
+});

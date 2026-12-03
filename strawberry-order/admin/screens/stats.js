@@ -34,5 +34,5 @@ export async function renderStats(root, ctx) {
     el('div', { className: 'card' }, el('h2', { textContent: '매출' }), chart,
       el('p', { className: 'note', textContent: '진한 막대 = 입금완료, 연한 막대 = 대기 · 합계 ' + won(sum((x) => x.revenue)) + ' (대기 ' + won(sum((x) => x.pending)) + ')' })),
     el('div', { className: 'card' }, el('h2', { textContent: '수확 대비 판매' }), table),
-    ratio && el('div', { className: 'card' }, el('h2', { textContent: '택배 / 직거래 (전체 주문)' }), ratio));
+    ratio ? el('div', { className: 'card' }, el('h2', { textContent: '택배 / 직거래 (전체 주문)' }), ratio) : '');
 }

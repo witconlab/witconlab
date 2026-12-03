@@ -27,8 +27,11 @@ export function openHarvest(onSaved) {
   dialog('오늘 수확 (' + seoulToday().slice(5).replace('-', '/') + ')', [rows, same], [
     { text: '닫기', kind: 'ghost', onclick: (c) => c() },
     {
-      text: '저장', onclick: async (close) => {
+      text: '저장', onclick: async (close, btn) => {
+        if (btn.disabled) return;
+        btn.disabled = true;
         const r = await api('harvest', { date: seoulToday(), qty });
+        btn.disabled = false;
         if (!r.ok) return toast(r.message || '저장하지 못했어요', true);
         close(); toast('수확을 저장했어요'); onSaved();
       },

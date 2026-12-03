@@ -1,5 +1,5 @@
 // Admin app service worker: app-shell cache + Firebase background push display.
-const CACHE = 'strawberry-admin-v1';
+const CACHE = 'strawberry-admin-v2';
 const SHELL = ['./', './index.html', './admin.css', './admin.js', './api.js', './ui.js', './admin-util.js', './firebase-config.js',
   './screens/dash.js', './screens/orders.js', './screens/stock.js', './screens/stats.js', './screens/harvest.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', '../css/order.css', '../js/config.js'];
@@ -14,10 +14,14 @@ self.addEventListener('activate', (e) => {
 // Static: cache-first, refreshed in the background. API (POST / script.google.com) always goes to the network.
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname === '/api') return;
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  const net = () => fetch(e.request).then((r) => { if (r.ok) caches.open(CACHE).then((c) => c.put(e.request, r.clone())); return r; });
+  // firebase-config.js is network-first so filling in real values takes effect on the next load
+  if (u.pathname.endsWith('/firebase-config.js')) return e.respondWith(net().catch(() => caches.match(e.request)));
   e.respondWith(caches.match(e.request).then((hit) => {
-    const net = fetch(e.request).then((r) => { if (r.ok) caches.open(CACHE).then((c) => c.put(e.request, r.clone())); return r; });
-    return hit || net;
+    if (!hit) return net();
+    net().catch(() => {});
+    return hit;
   }));
 });
 

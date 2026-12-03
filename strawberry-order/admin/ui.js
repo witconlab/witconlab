@@ -1,7 +1,11 @@
+import { splitProps } from './admin-util.js';
 // Tiny DOM helpers. All data goes in through textContent / props, never innerHTML.
 export const el = (tag, props = {}, ...kids) => {
-  const e = Object.assign(document.createElement(tag), props);
-  kids.flat().forEach((k) => { if (k != null && k !== false) e.append(k); });
+  const { direct, attrs, dataset } = splitProps(props);
+  const e = Object.assign(document.createElement(tag), direct);
+  attrs.forEach(([k, v]) => e.setAttribute(k, v));
+  Object.assign(e.dataset, dataset);
+  kids.flat(Infinity).forEach((k) => { if (k != null && k !== false) e.append(k); });
   return e;
 };
 
@@ -21,7 +25,7 @@ export function dialog(title, bodyNodes, buttons) {
   const back = el('div', { className: 'modal-back', onclick: (e) => { if (e.target === back) close(); } },
     el('div', { className: 'modal', role: 'dialog', 'aria-modal': 'true' },
       el('h2', { textContent: title }), bodyNodes,
-      el('div', { className: 'modal-btns' }, buttons.map((b) => el('button', { className: 'btn ' + (b.kind || ''), type: 'button', textContent: b.text, onclick: () => b.onclick(close) })))));
+      el('div', { className: 'modal-btns' }, buttons.map((b) => el('button', { className: 'btn ' + (b.kind || ''), type: 'button', textContent: b.text, onclick: (e) => b.onclick(close, e.currentTarget) })))));
   document.body.append(back);
   return close;
 }

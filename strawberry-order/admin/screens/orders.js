@@ -8,7 +8,7 @@ export async function renderOrders(root, ctx) {
   const filter = ctx.filter || 'all';
   const head = el('div', { className: 'chips' }, FILTERS.map(([f, t]) =>
     el('button', { type: 'button', className: 'chip' + (f === filter ? ' on' : ''), textContent: t, onclick: () => ctx.go('orders', f) })));
-  const note = ctx.note ? el('p', { className: 'note warn', textContent: ctx.note }) : null;
+  const note = ctx.note ? el('p', { className: 'note warn', textContent: ctx.note }) : '';
   const r = await api('orders', { filter });
   if (!r.ok) return root.replaceChildren(head, el('p', { className: 'error', textContent: r.message || '불러오지 못했어요' }));
   const redo = () => ctx.go('orders', filter, ctx.note);

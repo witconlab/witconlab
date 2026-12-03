@@ -35,3 +35,13 @@ export function periodLabel(key, unit) {
 }
 
 export const won = (n) => Number(n).toLocaleString('en-US') + '원';
+
+// el() helper: getter-only props (dataset) and hyphenated attrs (aria-*) cannot go through Object.assign.
+export function splitProps(props) {
+  const direct = {}, attrs = [], dataset = props.dataset || {};
+  for (const k in props) {
+    if (k === 'dataset') continue;
+    if (k.includes('-')) attrs.push([k, props[k]]); else direct[k] = props[k];
+  }
+  return { direct, attrs, dataset };
+}
