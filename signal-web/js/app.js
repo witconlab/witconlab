@@ -1,6 +1,7 @@
 import { EVENT, BOOTHS, KEYWORDS, SIGNALS, PROGRAM, OTHER, PUBLIC, isBooth, sessionAt } from './data.js';
 import { computeMatches, connections, themeTables } from './match.js';
 import { call, getMe, saveMe, newId, isPractice } from './api.js';
+import { TASTES, ready } from './taste-data.js';
 
 const view = document.getElementById('view');
 document.getElementById('practice').hidden = !isPractice();
@@ -183,6 +184,7 @@ function boothCard(b, my) {
     h('p', { class: 'small' }, h('b', {}, b.line)),
     h('p', { class: 'small muted' }, b.did),
     h('p', { class: 'small' }, h('b', {}, '체험 '), b.try),
+    ready(TASTES[b.id]) && h('a', { class: 'btn ghost', href: 'taste.html#' + b.id, style: 'text-align:center;text-decoration:none' }, `휴대폰으로 맛보기 · ${TASTES[b.id].title}`),
     mine ? h('p', { class: 'small muted' }, '우리 공동체 부스예요. 찾아온 분들께 이야기를 보태 주세요.')
       : [h('p', { class: 'label' }, '시그널 보내기 · 여러 개 골라도 돼요'), h('div', { class: 'sig' }, buttons), note, err]);
 }

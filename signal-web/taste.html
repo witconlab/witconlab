@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SIGNAL 부스 맛보기</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .bag { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .bag .chip { border-radius: 10px; text-align: left; padding: 10px; }
+  .meter { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--coral-ink); }
+  .article { font-size: 17px; line-height: 2; }
+  .w { border: 0; background: none; padding: 0 1px; margin: 0; font: inherit; color: inherit; cursor: pointer; border-radius: 4px; }
+  .w.found { background: var(--soft); color: var(--coral-ink); text-decoration: line-through; font-weight: 700; }
+  .w.miss { animation: miss .3s; }
+  @keyframes miss { 50% { background: var(--line); } }
+  .puzzle { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; width: min(100%, 360px); aspect-ratio: 1; margin: 0 auto; }
+  .puzzle button { border: 0; padding: 0; background-repeat: no-repeat; background-size: 300% 300%; cursor: pointer; }
+  .puzzle button[aria-pressed="true"] { outline: 3px solid var(--coral); outline-offset: -3px; }
+  .keep { border: 2px dashed var(--coral); }
+  .keep .booth { font-size: 13px; font-weight: 700; color: var(--navy); }
+  .fixes { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; }
+  .fixes s { color: var(--muted); }
+</style>
+</head>
+<body>
+<main id="view" class="wrap" aria-live="polite"></main>
+<nav class="tabs" aria-label="메뉴">
+  <a href="index.html#home">행사 안내</a>
+  <a href="index.html#booths">부스</a>
+  <a href="#cards">내 카드함</a>
+  <a href="index.html#result">연결</a>
+</nav>
+<script type="module">
+import { BOOTHS } from './js/data.js';
+import { TASTES, ready, BAG, BOOKS, SHOPS, ARTICLES, PUZZLES } from './js/taste-data.js';
+import { bagResult, parseArticle, solved, swap, scrambled, shuffle } from './js/taste.js';
+
+const view = document.getElementById('view');
+const boothById = Object.fromEntries(BOOTHS.map((b) => [b.id, b]));
+// 글자는 항상 textContent로 (참여자가 쓴 말이 섞이므로)
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) el.append(c instanceof Node ? c : String(c));
+  return el;
+}
+
+// 내 카드함: 이 기기에만 저장 (서버에 보내지 않음)
+const CARDS = 'signal.cards';
+const loadCards = () => { try { return JSON.parse(localStorage.getItem(CARDS)) || {}; } catch (e) { return {}; } };
+function keep(id, card) { try { localStorage.setItem(CARDS, JSON.stringify({ ...loadCards(), [id]: { ...card, at: Date.now() } })); } catch (e) {} }
+
+function cardView(id, c) {
+  return h('div', { class: 'card keep' },
+    h('p', { class: 'booth' }, `${boothById[id].short} · ${TASTES[id].title}`),
+    h('h3', {}, c.title), c.lines.map((l) => h('p', { class: 'small' }, l)));
+}
+function kept(id, c) {
+  keep(id, c);
+  return [cardView(id, c), h('p', { class: 'small muted' }, '[내 카드함]에 담겼어요. 행사가 끝나도 이 휴대폰에 남아요. 화면을 캡처해 간직해도 좋아요.'),
+    h('a', { class: 'btn ghost', href: '#cards', style: 'text-align:center;text-decoration:none' }, '내 카드함 보기')];
+}
+
+// ---------- 3 꿈나무: 재난가방 ----------
+function bag(box) {
+  const picked = new Set();
+  const meter = h('span', { class: 'meter' });
+  const done = h('button', { class: 'btn', type: 'button' }, '가방 닫기');
+  const sync = () => { meter.textContent = `${picked.size} / ${BAG.limit}`; done.disabled = picked.size === 0; };
+  const grid = h('div', { class: 'bag' }, shuffle(BAG.items).map((x) => {
+    const b = h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false' }, x.name);
+    b.addEventListener('click', () => {
+      if (picked.has(x.id)) picked.delete(x.id); else if (picked.size < BAG.limit) picked.add(x.id); else return;
+      b.setAttribute('aria-pressed', String(picked.has(x.id))); sync();
+    });
+    return b;
+  }));
+  done.addEventListener('click', () => {
+    const r = bagResult(BAG.items, [...picked]);
+    box.replaceChildren(...kept('b3', {
+      title: r.odd.length ? `꼭 필요한 것 ${r.good.length}개를 담았어요` : `${r.good.length}개 모두 꼭 필요한 것!`,
+      lines: [`내 가방: ${r.good.concat(r.odd).map((x) => x.name).join(', ')}`,
+        ...r.odd.map((x) => `· ${x.name} → ${x.why}`),
+        r.missed.length ? `못 넣은 필요한 것: ${r.missed.map((x) => x.name).join(', ')} — 가족과 무엇을 뺄지 정해 보세요.` : '',
+        '부스에서 받은 비상연락 카드도 가방에 꼭 넣어 두세요.'].filter(Boolean),
+    }));
+  });
+  sync();
+  box.replaceChildren(h('div', { class: 'row' }, h('span', { class: 'small' }, '가방 칸'), meter), grid, done);
+}
+
+// ---------- 6 남구미리네: 기사 다시 읽기 ----------
+function article(box) {
+  const a = ARTICLES[Math.floor(Math.random() * ARTICLES.length)];
+  const tokens = parseArticle(a.text);
+  const targets = tokens.filter((t) => 'fix' in t);
+  const found = new Set();
+  const status = h('p', { class: 'small' });
+  const fixes = h('div', { class: 'fixes' });
+  const done = h('button', { class: 'btn', type: 'button' }, '바꾼 말 카드 만들기');
+  const inputs = new Map();
+  const sync = () => { status.textContent = `찾은 표현 ${found.size} / ${targets.length}`; done.disabled = found.size === 0; };
+  const text = h('p', { class: 'article' }, tokens.map((t) => {
+    if (t.space) return t.space;
+    const b = h('button', { type: 'button', class: 'w' }, t.word);
+    b.addEventListener('click', () => {
+      if (!('fix' in t)) { b.classList.remove('miss'); void b.offsetWidth; b.classList.add('miss'); return; }
+      if (found.has(t)) return;
+      found.add(t); b.classList.add('found');
+      const inp = h('input', { type: 'text', maxlength: 20, placeholder: `예: ${t.fix}`, 'aria-label': `${t.word} 대신 쓸 말` });
+      inputs.set(t, inp); fixes.append(h('s', {}, t.word), inp); sync();
+    });
+    return b;
+  }));
+  done.addEventListener('click', () => {
+    box.replaceChildren(...kept('b6', {
+      title: `성차별 표현 ${found.size}개를 바꿨어요`,
+      lines: [...found].map((t) => `${t.word} → ${inputs.get(t).value.trim() || t.fix}`).concat('오늘 읽는 기사에서도 한 번 더 찾아보세요.'),
+    }));
+  });
+  sync();
+  box.replaceChildren(a.sample ? h('span', { class: 'tag plain' }, '예문') : null, h('h3', {}, a.title), text, status, fixes, done);
+}
+
+// ---------- 5 친절한 페미: 책 뽑기 ----------
+function book(box) {
+  const go = h('button', { class: 'btn', type: 'button' }, '한 권 뽑기');
+  go.addEventListener('click', () => {
+    const b = BOOKS[Math.floor(Math.random() * BOOKS.length)];
+    const shop = SHOPS.find((s) => s.name === b.shop);
+    const who = h('input', { type: 'text', maxlength: 30, placeholder: '예: 고3 딸, 같이 일하는 동료' });
+    const save = h('button', { class: 'btn', type: 'button' }, '책 카드 담기');
+    save.addEventListener('click', () => box.replaceChildren(...kept('b5', {
+      title: `${String(b.no).padStart(3, '0')} ${b.title}`,
+      lines: [b.author, `고른 곳: ${b.shop}`, b.line, who.value.trim() && `건네고 싶은 사람: ${who.value.trim()}`,
+        shop && `${shop.name} · ${shop.where}${shop.hours ? ' · ' + shop.hours : ''}`].filter(Boolean),
+    })));
+    box.replaceChildren(h('div', { class: 'card' }, h('p', { class: 'label' }, `오늘의 책 ${String(b.no).padStart(3, '0')}`),
+      h('h3', {}, b.title), h('p', { class: 'small' }, b.author), h('p', { class: 'small muted' }, `${b.shop}에서 골랐어요`), b.line && h('p', { class: 'msg' }, b.line)),
+      h('label', { class: 'field' }, h('span', {}, '이 책을 누구에게 건네고 싶나요?'), who), save);
+  });
+  box.replaceChildren(go);
+}
+
+// ---------- 4 어룡동: 퍼즐 ----------
+function puzzle(box) {
+  const p = PUZZLES[Math.floor(Math.random() * PUZZLES.length)];
+  let order = scrambled(9), sel = -1;
+  const grid = h('div', { class: 'puzzle', role: 'group', 'aria-label': `${p.name} 퍼즐` });
+  const draw = () => grid.replaceChildren(...order.map((piece, i) => {
+    const b = h('button', { type: 'button', 'aria-label': `${i + 1}번 자리`, 'aria-pressed': String(i === sel),
+      style: `background-image:url("${p.img}");background-position:${(piece % 3) * 50}% ${Math.floor(piece / 3) * 50}%` });
+    b.addEventListener('click', () => {
+      if (sel < 0) { sel = i; return draw(); }
+      order = swap(order, sel, i); sel = -1; draw();
+      if (solved(order)) box.replaceChildren(...kept('b4', { title: `${p.name} 퍼즐 완성!`, lines: [p.about, '어룡동 마을에서 직접 만나 보세요.'].filter(Boolean) }));
+    });
+    return b;
+  }));
+  draw();
+  box.replaceChildren(h('h3', {}, p.name), grid);
+}
+
+const RUN = { bag, article, book, puzzle };
+
+function taste(id) {
+  const b = boothById[id], t = TASTES[id];
+  const box = h('div', { class: 'sec' });
+  if (ready(t)) RUN[t.kind](box); else box.append(h('div', { class: 'card small muted' }, t.wait || '준비 중이에요.'));
+  const had = loadCards()[id];
+  return [h('a', { href: 'index.html#' + id, class: 'small' }, `← ${b.short} 부스로`),
+    h('p', { class: 'label' }, `${b.short} 부스 맛보기`), h('h2', {}, t.title), t.intro && ready(t) && h('p', { class: 'small muted' }, t.intro),
+    had && h('p', { class: 'small muted' }, '이미 담은 카드가 있어요. 다시 하면 새 카드로 바뀌어요.'), box];
+}
+
+function cards() {
+  const c = loadCards();
+  const ids = BOOTHS.map((b) => b.id).filter((id) => TASTES[id]);
+  const have = ids.filter((id) => c[id]);
+  return [h('h2', {}, '내 카드함'), h('p', { class: 'small muted' }, `부스 맛보기에서 만든 카드 ${have.length} / ${ids.filter((id) => ready(TASTES[id])).length}. 이 휴대폰에만 저장돼요.`),
+    ...have.map((id) => cardView(id, c[id])),
+    ...ids.filter((id) => !c[id] && ready(TASTES[id])).map((id) => h('a', { class: 'card', href: '#' + id, style: 'text-decoration:none;color:inherit' },
+      h('p', { class: 'small muted' }, `${boothById[id].short} · 아직 안 해 봤어요`), h('b', {}, `${TASTES[id].title} 해 보기 →`)))];
+}
+
+function render() {
+  const id = location.hash.slice(1);
+  view.replaceChildren(...(TASTES[id] ? taste(id) : cards()).flat().filter(Boolean));
+  document.querySelectorAll('nav.tabs a').forEach((a) => a.toggleAttribute('aria-current', a.getAttribute('href') === '#cards' && !TASTES[id]));
+  document.querySelectorAll('nav.tabs a[aria-current]').forEach((a) => a.setAttribute('aria-current', 'page'));
+  window.scrollTo(0, 0);
+}
+addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>
