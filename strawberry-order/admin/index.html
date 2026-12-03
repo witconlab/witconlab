@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#d6314a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>딸기 주문 관리</title>
+<link rel="stylesheet" href="../css/order.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div id="login" hidden></div>
+<div id="shell" hidden>
+  <header class="top"><button type="button" id="harvest" class="btn">🍓 오늘 수확</button><button type="button" id="logout" class="btn ghost">로그아웃</button></header>
+  <main id="screen"></main>
+  <nav class="bottom" id="nav"></nav>
+</div>
+<div id="toast" class="toast" role="status" hidden></div>
+<script type="module" src="admin.js"></script>
+</body>
+</html>
