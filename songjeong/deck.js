@@ -60,6 +60,16 @@
     else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
   }
   deck.addEventListener('dblclick', toggleFull);
+  document.getElementById('fsbtn').addEventListener('click', toggleFull);
+  // ?present 로 열면: 첫 클릭에 전체 화면 (브라우저는 클릭 없이 전체 화면을 허용하지 않음)
+  var start = document.getElementById('start');
+  if (/[?&]present\b/.test(location.search)) {
+    start.hidden = false;
+    start.addEventListener('click', function () {
+      start.hidden = true;
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+    });
+  }
 
   var io = new IntersectionObserver(function (ents) {
     ents.forEach(function (en) {
