@@ -225,6 +225,7 @@ button:focus-visible, a:focus-visible { outline: 4px solid var(--blue); outline-
 .g7 .big { font-size: 1.6em; line-height: 1; display: block; margin-bottom: .15em; }
 .live-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1vh 1.2vw; }
 .live-grid:has(.lp:nth-child(9)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.step.live h2 { font-size: clamp(28px, min(4vw, 7vh), 76px); margin-bottom: 1.4vh; }
 .step.live:has(.live-grid) h2 { font-size: clamp(28px, min(4vw, 7vh), 76px); margin-bottom: 1.4vh; }
 .live-grid .lp { background: var(--white); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
 .live-grid .lp .im { height: 15vh; background: var(--sky) center / cover no-repeat; border-bottom: 3px solid var(--ink); }
@@ -240,14 +241,15 @@ button:focus-visible, a:focus-visible { outline: 4px solid var(--blue); outline-
 .live-bars .f { height: 100%; background: var(--ink); transition: width .6s; }
 .live-bars em { font-style: normal; font-family: var(--font-num); text-align: right; }
 .step .tw { overflow: hidden; }
-.step table.cmp { border-collapse: collapse; width: 100%; background: var(--white); font-size: clamp(14px, min(1.65vw, 2.9vh), 30px); }
-.step table.cmp th, .step table.cmp td { border: 2px solid var(--ink); padding: .8vh .8vw; text-align: left; }
+.step table.cmp { border-collapse: collapse; width: 100%; background: var(--white); font-size: clamp(12px, min(1.3vw, 2.25vh), 24px); }
+.step table.cmp th, .step table.cmp td { border: 2px solid var(--ink); padding: .45vh .6vw; white-space: nowrap; text-align: left; }
 .step table.cmp th { background: var(--ink); color: var(--white); }
+.step table.cmp td:first-child { white-space: normal; }
 .step table.cmp td.n { font-family: var(--font-num); text-align: right; }
 .step table.cmp tr.top td { background: var(--yellow); }
 .live-note { font-size: clamp(10px, .95vw, 16px); margin: 1vh 0 0; }
-.live-walls { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(22vw, 40vh), 1fr)); gap: 1.2vw; }
-.live-walls > div { background: var(--white); border: 3px solid var(--ink); padding: 1.2vh 1vw; font-size: clamp(14px, min(1.6vw, 2.8vh), 30px); line-height: 1.35; }
+.live-walls { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1vh 1vw; align-items: start; }
+.live-walls > div { background: var(--white); border: 3px solid var(--ink); padding: .9vh .8vw; font-size: clamp(12px, min(1.25vw, 2.15vh), 22px); max-height: 25vh; overflow: hidden; line-height: 1.35; }
 .live-walls b { display: block; font-weight: 900; margin-bottom: .4vh; border-bottom: 2px solid var(--ink); }
 .live-walls ul { margin: 0; padding-left: 1.1em; display: grid; gap: .3vh; }
 </style>
@@ -536,7 +538,7 @@ button:focus-visible, a:focus-visible { outline: 4px solid var(--blue); outline-
         any = true;
         var d = el('div'), ul = el('ul');
         d.appendChild(el('b', '', p.name || ''));
-        items.slice(0, 6).forEach(function (f) { ul.appendChild(el('li', '', f.change)); });
+        items.slice(0, 4).forEach(function (f) { ul.appendChild(el('li', '', f.change)); });
         d.appendChild(ul);
         box.appendChild(d);
       });
