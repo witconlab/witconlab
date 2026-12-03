@@ -156,27 +156,37 @@ function validQty_(q) {
 function harvest_(b) {
   if (typeof b.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(b.date) || isNaN(new Date(b.date + 'T00:00:00+09:00').getTime())) return badInput_('날짜를 확인해 주세요.');
   if (!validQty_(b.qty)) return badInput_('수량을 확인해 주세요.');
-  var sh = sheet_('수확'), rows = sh.getDataRange().getValues(), row = 0, old = {};
-  for (var i = 1; i < rows.length; i++) {
-    if (ymdCell_(rows[i][0]) === b.date) { row = i + 1; old = rowToHarvest_(rows[i]); break; }
-  }
-  var vals = [b.date], d = {};
+  // 기록은 지우거나 덮어쓰지 않는다: 화면의 값(그날 합계)과 지금까지 합계의 차이를 새 줄로 쌓는다
+  var sh = sheet_('수확'), old = harvestsByDate_().filter(function (h) { return h.date === b.date; })[0] || {};
+  var vals = [b.date], d = {}, changed = false;
   KEYS.forEach(function (k) {
-    var n = b.qty[k] || 0;
-    vals.push(n);
-    if (n !== (old[k] || 0)) d[k] = n - (old[k] || 0);
+    var diff = (b.qty[k] || 0) - (old[k] || 0);
+    vals.push(diff);
+    if (diff) { d[k] = diff; changed = true; }
   });
-  if (!row) row = sh.getLastRow() + 1;
-  var rg = sh.getRange(row, 1, 1, 6);
-  rg.setNumberFormat('@'); // 날짜가 Date로 바뀌지 않게
-  rg.setValues([vals]);
+  if (!changed) return { ok: true };
+  vals.push(new Date());
+  if (!sh.getRange(1, 7).getValue()) sh.getRange(1, 7).setValue('입력시각'); // 예전 시트에 머리글 추가
+  var row = sh.getLastRow() + 1;
+  sh.getRange(row, 1).setNumberFormat('@'); // 날짜가 Date로 바뀌지 않게
+  sh.getRange(row, 1, 1, 7).setValues([vals]);
   addStock_(d);
   return { ok: true };
 }
 
 // b.date(오늘)를 주면 harvest = 그 날짜 이전의 가장 최근 행, today = 그 날짜의 행. 안 주면 harvest = 가장 최근 행.
+// 같은 날짜 줄을 더해 날짜별 합계로
+function harvestsByDate_() {
+  var m = {};
+  allHarvests_().forEach(function (h) {
+    var t = m[h.date] || (m[h.date] = { date: h.date });
+    KEYS.forEach(function (k) { t[k] = (t[k] || 0) + h[k]; });
+  });
+  return Object.keys(m).map(function (k) { return m[k]; });
+}
+
 function lastHarvest_(b) {
-  var all = allHarvests_().sort(function (a, c) { return a.date < c.date ? 1 : -1; });
+  var all = harvestsByDate_().sort(function (a, c) { return a.date < c.date ? 1 : -1; });
   var d = b && typeof b.date === 'string' ? b.date : '';
   var prev = all.filter(function (h) { return !d || h.date < d; })[0];
   var today = d ? all.filter(function (h) { return h.date === d; })[0] : null;
@@ -185,9 +195,10 @@ function lastHarvest_(b) {
 
 function adjustStock_(b) {
   if (KEYS.indexOf(b.key) < 0 || !isInt_(b.qty, 0, 9999)) return badInput_();
-  var d = {};
-  d[b.key] = b.qty - (readStock_()[b.key] || 0);
+  var d = {}, before = readStock_()[b.key] || 0;
+  d[b.key] = b.qty - before;
   addStock_(d);
+  sheet_('재고수정').appendRow([new Date(), b.key, before, b.qty]); // 손으로 고친 재고도 기록으로 남긴다
   return { ok: true };
 }
 

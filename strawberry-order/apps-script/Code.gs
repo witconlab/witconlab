@@ -5,8 +5,9 @@ var SHEETS = {
   '주문': ['id', 'createdAt', 'type', 'name', 'phone', 'address', 'items', 'total', 'wed', 'slot', 'status', 'paid', 'paidAt', 'tracking', 'remindedAt', 'memo'],
   '설정': ['key', 'value'],
   '재고': ['key', 'qty'],
-  '수확': ['date'].concat(KEYS),
-  '알림로그': ['at', 'orderId', 'kind', 'ok', 'detail']
+  '수확': ['date'].concat(KEYS, ['입력시각']),
+  '알림로그': ['at', 'orderId', 'kind', 'ok', 'detail'],
+  '재고수정': ['at', 'key', 'before', 'after']
 };
 var DEFAULT_SETTINGS = [
   ['selling', true], ['minDirect', 5], ['deadlineHour', 17], ['remindHours', 24], ['retainDays', 180],
@@ -23,6 +24,7 @@ function book_() {
 
 function sheet_(name) {
   var sh = book_().getSheetByName(name);
+  if (!sh && SHEETS[name]) { sh = book_().insertSheet(name); sh.appendRow(SHEETS[name]); } // 나중에 추가한 기록 시트
   if (!sh) throw new Error('NO_SHEET ' + name);
   return sh;
 }

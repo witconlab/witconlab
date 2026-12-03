@@ -68,13 +68,17 @@ test('price change does not alter past orders in stats', () => {
   assert.equal(a('stats', { unit: 'week' }).stats[0].revenue, 50000);
 });
 
-test('harvest twice on same date (6 -> 4) adds only +4 net', () => {
+test('harvest twice on same date (6 -> 4): both inputs kept, net +4', () => {
   const { g, a } = boot();
   assert.equal(a('harvest', { date: '2026-12-03', qty: { P15: 6 } }).ok, true);
   assert.equal(g.ctx.readStock_().P15, 16);
   assert.equal(a('harvest', { date: '2026-12-03', qty: { P15: 4 } }).ok, true);
   assert.equal(g.ctx.readStock_().P15, 14);
-  assert.equal(g.book.rows('수확').length, 2);
+  const rows = g.book.rows('수확');
+  assert.equal(rows.length, 3); // 머리글 + 입력 2번 모두 남는다
+  assert.equal(Number(rows[1][1]), 6); assert.equal(Number(rows[2][1]), -2);
+  assert.equal(a('harvest', { date: '2026-12-03', qty: { P15: 4 } }).ok, true); // 바뀐 게 없으면 줄을 더하지 않는다
+  assert.equal(g.book.rows('수확').length, 3);
   assert.equal(j(a('lastHarvest').harvest).P15, 4);
   assert.equal(a('dashboard').harvestedTotal.P15, 4);
   assert.equal(a('harvest', { date: '2026-12-03', qty: { XX: 1 } }).error, 'BAD_INPUT');
@@ -115,6 +119,8 @@ test('stats month keys are YYYY-MM; orders filters newest first', () => {
 test('adjustStock sets absolute; registerPush dedups', () => {
   const { g, a } = boot();
   a('adjustStock', { key: 'P15', qty: 3 });
+  const log = g.book.rows('재고수정'); // 손으로 고친 재고도 기록에 남는다
+  assert.equal(log.length, 2); assert.equal(log[1][1], 'P15'); assert.equal(Number(log[1][3]), 3);
   assert.equal(g.ctx.readStock_().P15, 3);
   assert.equal(a('adjustStock', { key: 'ZZ', qty: 3 }).error, 'BAD_INPUT');
   a('registerPush', { fcmToken: 't1' }); a('registerPush', { fcmToken: 't1' }); a('registerPush', { fcmToken: 't2' });
