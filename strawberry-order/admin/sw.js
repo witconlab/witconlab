@@ -17,7 +17,7 @@ self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   const net = () => fetch(e.request).then((r) => { if (r.ok) caches.open(CACHE).then((c) => c.put(e.request, r.clone())); return r; });
   // firebase-config.js / config.js are network-first so filling in real values takes effect on the next load
-  if (//(firebase-config|config).js$/.test(u.pathname)) return e.respondWith(net().catch(() => caches.match(e.request)));
+  if (/\/(firebase-config|config)\.js$/.test(u.pathname)) return e.respondWith(net().catch(() => caches.match(e.request)));
   e.respondWith(caches.match(e.request).then((hit) => {
     if (!hit) return net();
     net().catch(() => {});
