@@ -1,0 +1,14 @@
+{
+  "name": "딸기 주문 관리",
+  "short_name": "딸기관리",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "theme_color": "#d6314a",
+  "background_color": "#fff8f3",
+  "lang": "ko",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

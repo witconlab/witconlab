@@ -179,3 +179,15 @@ test('setup text-formats 설정 column B; settings still parse from text cells',
   assert.equal(a('saveSettings', { account: '0123456789' }).ok, true);
   assert.equal(g.ctx.readSettings_().account, '0123456789');
 });
+
+test('settings returns slot caps/minDirect/deadlineHour; stats accepts day', () => {
+  const { a } = boot();
+  const s = a('settings');
+  assert.equal(s.ok, true);
+  assert.equal(s.prices.P15, 25000);
+  assert.equal(typeof s.minDirect, 'number');
+  assert.equal(typeof s.deadlineHour, 'number');
+  assert.ok(Array.isArray(s.slots) && 'cap' in s.slots[0]);
+  assert.equal(a('stats', { unit: 'day' }).ok, true);
+  assert.equal(a('stats', { unit: 'year' }).error, 'BAD_INPUT');
+});

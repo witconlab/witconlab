@@ -1,0 +1,29 @@
+// Tiny DOM helpers. All data goes in through textContent / props, never innerHTML.
+export const el = (tag, props = {}, ...kids) => {
+  const e = Object.assign(document.createElement(tag), props);
+  kids.flat().forEach((k) => { if (k != null && k !== false) e.append(k); });
+  return e;
+};
+
+let toastTimer;
+export function toast(msg, bad = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast' + (bad ? ' bad' : '');
+  t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.hidden = true; }, 2800);
+}
+
+// buttons: [{text, kind:'ghost'|undefined, onclick(close)}]. Returns close().
+export function dialog(title, bodyNodes, buttons) {
+  const close = () => back.remove();
+  const back = el('div', { className: 'modal-back', onclick: (e) => { if (e.target === back) close(); } },
+    el('div', { className: 'modal', role: 'dialog', 'aria-modal': 'true' },
+      el('h2', { textContent: title }), bodyNodes,
+      el('div', { className: 'modal-btns' }, buttons.map((b) => el('button', { className: 'btn ' + (b.kind || ''), type: 'button', textContent: b.text, onclick: () => b.onclick(close) })))));
+  document.body.append(back);
+  return close;
+}
+
+export const num = (v) => Math.max(0, Math.min(9999, Math.floor(Number(v)) || 0));

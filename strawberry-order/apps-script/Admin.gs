@@ -39,7 +39,7 @@ var ADMIN_WRITES = { markPaid: 1, cancel: 1, setTracking: 1, harvest: 1, adjustS
 
 function admin_(b) {
   if (b.action === 'adminLogin') return locked_(function () { return adminLogin_(b); });
-  var fn = { dashboard: dashboard_, orders: orders_, stats: stats_, lastHarvest: lastHarvest_,
+  var fn = { dashboard: dashboard_, settings: settings_, orders: orders_, stats: stats_, lastHarvest: lastHarvest_,
     markPaid: markPaid_, cancel: cancel_, setTracking: setTracking_, harvest: harvest_,
     adjustStock: adjustStock_, saveSettings: saveSettings_, registerPush: registerPush_ }[b.action];
   if (!fn) return fail_('BAD_ACTION', '알 수 없는 요청이에요.');
@@ -227,8 +227,15 @@ function saveSettings_(b) {
 }
 
 function stats_(b) {
-  if (b.unit !== 'week' && b.unit !== 'month') return badInput_();
+  if (b.unit !== 'day' && b.unit !== 'week' && b.unit !== 'month') return badInput_();
   return { ok: true, stats: aggregate(allOrders_(), allHarvests_(), b.unit) };
+}
+
+// 설정 화면용: 공개 config에 없는 정원·minDirect·deadlineHour를 포함해 돌려준다
+function settings_() {
+  var s = readSettings_();
+  return { ok: true, prices: s.prices, slots: s.slots, selling: s.selling, minDirect: s.minDirect, deadlineHour: s.deadlineHour,
+    bank: s.bank, account: s.account, holder: s.holder, kakaopayLink: s.kakaopayLink };
 }
 
 function registerPush_(b) {
