@@ -46,8 +46,8 @@ function setup() {
   installTriggers();
 }
 
-function readRows_(name) { // 헤더 제외
-  return sheet_(name).getDataRange().getValues().slice(1);
+function readRows_(name) { // 헤더 제외, 첫 칸(id/날짜/키)이 빈 행(내용만 지운 행)은 건너뜀
+  return sheet_(name).getDataRange().getValues().slice(1).filter(function (r) { return r[0] !== '' && r[0] != null; });
 }
 
 function truthy_(v) { return v === true || String(v).toUpperCase() === 'TRUE'; }
@@ -59,6 +59,9 @@ function readSettings_() {
   Object.keys(raw).forEach(function (k) { s[k] = raw[k]; });
   s.selling = truthy_(raw.selling);
   ['minDirect', 'deadlineHour', 'remindHours', 'retainDays'].forEach(function (k) { s[k] = Number(raw[k]); });
+  // '180일'처럼 숫자가 아니거나 0 이하면 기본값 (NaN이 개인정보 삭제·전원 리마인드로 번지지 않게)
+  if (!(s.remindHours > 0)) s.remindHours = 24;
+  if (!(s.retainDays > 0)) s.retainDays = 180;
   s.slots = String(raw.slots || '').split(',').filter(String).map(function (p) {
     var a = p.trim().split('|');
     return { time: a[0], cap: Number(a[1]) || 0 }; // 잘못된 정원(NaN)은 0 = 받지 않음
@@ -139,8 +142,13 @@ function ordersFor_(wed) {
 
 function appendOrder_(o) {
   var id = Utilities.getUuid().slice(0, 8);
-  sheet_('주문').appendRow([id, new Date(), o.type, o.name, o.phone, o.address, JSON.stringify(o.items), o.total,
-    o.wed, o.slot || '', '접수', false, '', '', '', '']);
+  var sh = sheet_('주문');
+  var vals = [id, new Date(), o.type, o.name, o.phone, o.address, JSON.stringify(o.items), o.total,
+    o.wed, o.slot || '', '접수', false, '', '', '', ''];
+  sh.appendRow(vals);
+  // 새 행도 글자 서식으로 고정 (id, phone, wed, slot, tracking): 서식을 바꾼 뒤 같은 값을 다시 쓴다
+  var r = sh.getLastRow();
+  [1, 5, 9, 10, 14].forEach(function (c) { sh.getRange(r, c).setNumberFormat('@').setValue(vals[c - 1]); });
   return id;
 }
 
@@ -194,7 +202,7 @@ function config_() {
   var s = readSettings_();
   var wed = nextDeliveryWed(new Date(), s.deadlineHour);
   return {
-    ok: true, prices: s.prices, stock: readStock_(), slots: slotsLeft_(s, wed), wed: wed, selling: s.selling,
+    ok: true, prices: s.prices, stock: readStock_(), slots: slotsLeft_(s, wed), wed: wed, selling: s.selling, minDirect: s.minDirect,
     bank: s.bank, account: s.account, holder: s.holder, kakaopayLink: s.kakaopayLink
   };
 }
@@ -210,10 +218,12 @@ function str_(v) { return v == null ? '' : String(v).trim(); }
 // = + - @ 로 시작하면 시트가 수식으로 읽을 수 있어 앞에 '를 붙인다
 function noFormula_(s) { return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; }
 
-// 상품 1~20줄, 각 줄은 {key: 글자, qty: 1~50 정수}. 모양이 틀리면 BAD_ITEM
-function validItems_(items) {
+// 상품 1~20줄, 각 줄은 {key: 글자, qty: 1~50 정수}. 택배는 P15·P29, 직거래는 DL·DM·DS만. 틀리면 BAD_ITEM
+var TYPE_KEYS = { '택배': ['P15', 'P29'], '직거래': ['DL', 'DM', 'DS'] };
+function validItems_(items, type) {
+  var allowed = TYPE_KEYS[type] || [];
   return Array.isArray(items) && items.length >= 1 && items.length <= 20 && items.every(function (it) {
-    return it && typeof it === 'object' && typeof it.key === 'string' && typeof it.qty === 'number' &&
+    return it && typeof it === 'object' && allowed.indexOf(it.key) >= 0 && typeof it.qty === 'number' &&
       Math.floor(it.qty) === it.qty && it.qty >= 1 && it.qty <= 50;
   });
 }
@@ -235,7 +245,7 @@ function order_(b) {
 
     var priced;
     try {
-      if (!validItems_(o.items)) throw new Error('BAD_ITEM');
+      if (!validItems_(o.items, o.type)) throw new Error('BAD_ITEM');
       priced = priceOrder(o.items, s.prices); // 금액은 서버가 계산, 클라이언트 값은 무시
     } catch (err) {
       if (err.message !== 'BAD_ITEM') throw err;

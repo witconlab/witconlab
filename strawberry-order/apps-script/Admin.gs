@@ -24,7 +24,7 @@ function adminLogin_(b) {
     if (f.count >= ADMIN_MAX_FAILS) {
       var until = now + ADMIN_LOCK_MS;
       props.setProperty('ADMIN_FAIL', JSON.stringify({ count: 0, until: until }));
-      return fail_('LOCKED', '비밀번호를 5번 틀려서 10분 동안 잠겼어요.', { until: until });
+      return fail_('LOCKED', '비밀번호를 5번 틀려서 10분 동안 잠겼어요.', { until: until, justLocked: true });
     }
     props.setProperty('ADMIN_FAIL', JSON.stringify(f));
     return fail_('AUTH', '비밀번호가 달라요.', { remaining: ADMIN_MAX_FAILS - f.count });
@@ -38,7 +38,14 @@ function adminLogin_(b) {
 var ADMIN_WRITES = { markPaid: 1, cancel: 1, setTracking: 1, harvest: 1, adjustStock: 1, saveSettings: 1, registerPush: 1 };
 
 function admin_(b) {
-  if (b.action === 'adminLogin') return locked_(function () { return adminLogin_(b); });
+  if (b.action === 'adminLogin') {
+    var res = locked_(function () { return adminLogin_(b); });
+    if (res.justLocked) { // 잠금을 푼 뒤에 알린다
+      delete res.justLocked;
+      try { pushOwner_('관리자 로그인 잠김', '비밀번호가 5번 틀려 10분간 잠겼어요'); } catch (err) { console.error(err); }
+    }
+    return res;
+  }
   var fn = { dashboard: dashboard_, settings: settings_, orders: orders_, stats: stats_, lastHarvest: lastHarvest_,
     markPaid: markPaid_, cancel: cancel_, setTracking: setTracking_, harvest: harvest_,
     adjustStock: adjustStock_, saveSettings: saveSettings_, registerPush: registerPush_ }[b.action];
@@ -103,7 +110,8 @@ function orders_(b) {
     var wed = nextDeliveryWed(new Date(), readSettings_().deadlineHour);
     list = list.filter(function (o) { return o.type === '직거래' && o.wed === wed; });
   } else if (f !== 'all') return badInput_();
-  list.sort(function (a, c) { return c.createdAt.getTime() - a.createdAt.getTime(); });
+  var dir = f === 'unpaid' ? -1 : 1; // 미입금은 오래된 순 (입금 알림과 맞춰 보기), 나머지는 최신순
+  list.sort(function (a, c) { return dir * (c.createdAt.getTime() - a.createdAt.getTime()); });
   list.forEach(function (o) { o.createdAt = o.createdAt.toISOString(); });
   return { ok: true, orders: list };
 }
@@ -166,9 +174,13 @@ function harvest_(b) {
   return { ok: true };
 }
 
-function lastHarvest_() {
-  var h = allHarvests_().sort(function (a, c) { return a.date < c.date ? 1 : -1; })[0];
-  return { ok: true, harvest: h || null };
+// b.date(오늘)를 주면 harvest = 그 날짜 이전의 가장 최근 행, today = 그 날짜의 행. 안 주면 harvest = 가장 최근 행.
+function lastHarvest_(b) {
+  var all = allHarvests_().sort(function (a, c) { return a.date < c.date ? 1 : -1; });
+  var d = b && typeof b.date === 'string' ? b.date : '';
+  var prev = all.filter(function (h) { return !d || h.date < d; })[0];
+  var today = d ? all.filter(function (h) { return h.date === d; })[0] : null;
+  return { ok: true, harvest: prev || null, today: today || null };
 }
 
 function adjustStock_(b) {

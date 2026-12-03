@@ -24,7 +24,7 @@ function createBook() {
         return {
           getValue: () => cell(0, 0),
           getValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => cell(i, j))),
-          setNumberFormat(f) { for (let j = 0; j < nc; j++) sh.formats[c + j] = f; return this; },
+          setNumberFormat(f) { for (let j = 0; j < nc; j++) sh.formats[c + j] = f; (sh.fmtLog ||= []).push({ r, c, nr, nc, f }); return this; },
           setValue(v) { return this.setValues([[v]]); },
           setValues(vs) {
             vs.forEach((row, i) => row.forEach((v, j) => {

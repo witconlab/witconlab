@@ -6,7 +6,7 @@ const KEYS = { 택배: ['P15', 'P29'], 직거래: ['DL', 'DM', 'DS'] };
 const SIZE_NOTE = '수확 시기마다 크기가 다를 수 있습니다. 불편하신 분은 신청을 고민해 주세요.';
 const PARCEL_NOTE = '날씨와 운송 상황에 따라 눌림이 생길 수 있습니다.';
 const PAY_NOTE = '입금자명은 주문자 이름으로 해 주세요.';
-const CONFIRM_NOTE = '이번 주 수요일 주문이 5건 이상 모이면 배달이 확정되고 문자로 알려드려요.';
+const confirmNote = () => `이번 주 수요일 주문이 ${cfg && cfg.minDirect > 0 ? cfg.minDirect : 5}건 이상 모이면 배달이 확정되고 문자로 알려드려요.`;
 const UNIT = { P15: '박스', P29: '박스', DL: 'kg', DM: 'kg', DS: 'kg' };
 const TIMEOUT_MS = 30000;
 
@@ -63,7 +63,7 @@ function renderForm() {
       <h2>배달 시간</h2>
       <p class="note" id="wedLine"></p>
       <div class="slots" id="slots" role="group" aria-label="배달 시간 선택"></div>
-      <p class="note">${CONFIRM_NOTE}</p>
+      <p class="note" id="confirmNote"></p>
     </div>
     <div class="card">
       <h2>주문자 정보</h2>
@@ -110,7 +110,8 @@ function refresh() {
 
   $('#slotCard').hidden = !direct;
   if (direct) {
-    $('#wedLine').textContent = `배달일: ${dateLabel(cfg.wed)} 수요일 · 광주광역시 권역만 가능해요`;
+    $('#confirmNote').textContent = confirmNote();
+    $('#wedLine').textContent = `배달일: ${dateLabel(cfg.wed)} · 광주광역시 권역만 가능해요`;
     const box = $('#slots');
     box.replaceChildren(...cfg.slots.map((s) => {
       const b = el('button', { className: 'slot', type: 'button', disabled: s.left < 1, onclick: () => { slot = s.time; refresh(); } });
@@ -177,7 +178,7 @@ function renderDone(r, items) {
     el('div', { className: 'total' }, el('span', { textContent: '입금하실 금액' }), el('strong', { textContent: won(r.total) })),
     el('p', { className: 'note', textContent: items.map((i) => `${LABELS[i.key]} ${i.qty}${UNIT[i.key]}`).join(', ') }),
   ];
-  if (type === '직거래') parts.push(el('p', {}, `배달: ${dateLabel(r.wed || cfg.wed)} ${slot}`), el('p', { className: 'note warn', textContent: CONFIRM_NOTE }));
+  if (type === '직거래') parts.push(el('p', {}, `배달: ${dateLabel(r.wed || cfg.wed)} ${slot}`), el('p', { className: 'note warn', textContent: confirmNote() }));
   parts.push(acctBox, copy, copyMsg);
   if (cfg.bank && cfg.account) parts.push(el('a', { className: 'btn ghost', href: tossLink(cfg.bank, cfg.account, r.total), textContent: '토스로 송금' }));
   if (safeHttpsLink(cfg.kakaopayLink)) parts.push(el('a', { className: 'btn kakao', href: cfg.kakaopayLink.trim(), rel: 'noopener', textContent: '카카오페이 송금' }));

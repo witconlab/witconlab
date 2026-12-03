@@ -14,17 +14,17 @@ function boot(now = '2026-12-04T12:00:00') { // 금요일 -> 배송 수요일 20
     const r = rows.find((x) => x[0] === k);
     if (r) r[1] = v; else rows.push([k, v]);
   };
-  set('price_P15', 25000); set('price_P29', 48000);
+  set('price_P15', 25000); set('price_P29', 48000); set('price_DM', 25000);
   const stock = (k, q) => {
     const rows = g.book.rows('재고');
     const r = rows.find((x) => x[0] === k);
     if (r) r[1] = q; else rows.push([k, q]);
   };
-  stock('P15', 5); stock('P29', 5);
+  stock('P15', 5); stock('P29', 5); stock('DM', 5);
   return { g, set, stock };
 }
 const base = { type: '택배', name: '홍길동', phone: '010-1234-5678', address: '서울 강남구 1', items: [{ key: 'P15', qty: 1 }], agree: true };
-const direct = { ...base, type: '직거래', address: '광주광역시 북구 1', slot: '14:00' };
+const direct = { ...base, type: '직거래', address: '광주광역시 북구 1', slot: '14:00', items: [{ key: 'DM', qty: 1 }] };
 
 test('config returns prices, stock, slot space, wed', () => {
   const { g } = boot();
@@ -179,4 +179,33 @@ test('malformed slot capacity counts as 0 (no unlimited slot)', () => {
   set('slots', '14:00|abc,16:00|2');
   assert.equal(g.call('order', direct).error, 'SLOT_FULL');
   assert.equal(g.call('order', { ...direct, slot: '16:00' }).ok, true);
+});
+
+test('item keys must match the order type', () => {
+  const { g } = boot();
+  assert.equal(g.call('order', { ...base, items: [{ key: 'DM', qty: 1 }] }).error, 'BAD_ITEM'); // 택배 + 직거래 상품
+  assert.equal(g.call('order', { ...direct, items: [{ key: 'P15', qty: 1 }] }).error, 'BAD_ITEM'); // 직거래 + 택배 상품
+  assert.equal(g.call('order', { ...base, items: [{ key: 'P15', qty: 1 }, { key: 'P29', qty: 1 }] }).ok, true);
+});
+
+test('a zero-price item is BAD_ITEM', () => {
+  const { g, set } = boot();
+  set('price_P15', 0);
+  assert.equal(g.call('order', base).error, 'BAD_ITEM');
+});
+
+test('public config carries minDirect', () => {
+  const { g, set } = boot();
+  assert.equal(g.call('config').minDirect, 5);
+  set('minDirect', 7);
+  assert.equal(g.call('config').minDirect, 7);
+});
+
+test('a new order row gets text format on id, phone, wed, slot, tracking', () => {
+  const { g } = boot();
+  const before = (g.book.getSheetByName('주문').fmtLog || []).length;
+  g.call('order', base);
+  const log = g.book.getSheetByName('주문').fmtLog.slice(before).filter((x) => x.f === '@' && x.r === 2);
+  assert.deepEqual(log.map((x) => x.c).sort((a, b) => a - b), [1, 5, 9, 10, 14]);
+  assert.equal(g.book.rows('주문')[1][4], '010-1234-5678'); // 값은 그대로
 });

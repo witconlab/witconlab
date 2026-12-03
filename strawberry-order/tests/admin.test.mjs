@@ -9,16 +9,16 @@ function boot(now = '2026-12-04T12:00:00') { // 금요일 -> 배송 수요일 20
   const g = loadStrawberry();
   g.ctx.__now = at(now);
   g.ctx.setup();
-  g.props.set('ADMIN_PIN', '1234');
+  g.props.set('ADMIN_PIN', '123456');
   const set = (k, v) => { const r = g.book.rows('설정').find((x) => x[0] === k); if (r) r[1] = v; else g.book.rows('설정').push([k, v]); };
-  set('price_P15', 25000); set('price_P29', 48000);
-  g.book.rows('재고').push(['P15', 10], ['P29', 10]);
-  const tok = g.call('adminLogin', { pin: '1234' }).adminToken;
+  set('price_P15', 25000); set('price_P29', 48000); set('price_DM', 25000);
+  g.book.rows('재고').push(['P15', 10], ['P29', 10], ['DM', 10]);
+  const tok = g.call('adminLogin', { pin: '123456' }).adminToken;
   const a = (action, body = {}) => g.call(action, { adminToken: tok, ...body });
   return { g, a, set, tok };
 }
 const base = { type: '택배', name: '홍길동', phone: '010-1234-5678', address: '서울 강남구 1', items: [{ key: 'P15', qty: 2 }], agree: true };
-const direct = { ...base, type: '직거래', address: '광주광역시 북구 1', slot: '14:00' };
+const direct = { ...base, type: '직거래', address: '광주광역시 북구 1', slot: '14:00', items: [{ key: 'DM', qty: 2 }] };
 
 test('no token -> AUTH; 5 wrong PINs -> LOCKED, even for the right PIN', () => {
   const { g } = boot();
@@ -26,9 +26,9 @@ test('no token -> AUTH; 5 wrong PINs -> LOCKED, even for the right PIN', () => {
   assert.equal(g.call('dashboard', { adminToken: 'adm_x' }).error, 'AUTH');
   for (let i = 0; i < 4; i++) assert.equal(g.call('adminLogin', { pin: '0000' }).error, 'AUTH');
   assert.equal(g.call('adminLogin', { pin: '0000' }).error, 'LOCKED');
-  assert.equal(g.call('adminLogin', { pin: '1234' }).error, 'LOCKED');
+  assert.equal(g.call('adminLogin', { pin: '123456' }).error, 'LOCKED');
   g.ctx.__now += 11 * 60 * 1000;
-  assert.equal(g.call('adminLogin', { pin: '1234' }).ok, true);
+  assert.equal(g.call('adminLogin', { pin: '123456' }).ok, true);
 });
 
 test('token expires after 6 hours', () => {
@@ -42,12 +42,12 @@ test('cancel restores stock once, drops wed count and revenue; shipped cannot ca
   const { g, a } = boot();
   const o1 = g.call('order', direct), o2 = g.call('order', { ...direct, name: '김' });
   assert.equal(a('dashboard').wed.count, 2);
-  assert.equal(g.ctx.readStock_().P15, 6);
+  assert.equal(g.ctx.readStock_().DM, 6);
   a('markPaid', { id: o1.id, paid: true });
   assert.equal(a('stats', { unit: 'week' }).stats[0].revenue, 50000);
   assert.equal(a('cancel', { id: o1.id }).ok, true);
   assert.equal(a('cancel', { id: o1.id }).ok, true); // no-op
-  assert.equal(g.ctx.readStock_().P15, 8);
+  assert.equal(g.ctx.readStock_().DM, 8);
   const d = a('dashboard');
   assert.equal(d.wed.count, 1);
   assert.equal(d.wed.confirmed, false);
@@ -141,12 +141,12 @@ test('saveSettings validates and writes slots string; readSettings_ round-trips'
 test('dashboard: confirmed at minDirect, unpaid, notifyFailed excludes cancelled', () => {
   const { g, a } = boot();
   const ids = [];
-  for (let i = 0; i < 5; i++) ids.push(g.call('order', { ...direct, slot: ['14:00', '16:00', '18:00'][i % 3], name: 'n' + i, items: [{ key: 'P15', qty: 1 }] }).id);
+  for (let i = 0; i < 5; i++) ids.push(g.call('order', { ...direct, slot: ['14:00', '16:00', '18:00'][i % 3], name: 'n' + i, items: [{ key: 'DM', qty: 1 }] }).id);
   const d = a('dashboard');
   assert.equal(d.wed.date, '2026-12-09'); assert.equal(d.wed.count, 5); assert.equal(d.wed.confirmed, true);
   assert.equal(d.week.unpaid, 5); assert.equal(d.todo.unpaid, 5); assert.equal(d.week.pending, 125000);
   g.book.rows('알림로그').length = 1; // 알림 설정 전이라 쌓인 NOT_CONFIGURED 기록은 비운다
-  g.book.rows('알림로그').push(['', ids[0], 'new', false, ''], ['', ids[1], 'new', 'FALSE', ''], ['', ids[2], 'new', true, '']);
+  g.book.rows('알림로그').push([new Date(), ids[0], 'new', false, ''], [new Date(), ids[1], 'new', 'FALSE', ''], [new Date(), ids[2], 'new', true, '']);
   assert.equal(a('dashboard').todo.notifyFailed, 2);
   a('cancel', { id: ids[1] });
   assert.equal(a('dashboard').todo.notifyFailed, 1);
@@ -190,4 +190,57 @@ test('settings returns slot caps/minDirect/deadlineHour; stats accepts day', () 
   assert.ok(Array.isArray(s.slots) && 'cap' in s.slots[0]);
   assert.equal(a('stats', { unit: 'day' }).ok, true);
   assert.equal(a('stats', { unit: 'year' }).error, 'BAD_INPUT');
+});
+
+test('lastHarvest(date): today row and previous-day row come back separately', () => {
+  const { a } = boot();
+  a('harvest', { date: '2026-12-03', qty: { P15: 6 } });
+  a('harvest', { date: '2026-12-04', qty: { P15: 2, P29: 1 } });
+  const r = j(a('lastHarvest', { date: '2026-12-04' }));
+  assert.equal(r.today.P15, 2); assert.equal(r.today.P29, 1); assert.equal(r.harvest.date, '2026-12-03'); assert.equal(r.harvest.P15, 6);
+  const none = j(a('lastHarvest', { date: '2026-12-05' }));
+  assert.equal(none.today, null); assert.equal(none.harvest.date, '2026-12-04');
+  assert.equal(j(a('lastHarvest', { date: '2026-12-03' })).harvest, null);
+  assert.equal(j(a('lastHarvest')).harvest.date, '2026-12-04'); // 날짜 없이 부르면 가장 최근 행
+});
+
+test('unpaid filter lists oldest first, the others newest first', () => {
+  const { g, a } = boot();
+  const o1 = g.call('order', base); g.ctx.__now += 60000;
+  const o2 = g.call('order', base); g.ctx.__now += 60000;
+  const o3 = g.call('order', base);
+  a('markPaid', { id: o2.id, paid: true });
+  assert.deepEqual(a('orders', { filter: 'unpaid' }).orders.map((o) => o.id), [o1.id, o3.id]);
+  assert.deepEqual(a('orders', { filter: 'all' }).orders.map((o) => o.id), [o3.id, o2.id, o1.id]);
+});
+
+test('a blank row left in 주문 (content cleared, row kept) is skipped everywhere', () => {
+  const { g, a } = boot();
+  const o = g.call('order', base);
+  g.book.rows('주문').push(['', '', '', '', '', '', '', '', '', '', '', '', '', '', '', '']);
+  const r = a('orders', { filter: 'all' });
+  assert.equal(r.ok, true); assert.deepEqual(r.orders.map((x) => x.id), [o.id]);
+  assert.equal(a('dashboard').ok, true); assert.equal(a('stats', { unit: 'week' }).ok, true);
+  g.ctx.hourlyJob(); // 리마인드·보관 단계도 빈 행에서 죽거나 문자를 보내지 않는다
+  assert.equal(g.fetches.requests.length, 0);
+});
+
+test('5th wrong PIN pushes the owner once (after the lock), a locked attempt does not', () => {
+  const { g } = boot();
+  const pushes = [];
+  g.ctx.pushOwner_ = (t, b) => pushes.push([t, b]);
+  for (let i = 0; i < 4; i++) g.call('adminLogin', { pin: '000000' });
+  assert.equal(pushes.length, 0);
+  const r = g.call('adminLogin', { pin: '000000' });
+  assert.equal(r.error, 'LOCKED'); assert.equal(r.justLocked, undefined);
+  assert.deepEqual(pushes, [['관리자 로그인 잠김', '비밀번호가 5번 틀려 10분간 잠겼어요']]);
+  g.call('adminLogin', { pin: '000000' });
+  assert.equal(pushes.length, 1);
+});
+
+test('a throwing push does not break the lockout response', () => {
+  const { g } = boot();
+  g.ctx.pushOwner_ = () => { throw new Error('boom'); };
+  for (let i = 0; i < 4; i++) g.call('adminLogin', { pin: '000000' });
+  assert.equal(g.call('adminLogin', { pin: '000000' }).error, 'LOCKED');
 });

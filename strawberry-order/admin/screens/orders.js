@@ -18,6 +18,7 @@ export async function renderOrders(root, ctx) {
 function row(o, redo) {
   const cancelled = o.status === '취소';
   const tel = telHref(o.phone);
+  const unpaid = !cancelled && !o.paid; // 입금 알림과 맞춰 보기 쉽게 금액·이름을 크게
   const badges = [el('span', { className: 'badge ' + (cancelled ? 'gray' : o.paid ? 'ok' : 'warn'), textContent: cancelled ? '취소' : o.paid ? '입금완료' : '미입금' })];
   if (!cancelled && o.status === '발송') badges.push(el('span', { className: 'badge ok', textContent: '발송' }));
   const act = async (action, extra, okMsg) => {
@@ -34,7 +35,7 @@ function row(o, redo) {
       { text: '취소하기', onclick: (c) => { c(); act('cancel', {}, '취소했어요'); } }]) }));
   }
   return el('div', { className: 'card order' + (cancelled ? ' dim' : '') },
-    el('div', { className: 'o-top' }, el('strong', { textContent: o.name }), el('span', { className: 'badges' }, badges)),
+    el('div', { className: 'o-top' }, unpaid ? el('strong', { className: 'o-big', textContent: `${won(o.total)} · ${o.name}` }) : el('strong', { textContent: o.name }), el('span', { className: 'badges' }, badges)),
     tel ? el('a', { className: 'tel', href: tel, textContent: o.phone }) : el('span', { textContent: o.phone }),
     el('p', { className: 'o-items', textContent: o.items.map((it) => `${LABELS[it.key] || it.key} ${fmtQty(it.key, it.qty)}`).join(' · ') }),
     el('p', { className: 'o-meta', textContent: `${won(o.total)} · ${o.type === '직거래' ? `직거래 ${o.wed} ${o.slot}` : '택배'}${o.tracking ? ' · 송장 ' + o.tracking : ''}` }),

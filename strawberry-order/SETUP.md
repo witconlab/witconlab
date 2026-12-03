@@ -6,7 +6,7 @@
 ## 0. 로컬에서 먼저 확인
 
 ```
-node strawberry-order/tests/dev-server.mjs      # 포트 8787, PIN 1234, 더미 데이터
+node strawberry-order/tests/dev-server.mjs      # 포트 8787, PIN 123456, 더미 데이터
 node --test 'strawberry-order/tests/*.test.mjs' # 자동 테스트
 ```
 
@@ -44,7 +44,7 @@ node --test 'strawberry-order/tests/*.test.mjs' # 자동 테스트
 
 | 이름 | 내용 |
 |---|---|
-| ADMIN_PIN | 관리 앱 PIN (동생에게 알려줄 숫자) |
+| ADMIN_PIN | 관리 앱 비밀번호, **숫자 6자리** (동생에게 알려줄 번호). 5번 틀리면 10분 잠기고 사장님 폰에 푸시가 갑니다 |
 | SOLAPI_KEY, SOLAPI_SECRET | 솔라피 API 키 |
 | SOLAPI_FROM | 솔라피에 등록·인증한 발신번호 (동생 휴대폰, 숫자만) |
 | FCM_PROJECT_ID | Firebase 프로젝트 ID |
@@ -97,6 +97,7 @@ SOLAPI_* 가 없어도 주문은 정상 동작합니다. 알림은 `알림로그
 ## 10. 배포 후 점검
 
 1. 손님 링크에서 시험 주문 → 시트 `주문`에 행, 관리 앱에 표시되는지.
-2. 관리 앱 PIN 로그인, 알림 허용, 푸시 도착.
+2. 관리 앱 비밀번호(6자리) 로그인 → 위쪽 "🔔 알림 받기" 누르고 허용 → 푸시 도착.
 3. `알림로그` 확인 (`OK` 또는 `NOT_CONFIGURED`).
-4. 시험 데이터 삭제 후 `selling`을 TRUE로.
+4. 시험 데이터 삭제 후 `selling`을 TRUE로. 시험 주문은 먼저 관리 앱에서 **[취소]**(재고 복구) → 시트에서 **행 삭제**(내용 지우기가 아니라 행 자체를 삭제)합니다.
+5. 첫 재고 입력: 설정 직후 `재고` 시트가 비어 있어 모든 상품이 "마감"으로 보입니다. 관리 앱 **[오늘 수확]** 또는 **재고·가격**에서 첫 재고를 입력하세요.

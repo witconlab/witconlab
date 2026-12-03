@@ -89,3 +89,8 @@ test('aggregate', () => {
   assert.equal(w.length, 1);
   assert.equal(w[0].harvested.DM, 5);
 });
+
+test('priceOrder rejects a zero or missing unit price', () => {
+  assert.throws(() => L.priceOrder([{ key: 'P15', qty: 1 }], { P15: 0 }), /BAD_ITEM/);
+  assert.throws(() => L.priceOrder([{ key: 'P15', qty: 1 }], {}), /BAD_ITEM/);
+});

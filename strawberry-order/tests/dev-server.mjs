@@ -21,7 +21,7 @@ const prices = { P15: 30000, P29: 22000, DL: 20000, DM: 16000, DS: 12000 };
 const stock = { P15: 8, P29: 8, DL: 5, DM: 5, DS: 5 };
 for (const k in prices) { upsert('설정', 'price_' + k, prices[k]); upsert('재고', k, stock[k]); }
 upsert('설정', 'bank', '농협'); upsert('설정', 'account', '351-0000-0000-00'); upsert('설정', 'holder', '홍길동');
-g.props.set('ADMIN_PIN', '1234');
+g.props.set('ADMIN_PIN', '123456');
 
 const server = http.createServer((req, res) => {
   const url = new URL(req.url, 'http://x');

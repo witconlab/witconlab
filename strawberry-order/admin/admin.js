@@ -57,14 +57,14 @@ function showLogin(msg = '') {
   const box = $('#login');
   box.hidden = false;
   let pin = '', busy = false;
-  const dots = el('div', { className: 'dots' }, [0, 1, 2, 3].map(() => el('span', { className: 'dot' })));
+  const dots = el('div', { className: 'dots' }, [0, 1, 2, 3, 4, 5].map(() => el('span', { className: 'dot' })));
   const err = el('p', { className: 'error', textContent: msg });
   const paint = () => dots.childNodes.forEach((d, i) => d.classList.toggle('on', i < pin.length));
   const press = async (d) => {
     if (busy) return;
-    if (d === '⌫') pin = pin.slice(0, -1); else if (pin.length < 4) pin += d;
+    if (d === '⌫') pin = pin.slice(0, -1); else if (pin.length < 6) pin += d;
     paint();
-    if (pin.length < 4) return;
+    if (pin.length < 6) return;
     busy = true;
     const r = await login(pin);
     busy = false;
@@ -72,7 +72,7 @@ function showLogin(msg = '') {
     pin = ''; paint(); err.textContent = r.message || '로그인하지 못했어요';
   };
   fill(box, el('div', { className: 'berry', style: 'font-size:48px', textContent: '🍓' }), el('h1', { textContent: '딸기 주문 관리' }),
-    el('p', { className: 'note', textContent: '비밀번호 4자리를 눌러 주세요' }), dots, err,
+    el('p', { className: 'note', textContent: '비밀번호 6자리를 눌러 주세요' }), dots, err,
     el('div', { className: 'pad' }, ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', '⌫'].map((d) =>
       d ? el('button', { type: 'button', textContent: d, 'aria-label': d === '⌫' ? '지우기' : d, onclick: () => press(d) }) : el('span'))));
 }

@@ -28,7 +28,7 @@ function priceOrder(items, prices) {
   var lines = [], total = 0;
   items.forEach(function (it) {
     var unit = prices[it.key];
-    if (typeof unit !== 'number' || !(it.qty >= 1) || Math.floor(it.qty) !== it.qty) throw new Error('BAD_ITEM');
+    if (typeof unit !== 'number' || !(unit > 0) || !(it.qty >= 1) || Math.floor(it.qty) !== it.qty) throw new Error('BAD_ITEM');
     var amount = unit * it.qty;
     lines.push({ key: it.key, qty: it.qty, unit: unit, amount: amount });
     total += amount;

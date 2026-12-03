@@ -174,9 +174,18 @@ function hourlyJob() {
   if (dow === 2 && sn.getUTCHours() >= s.deadlineHour) wed = ymd_(new Date(sn.getTime() + 86400000));
   else if (dow === 3) wed = ymd_(sn);
   if (wed) {
+    var warn = '';
     var canceled = locked_(function () {
       var live = ordersFor_(wed).filter(function (o) { return o.type === '직거래' && o.status !== '취소'; });
       if (!live.length || live.length >= s.minDirect) return [];
+      if (live.some(function (o) { return o.status === '확정'; })) { // 이미 확정된 수요일은 자동 취소하지 않고 사장님에게 한 번만 알린다
+        var wk = 'WARNED_' + wed;
+        if (!prop_(wk)) {
+          PropertiesService.getScriptProperties().setProperty(wk, '1');
+          warn = '수요일 직거래 ' + live.length + '건 — 확정 후 최소 건수 아래로 줄었어요';
+        }
+        return [];
+      }
       live.forEach(function (o) {
         var g = findOrder_(o.id), d = {};
         g.sh.getRange(g.row, 11).setValue('취소');
@@ -186,6 +195,7 @@ function hourlyJob() {
       return live;
     });
     canceled.forEach(function (o) { try { notifyOrder_(o, 'CANCELED'); } catch (e) { console.error(e); } });
+    if (warn) pushOwner_('직거래 확인 필요', warn);
     if (canceled.length) pushOwner_('이번 주 직거래 취소', '이번 주 직거래 취소 (' + canceled.length + '건)');
   }
 
