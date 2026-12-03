@@ -47,7 +47,7 @@ button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
     <button id="v-top">위에서</button>
     <button id="v-door">유리문에서</button>
   </div>
-  <div class="fig" id="fig"><canvas id="c" aria-label="행사장 3D 모형"></canvas><span class="hint">끌어서 돌리기 · 휠·두 손가락으로 확대</span></div>
+  <div class="fig" id="fig"><canvas id="c" aria-label="행사장 3D 모형"></canvas><p id="load" style="position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;color:#555;margin:0">3D 모형을 불러오는 중이에요.<br>계속 안 보이면 오른쪽 위 메뉴에서 ‘다른 브라우저로 열기’(크롬·사파리)를 눌러 주세요.</p><span class="hint">끌어서 돌리기 · 휠·두 손가락으로 확대</span></div>
   <p class="small">크기와 방향은 현장 사진을 보고 짐작한 값이에요(홀 약 20×16m, 로비 약 10×11m). 실측 후 맞춰 고쳐요.</p>
 </section>
 <section class="band" style="padding-top:0">
@@ -87,10 +87,11 @@ button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
     </article>
   </div>
 </section>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+// importmap 없이: 카카오톡 등 앱 내 브라우저도 열리게
+import * as THREE from 'https://esm.sh/three@0.160.0';
+import { OrbitControls } from 'https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+document.getElementById('load').remove();
 {
 const fig = document.getElementById('fig'), canvas = document.getElementById('c');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
