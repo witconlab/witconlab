@@ -1,8 +1,8 @@
 // Admin app service worker: app-shell cache + Firebase background push display.
-const CACHE = 'strawberry-admin-v3';
+const CACHE = 'strawberry-admin-v4';
 const SHELL = ['./', './index.html', './admin.css', './admin.js', './api.js', './ui.js', './admin-util.js', './firebase-config.js',
   './screens/dash.js', './screens/orders.js', './screens/stock.js', './screens/stats.js', './screens/harvest.js',
-  './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', '../css/order.css', '../js/config.js'];
+  './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', '../css/order.css', '../js/config.js', '../js/order-util.js'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

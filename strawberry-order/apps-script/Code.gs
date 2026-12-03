@@ -160,7 +160,7 @@ function doPost(e) {
     var body = JSON.parse(e.postData.contents);
     res = dispatch_(body || {});
   } catch (err) {
-    console.error(err);
+    console.error(errText_(err));
     res = fail_('SERVER', '서버에 문제가 생겼어요. 잠시 뒤에 다시 해 보세요.');
   }
   return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
@@ -214,10 +214,13 @@ function config_() {
 }
 
 var VALIDATION_MSG = {
-  CLOSED: '지금은 주문을 받지 않아요.', NAME: '이름을 적어 주세요.', PHONE: '전화번호를 확인해 주세요.',
+  CLOSED: '지금은 주문을 받지 않아요.', NAME: '이름을 적어 주세요.', PHONE: '휴대폰 번호를 확인해 주세요. (010으로 시작하는 번호)',
   ADDRESS: '주소를 적어 주세요.', TYPE: '받는 방법을 골라 주세요.', REGION: '직거래는 광주광역시에서만 가능해요.',
   SLOT: '만날 시간을 골라 주세요.', AGREE: '안내 사항에 동의해 주세요.'
 };
+
+// 오류 글은 휴대폰 번호를 가리고 짧게만 로그에 남긴다
+function errText_(e) { return maskPii(e && e.message ? e.message : e).slice(0, 200); }
 
 function str_(v) { return v == null ? '' : String(v).trim(); }
 
@@ -248,6 +251,7 @@ function order_(b) {
     if (!code && o.phone.length > 20) code = 'PHONE';
     if (!code && o.address.length > 200) code = 'ADDRESS';
     if (code) return fail_(code, VALIDATION_MSG[code]);
+    o.phone = normalizePhone(o.phone); // 010-1234-5678 꼴로 저장
 
     var priced;
     try {
@@ -280,7 +284,7 @@ function order_(b) {
     return { ok: true, id: id, total: priced.total, wed: wed };
   });
   if (out.ok) {
-    try { notifyNewOrder_(out.id); } catch (err) { console.error(err); } // 알림 실패로 주문을 실패시키지 않는다
+    try { notifyNewOrder_(out.id); } catch (err) { console.error(errText_(err)); } // 알림 실패로 주문을 실패시키지 않는다
   }
   return out;
 }

@@ -2,6 +2,9 @@
 body { padding-bottom: 76px; }
 main#screen { max-width: 720px; padding-top: 84px; }
 .top { position: fixed; top: 0; left: 0; right: 0; z-index: 5; padding: 10px 16px; background: var(--cream); border-bottom: 1px solid var(--line); }
+.top { display: flex; gap: 8px; }
+.top #harvest { flex: 1; }
+.top #logout { width: auto; flex: none; min-height: 60px; font-size: 16px; padding: 0 14px; margin: 0; }
 .top .btn { max-width: 720px; margin: 0 auto; min-height: 60px; font-size: 22px; }
 .bottom { position: fixed; bottom: 0; left: 0; right: 0; z-index: 5; display: grid; grid-template-columns: repeat(4, 1fr); background: #fff; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
 .bottom button { min-height: 64px; border: 0; background: none; font: inherit; font-weight: 700; color: var(--mute); cursor: pointer; }

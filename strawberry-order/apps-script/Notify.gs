@@ -12,8 +12,9 @@ var ITEM_LABEL = { P15: '15구', P29: '29구', DL: '대과', DM: '중과', DS: '
 
 function prop_(k) { return PropertiesService.getScriptProperties().getProperty(k); }
 
+// detail: 상태 코드와 짧은 오류만. 번호·문자 내용은 저장하지 않는다 (번호 모양은 가림)
 function logNotify_(orderId, kind, ok, detail) {
-  sheet_('알림로그').appendRow([new Date(), orderId, kind, ok, String(detail).slice(0, 300)]);
+  sheet_('알림로그').appendRow([new Date(), orderId, kind, ok, maskPii(detail).slice(0, 120)]);
 }
 
 function hex_(bytes) {
@@ -37,10 +38,10 @@ function sendSms_(orderId, kind, phone, text) {
       payload: JSON.stringify({ message: { to: String(phone).replace(/\D/g, ''), from: from, text: text } })
     });
     var code = res.getResponseCode(), ok = code >= 200 && code < 300;
-    logNotify_(orderId, kind, ok, ok ? 'OK' : code + ' ' + res.getContentText());
+    logNotify_(orderId, kind, ok, ok ? 'OK' : code + ' ' + maskPii(res.getContentText()).slice(0, 80)); // 문자 내용·번호는 남기지 않는다
     return ok;
   } catch (err) {
-    try { logNotify_(orderId, kind, false, 'ERR ' + err); } catch (e2) { console.error(e2); }
+    try { logNotify_(orderId, kind, false, 'ERR ' + errText_(err)); } catch (e2) { console.error(errText_(e2)); }
     return false;
   }
 }
@@ -82,13 +83,13 @@ function pushOwner_(title, body, link) {
           headers: { Authorization: 'Bearer ' + at }, payload: JSON.stringify({ message: msg })
         });
         if (res.getResponseCode() === 404 || /UNREGISTERED/.test(res.getContentText())) dead.push(tk);
-      } catch (e) { console.error(e); }
+      } catch (e) { console.error(errText_(e)); }
     });
     if (dead.length) {
       var left = tokens.filter(function (t) { return dead.indexOf(t) < 0; });
       PropertiesService.getScriptProperties().setProperty('FCM_TOKENS', JSON.stringify(left));
     }
-  } catch (err) { console.error(err); }
+  } catch (err) { console.error(errText_(err)); }
 }
 
 // ---------- 손님 알림 ----------
@@ -131,7 +132,7 @@ function notifyOrder_(o, kind) {
 function notifyNewOrder_(id) {
   var f = findOrder_(id);
   if (!f) return;
-  try { notifyOrder_(f.o, 'RECEIVED'); } catch (e) { console.error(e); } // 실패해도 푸시·확정 단계는 계속
+  try { notifyOrder_(f.o, 'RECEIVED'); } catch (e) { console.error(errText_(e)); } // 실패해도 푸시·확정 단계는 계속
   pushOwner_('새 주문', f.o.name + ' ' + f.o.total + '원 (' + f.o.type + ')');
   if (f.o.type !== '직거래') return;
   // 상태가 중복 방지 장치: 접수 -> 확정으로 바꾼 주문에만 CONFIRMED를 보낸다
@@ -149,7 +150,7 @@ function notifyNewOrder_(id) {
     return out;
   });
   ids.forEach(function (oid) {
-    try { notifyOrder_(findOrder_(oid).o, 'CONFIRMED'); } catch (e) { console.error(e); }
+    try { notifyOrder_(findOrder_(oid).o, 'CONFIRMED'); } catch (e) { console.error(errText_(e)); }
   });
 }
 
@@ -195,10 +196,10 @@ function hourlyJob() {
       });
       return live;
     });
-    canceled.forEach(function (o) { try { notifyOrder_(o, 'CANCELED'); } catch (e) { console.error(e); } });
+    canceled.forEach(function (o) { try { notifyOrder_(o, 'CANCELED'); } catch (e) { console.error(errText_(e)); } });
     // 푸시 실패가 뒤 단계(리마인드·보관 삭제)를 막지 않게
-    try { if (warn) pushOwner_('직거래 확인 필요', warn); } catch (e) { console.error(e); }
-    try { if (canceled.length) pushOwner_('이번 주 직거래 취소', '이번 주 직거래 취소 (' + canceled.length + '건)'); } catch (e) { console.error(e); }
+    try { if (warn) pushOwner_('직거래 확인 필요', warn); } catch (e) { console.error(errText_(e)); }
+    try { if (canceled.length) pushOwner_('이번 주 직거래 취소', '이번 주 직거래 취소 (' + canceled.length + '건)'); } catch (e) { console.error(errText_(e)); }
   }
 
   // 2) 미입금 리마인드 1회 (remindedAt을 잠금 안에서 먼저 채운다)
@@ -212,7 +213,7 @@ function hourlyJob() {
     });
     return out;
   });
-  due.forEach(function (o) { try { notifyOrder_(o, 'REMIND'); } catch (e) { console.error(e); } });
+  due.forEach(function (o) { try { notifyOrder_(o, 'REMIND'); } catch (e) { console.error(errText_(e)); } });
 
   // 3) 보관 기간이 지난 주문은 이름·연락처·주소만 비운다
   locked_(function () {

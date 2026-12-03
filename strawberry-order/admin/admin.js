@@ -78,6 +78,7 @@ function showLogin(msg = '') {
       d ? el('button', { type: 'button', textContent: d, 'aria-label': d === '⌫' ? '지우기' : d, onclick: () => press(d) }) : el('span'))));
 }
 
+$('#logout').onclick = () => { clearToken(); showLogin('로그아웃했어요.'); };
 setAuthFailHandler(() => showLogin('다시 로그인해 주세요.'));
 fill($('#nav'), ...TABS.map(([k, t]) => el('button', { type: 'button', textContent: t, onclick: () => go(k, 'all'), dataset: { tab: k } })));
 $('#harvest').onclick = () => openHarvest(() => go(ctx.tab, ctx.filter, ctx.note));

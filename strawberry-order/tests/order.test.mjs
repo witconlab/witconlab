@@ -160,7 +160,7 @@ test('input hardening: lengths, non-strings, formulas, qty, malformed items', ()
   assert.equal(err({ phone: '0'.repeat(21) }), 'PHONE');
   assert.equal(err({ address: 'x'.repeat(201) }), 'ADDRESS');
   assert.equal(err({ name: { a: 1 } }), undefined); // coerced to string, accepted
-  assert.equal(err({ phone: 1012345678 }), undefined);
+  assert.equal(err({ phone: 1012345678 }), 'PHONE'); // 앞의 0이 빠진 숫자는 휴대폰 번호가 아님
   assert.equal(err({ items: [{ key: 'P15', qty: 51 }] }), 'BAD_ITEM');
   assert.equal(err({ items: [{ key: 'P15', qty: 1.5 }] }), 'BAD_ITEM');
   assert.equal(err({ items: [null] }), 'BAD_ITEM');
@@ -173,7 +173,19 @@ test('input hardening: lengths, non-strings, formulas, qty, malformed items', ()
   const row = g.book.rows('주문').at(-1);
   assert.equal(row[3], "'=HYPERLINK(\"x\")");
   assert.equal(row[5], "'@a");
-  assert.equal(row[4], "'-01012345678");
+  assert.equal(row[4], '010-1234-5678'); // 숫자만 뽑아 하이픈 꼴로 저장 (수식 문자 제거)
+});
+
+test('phone must be a Korean mobile number and is stored as 010-1234-5678', () => {
+  const { g } = boot();
+  for (const bad of ['02-123-4567', '010-12-3456', '123', '', '011-12345-6789', '01212345678'])
+    assert.equal(g.call('order', { ...base, phone: bad }).error, 'PHONE', bad);
+  assert.equal(g.call('order', { ...base, phone: '01012345678' }).ok, true);
+  assert.equal(g.call('order', { ...base, phone: '010 1234 5678' }).ok, true);
+  assert.equal(g.call('order', { ...base, phone: '016-123-4567' }).ok, true);
+  const rows = g.book.rows('주문').slice(1);
+  assert.deepEqual(rows.map((r) => r[4]), ['010-1234-5678', '010-1234-5678', '016-123-4567']);
+  assert.equal(g.ctx.rowToOrder_(rows[0]).phone, '010-1234-5678');
 });
 
 test('malformed slot capacity counts as 0 (no unlimited slot)', () => {
@@ -221,4 +233,12 @@ test('a new order row gets text format on id, phone, wed, slot, tracking', () =>
   const log = g.book.getSheetByName('주문').fmtLog.slice(before).filter((x) => x.f === '@' && x.r === 2);
   assert.deepEqual(log.map((x) => x.c).sort((a, b) => a - b), [1, 5, 9, 10, 14]);
   assert.equal(g.book.rows('주문')[1][4], '010-1234-5678'); // 값은 그대로
+});
+
+test('public config has no customer data (only payment info the farm shows on purpose)', () => {
+  const { g } = boot();
+  g.call('order', { ...base, name: '김비밀', phone: '010-9999-8888', address: '서울 비밀구 1' });
+  const json = JSON.stringify(g.call('config'));
+  assert.doesNotMatch(json, /김비밀|9999|비밀구/);
+  assert.deepEqual(Object.keys(JSON.parse(json)).sort(), ['account', 'bank', 'deadlineHour', 'holder', 'kakaopayLink', 'minDirect', 'ok', 'prices', 'selling', 'slots', 'stock', 'wed', 'wedConfirmed']);
 });

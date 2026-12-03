@@ -43,3 +43,36 @@ test('hourLabel formats 0-23 as 오전/오후', () => {
   assert.equal(hourLabel(12), '오후 12시');
   assert.equal(hourLabel(0), '오전 0시');
 });
+
+import { formatPhone, isMobilePhone, joinAddress, isGwangjuAddress, isPlaceholderApi } from '../js/order-util.js';
+
+test('formatPhone formats while typing', () => {
+  assert.equal(formatPhone('0'), '0');
+  assert.equal(formatPhone('0101'), '010-1');
+  assert.equal(formatPhone('01012345'), '010-1234-5');
+  assert.equal(formatPhone('01012345678'), '010-1234-5678');
+  assert.equal(formatPhone('0111234567'), '011-123-4567');
+  assert.equal(formatPhone('010-1234-56789999'), '010-1234-5678');
+  assert.equal(formatPhone('abc'), '');
+});
+
+test('isMobilePhone', () => {
+  assert.equal(isMobilePhone('010-1234-5678'), true);
+  assert.equal(isMobilePhone('011-123-4567'), true);
+  assert.equal(isMobilePhone('02-123-4567'), false);
+  assert.equal(isMobilePhone('010-123-456'), false);
+  assert.equal(isMobilePhone(''), false);
+});
+
+test('joinAddress and isGwangjuAddress', () => {
+  assert.equal(joinAddress('광주 북구 내방로 1', ' 101동 202호 '), '광주 북구 내방로 1 101동 202호');
+  assert.equal(joinAddress('서울 강남구 1', ''), '서울 강남구 1');
+  assert.equal(isGwangjuAddress('광주 북구 내방로 1'), true);
+  assert.equal(isGwangjuAddress('광주광역시 서구 1'), true);
+  assert.equal(isGwangjuAddress('경기 광주시 오포로 1'), false);
+});
+
+test('isPlaceholderApi', () => {
+  assert.equal(isPlaceholderApi('https://script.google.com/macros/s/REPLACE_WITH_DEPLOYMENT_ID/exec'), true);
+  assert.equal(isPlaceholderApi('/api'), false);
+});

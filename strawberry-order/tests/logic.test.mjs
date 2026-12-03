@@ -94,3 +94,14 @@ test('priceOrder rejects a zero or missing unit price', () => {
   assert.throws(() => L.priceOrder([{ key: 'P15', qty: 1 }], { P15: 0 }), /BAD_ITEM/);
   assert.throws(() => L.priceOrder([{ key: 'P15', qty: 1 }], {}), /BAD_ITEM/);
 });
+
+test('normalizePhone and maskPii', () => {
+  assert.equal(L.normalizePhone('01012345678'), '010-1234-5678');
+  assert.equal(L.normalizePhone(' 010.1234.5678 '), '010-1234-5678');
+  assert.equal(L.normalizePhone('0111234567'), '011-123-4567');
+  assert.equal(L.normalizePhone('02-1234-5678'), '');
+  assert.equal(L.normalizePhone('010123456789'), '');
+  assert.equal(L.maskPii('{"to":"01012345678","msg":"x"}'), '{"to":"***","msg":"x"}');
+  assert.equal(L.maskPii('invalid 010-1234-5678 / 011 123 4567'), 'invalid *** / ***');
+  assert.equal(L.maskPii(null), '');
+});

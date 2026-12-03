@@ -1,5 +1,5 @@
 import { API_URL } from './config.js';
-import { won, dateLabel, hourLabel, tossLink, cartTotal, clampQty, safeHttpsLink } from './order-util.js';
+import { won, dateLabel, hourLabel, tossLink, cartTotal, clampQty, safeHttpsLink, formatPhone, isMobilePhone, joinAddress, isGwangjuAddress, isPlaceholderApi } from './order-util.js';
 
 const LABELS = { P15: '택배 15구 (중상과)', P29: '택배 29구 (중하과)', DL: '직거래 대과', DM: '직거래 중과', DS: '직거래 소과' };
 const KEYS = { 택배: ['P15', 'P29'], 직거래: ['DL', 'DM', 'DS'] };
@@ -36,7 +36,23 @@ const qtys = {};
 const visibleKeys = () => KEYS[type].filter((k) => cfg.prices[k] > 0);
 const total = () => cartTotal(Object.fromEntries(visibleKeys().map((k) => [k, qtys[k] || 0])), cfg.prices);
 
+const POSTCODE_SRC = 'https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js';
+let postcodeLoad;
+// 주소 검색 스크립트는 [주소 검색]을 누를 때 처음 불러온다 (실패하면 다음에 다시 시도)
+function loadPostcode() {
+  if (window.daum && window.daum.Postcode) return Promise.resolve();
+  postcodeLoad ||= new Promise((ok, no) => {
+    const sc = el('script', { src: POSTCODE_SRC, async: true, onload: ok, onerror: () => { postcodeLoad = null; sc.remove(); no(new Error('postcode')); } });
+    document.head.append(sc);
+  });
+  return postcodeLoad;
+}
+
 async function init() {
+  if (isPlaceholderApi(API_URL)) {
+    app.replaceChildren(el('p', { className: 'loading', textContent: '주문 받을 준비 중이에요. 곧 열릴게요 🍓' }));
+    return;
+  }
   const c = await post({ action: 'config' });
   if (!c.ok) {
     app.replaceChildren(el('p', { className: 'loading', textContent: '정보를 불러오지 못했어요. 새로고침 해 주세요.' }));
@@ -69,19 +85,76 @@ function renderForm() {
     <div class="card">
       <h2>주문자 정보</h2>
       <label class="field">이름<input type="text" id="name" autocomplete="name" maxlength="30" required></label>
-      <label class="field">연락처<input type="tel" id="phone" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="010-0000-0000" required></label>
-      <label class="field">주소<input type="text" id="address" autocomplete="street-address" maxlength="200" required></label>
+      <label class="field">휴대폰 번호 (필수)<input type="tel" id="phone" inputmode="numeric" autocomplete="tel" maxlength="13" placeholder="010-1234-5678" required></label>
+      <p class="note">주문 확인·배달 안내 문자를 이 번호로 보내드려요.</p>
+      <p class="error inline" id="phoneErr" role="alert" hidden></p>
+      <div class="field">주소
+        <button type="button" class="btn ghost" id="addrBtn">🔍 주소 검색</button>
+        <input type="text" id="addrBase" readonly placeholder="[주소 검색]을 눌러 주세요" autocomplete="off" maxlength="150" aria-label="기본 주소">
+        <small class="zip" id="zip"></small>
+        <input type="text" id="addrDetail" placeholder="동·호수 등 나머지 주소" autocomplete="address-line2" maxlength="50" aria-label="상세 주소">
+      </div>
+      <p class="note" id="addrHint"></p>
+      <p class="error inline" id="regionErr" role="alert" hidden></p>
     </div>
     <div class="card">
       <label class="consent-box consent"><input type="checkbox" id="agree"><span><b>개인정보 수집·이용에 동의합니다 (필수)</b><br>
-        수집 항목: 이름·연락처·주소<br>이용 목적: 주문 처리·배송·알림<br>보관 기간: 180일 후 이름·연락처·주소 삭제</span></label>
+        수집 항목: 이름·연락처·주소<br>이용 목적: 주문 처리·배송·알림<br>보관 기간: 180일 후 이름·연락처·주소 삭제<br>
+        처리 위탁: 문자 발송 - 솔라피(문자 발송 대행)<br>제공: 택배 주문 시 배송을 위해 택배사에 이름·연락처·주소 제공</span></label>
     </div>
     <p class="note" id="payNote">${PAY_NOTE}</p>
     <div class="total"><span>합계</span><strong id="total">0원</strong></div>
     <p class="error" id="err" role="alert" hidden></p>
     <button class="btn" id="submit" type="submit">주문하기</button>`;
   app.replaceChildren(tabs, form);
+  const phone = $('#phone');
+  phone.addEventListener('input', () => { phone.value = formatPhone(phone.value); $('#phoneErr').hidden = true; });
+  $('#addrBtn').onclick = openPostcode;
+  $('#addrDetail').addEventListener('input', paintAddr);
+  paintAddr();
   refresh();
+}
+
+let sido = ''; // 검색으로 고른 주소의 시·도 (직접 입력이면 '')
+let manual = false; // 주소 검색을 못 불러와 직접 입력 중
+
+function paintAddr() {
+  const base = $('#addrBase').value.trim();
+  $('#addrHint').textContent = manual ? '주소 검색이 안 되면 직접 입력해 주세요' : base && !$('#addrDetail').value.trim() ? '동·호수가 없으면 비워 두셔도 돼요' : '';
+  const re = $('#regionErr');
+  const bad = type === '직거래' && base && (sido ? !/^광주/.test(sido) : !isGwangjuAddress(base));
+  re.textContent = bad ? '직거래는 광주광역시만 가능해요. 택배로 주문해 주세요.' : '';
+  re.hidden = !bad;
+}
+
+function useManual() {
+  manual = true;
+  const b = $('#addrBase');
+  b.readOnly = false; b.placeholder = '주소를 직접 적어 주세요';
+  b.oninput = () => { sido = ''; paintAddr(); };
+  b.focus(); paintAddr();
+}
+
+async function openPostcode() {
+  const btn = $('#addrBtn');
+  btn.disabled = true; btn.textContent = '불러오는 중…';
+  try { await loadPostcode(); } catch (e) { btn.disabled = false; btn.textContent = '🔍 주소 검색'; return useManual(); }
+  btn.disabled = false; btn.textContent = '🔍 주소 검색';
+  const box = el('div', { className: 'pc-box' });
+  const layer = el('div', { className: 'pc-layer', role: 'dialog', 'aria-modal': 'true', 'aria-label': '주소 검색' },
+    el('div', { className: 'pc-bar' }, el('strong', { textContent: '주소 검색' }),
+      el('button', { type: 'button', className: 'pc-close', textContent: '닫기 ✕', onclick: () => layer.remove() })), box);
+  document.body.append(layer);
+  new window.daum.Postcode({
+    width: '100%', height: '100%',
+    oncomplete: (d) => {
+      $('#addrBase').value = d.roadAddress || d.jibunAddress || '';
+      $('#zip').textContent = d.zonecode ? `우편번호 ${d.zonecode}` : '';
+      sido = d.sido || ''; manual = false;
+      $('#addrBase').readOnly = true; $('#addrBase').oninput = null;
+      layer.remove(); paintAddr(); $('#addrDetail').focus();
+    },
+  }).embed(box);
 }
 
 function refresh() {
@@ -122,8 +195,7 @@ function refresh() {
       return b;
     }));
   }
-  const addr = $('#address');
-  addr.placeholder = direct ? '광주광역시 …' : '주소를 적어 주세요';
+  paintAddr();
   paintTotal();
 }
 
@@ -143,10 +215,18 @@ async function submit(ev) {
   const items = visibleKeys().filter((k) => qtys[k] > 0).map((k) => ({ key: k, qty: qtys[k] }));
   if (!items.length) return showErr('상품을 1개 이상 골라 주세요.');
   if (type === '직거래' && !slot) return showErr('배달 시간을 골라 주세요.');
+  const name = $('#name').value.trim(), base = $('#addrBase').value.trim(), phone = $('#phone');
+  if (!name) { $('#name').focus(); return showErr('이름을 적어 주세요.'); }
+  if (!isMobilePhone(phone.value)) {
+    const pe = $('#phoneErr'); pe.textContent = '휴대폰 번호를 확인해 주세요. (010으로 시작하는 11자리)'; pe.hidden = false;
+    phone.focus(); return showErr('');
+  }
+  if (!base) { (manual ? $('#addrBase') : $('#addrBtn')).focus(); return showErr(manual ? '주소를 적어 주세요.' : '[주소 검색]을 눌러 주소를 골라 주세요.'); }
+  if (type === '직거래' && !$('#regionErr').hidden) { $('#regionErr').scrollIntoView({ block: 'center' }); return showErr('직거래는 광주광역시만 가능해요. 택배로 주문해 주세요.'); }
   if (!$('#agree').checked) return showErr('개인정보 수집·이용에 동의해 주세요.');
   const btn = $('#submit');
   submitting = true; btn.disabled = true; btn.textContent = '주문 중이에요…'; showErr('');
-  const payload = { action: 'order', type, name: $('#name').value, phone: $('#phone').value, address: $('#address').value, items, agree: true };
+  const payload = { action: 'order', type, name, phone: phone.value, address: joinAddress(base, $('#addrDetail').value), items, agree: true };
   if (type === '직거래') payload.slot = slot;
   const r = await post(payload, '연결이 불안정해요. 주문이 이미 접수됐을 수 있어요. 다시 주문하기 전에 문자 접수 메시지를 확인하시거나 농장에 문의해 주세요.');
   submitting = false; btn.disabled = false; btn.textContent = '주문하기';

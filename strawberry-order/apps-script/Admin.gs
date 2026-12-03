@@ -42,7 +42,7 @@ function admin_(b) {
     var res = locked_(function () { return adminLogin_(b); });
     if (res.justLocked) { // 잠금을 푼 뒤에 알린다
       delete res.justLocked;
-      try { pushOwner_('관리자 로그인 잠김', '비밀번호가 5번 틀려 10분간 잠겼어요'); } catch (err) { console.error(err); }
+      try { pushOwner_('관리자 로그인 잠김', '비밀번호가 5번 틀려 10분간 잠겼어요'); } catch (err) { console.error(errText_(err)); }
     }
     return res;
   }
@@ -53,7 +53,7 @@ function admin_(b) {
   if (!isAdmin_(b)) return adminAuthFail_();
   var out = ADMIN_WRITES[b.action] ? locked_(function () { return fn(b); }) : fn(b);
   if (b.action === 'setTracking' && out.ok && out.notify) {
-    try { notifyShipped_(b.id); } catch (err) { console.error(err); }
+    try { notifyShipped_(b.id); } catch (err) { console.error(errText_(err)); }
   }
   return out;
 }

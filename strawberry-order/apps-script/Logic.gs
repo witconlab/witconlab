@@ -45,8 +45,7 @@ function isGwangju(address) {
 function validateOrder(o, settings) {
   if (!settings.selling) return 'CLOSED';
   if (!String(o.name || '').trim()) return 'NAME';
-  var digits = String(o.phone || '').replace(/[-\s]/g, '');
-  if (!/^\d{10,11}$/.test(digits)) return 'PHONE';
+  if (!normalizePhone(o.phone)) return 'PHONE';
   if (!String(o.address || '').trim()) return 'ADDRESS';
   if (o.type !== '택배' && o.type !== '직거래') return 'TYPE';
   if (o.type === '직거래') {
@@ -84,4 +83,16 @@ function aggregate(orders, harvests, unit) {
     });
   });
   return Object.keys(map).sort().map(function (k) { return map[k]; });
+}
+
+// 휴대폰: 숫자만 뽑아 01[016789] + 7~8자리면 '010-1234-5678'(10자리는 3-3-4)로, 아니면 ''
+function normalizePhone(raw) {
+  var d = String(raw == null ? '' : raw).replace(/\D/g, '');
+  if (!/^01[016789]\d{7,8}$/.test(d)) return '';
+  return d.length === 10 ? d.slice(0, 3) + '-' + d.slice(3, 6) + '-' + d.slice(6) : d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+}
+
+// 로그·오류 글에 섞인 휴대폰 번호(01X + 7~8자리, 구분자 허용)를 가린다
+function maskPii(text) {
+  return String(text == null ? '' : text).replace(/01[016789](?:[-.\s]?\d){7,8}/g, '***');
 }

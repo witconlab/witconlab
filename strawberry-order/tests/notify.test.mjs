@@ -70,6 +70,19 @@ test('solapi 500 keeps the order, logs failure, shows in dashboard todo', () => 
   assert.equal(g.ctx.dashboard_().todo.notifyFailed, 1);
 });
 
+test('notification log never stores phone numbers or message text', () => {
+  const { g } = boot();
+  g.fetches.default = { code: 400, body: '{"errorMessage":"invalid to 01012345678","text":"[딸기농원] 홍길동님"}' };
+  g.call('order', base);
+  const d = g.book.rows('알림로그')[1][4];
+  assert.doesNotMatch(d, /01012345678|010-1234/);
+  assert.match(d, /^400 /);
+  assert.ok(d.length <= 120);
+  g.ctx.logNotify_('x', 'k', false, 'ERR to 010-1234-5678 ' + 'z'.repeat(500));
+  const d2 = g.book.rows('알림로그').at(-1)[4];
+  assert.doesNotMatch(d2, /010-1234-5678/); assert.ok(d2.length <= 120);
+});
+
 test('missing config logs NOT_CONFIGURED without network', () => {
   const { g } = boot();
   g.props.delete('SOLAPI_FROM');

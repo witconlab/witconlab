@@ -1,4 +1,5 @@
 import { API_URL } from '../js/config.js';
+import { isPlaceholderApi } from '../js/order-util.js';
 
 const TK = 'strawberry_admin_token';
 const TIMEOUT_MS = 30000;
@@ -9,6 +10,7 @@ export const clearToken = () => localStorage.removeItem(TK);
 
 // text/plain avoids the CORS preflight Apps Script cannot answer.
 async function raw(payload) {
+  if (isPlaceholderApi(API_URL)) return { ok: false, error: 'NOT_READY', message: '서버 연결 전이에요 (SETUP.md 참고)' };
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
   try {
