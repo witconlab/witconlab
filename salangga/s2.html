@@ -553,7 +553,7 @@ button:focus-visible, a:focus-visible { outline: 4px solid var(--blue); outline-
       paint(r[0].map(toObj), r[1].map(toObj));
     }).catch(function () {
       on.querySelectorAll('[data-live]').forEach(function (b) {
-        if (b.dataset.live !== 'count' && !b.querySelector('.lp, .r, table, ul')) empty(b, '불러오지 못했어요. 인터넷 연결을 확인해 주세요.');
+        if (b.dataset.live !== 'count' && !b.querySelector('.lp, .r, table, ul')) empty(b, location.hostname.indexOf('github.io') < 0 ? '이 주소에서는 실시간을 볼 수 없어요. 발표는 witconlab.github.io/witconlab/salangga/s2.html 에서 열어 주세요.' : '불러오지 못했어요. 인터넷 연결을 확인해 주세요.');
       });
     }).then(function () { busy = false; });
   }
