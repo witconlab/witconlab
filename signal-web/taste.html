@@ -4,10 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SIGNAL 부스 맛보기</title>
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/style.css?v=20261204">
 <style>
-  .bag { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .bag .chip { border-radius: 10px; text-align: left; padding: 10px; }
+  .bag { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .bag .chip { border-radius: 12px; padding: 8px 2px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; line-height: 1.2; text-align: center; }
+  .bag .chip .ic { font-size: 30px; line-height: 1; }
+  .bag .chip[aria-pressed="true"] { background: var(--soft); border-color: var(--coral); color: var(--ink); opacity: .55; }
+  .bagbox { position: relative; width: 210px; height: 200px; margin: 0 auto; }
+  .bagbox svg { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+  .pile { position: absolute; left: 44px; right: 44px; bottom: 112px; z-index: 1; display: flex; flex-wrap: wrap-reverse; justify-content: center; font-size: 34px; line-height: .8; }
+  .pile span { margin: 0 -3px; display: inline-block; }
+  .fly { position: fixed; z-index: 50; pointer-events: none; font-size: 30px; line-height: 1; }
+  .pop { animation: pop .35s ease-out; }
+  @keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
+  .bulge { animation: bulge .3s ease-out; }
+  @keyframes bulge { 50% { transform: scale(1.05, .97); } }
   .meter { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--coral-ink); }
   .article { font-size: 17px; line-height: 2; }
   .w { border: 0; background: none; padding: 0 1px; margin: 0; font: inherit; color: inherit; cursor: pointer; border-radius: 4px; }
@@ -17,10 +28,78 @@
   .puzzle { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; width: min(100%, 360px); aspect-ratio: 1; margin: 0 auto; }
   .puzzle button { border: 0; padding: 0; background-repeat: no-repeat; background-size: 300% 300%; cursor: pointer; }
   .puzzle button[aria-pressed="true"] { outline: 3px solid var(--coral); outline-offset: -3px; }
-  .keep { border: 2px dashed var(--coral); }
-  .keep .booth { font-size: 13px; font-weight: 700; color: var(--navy); }
+  /* 부스 머리: 웹자보처럼 흰 바탕 + 시간 띠 모양 라벨 + 손글씨 제목 + 하트 선 */
+  .th { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 4px 0 16px; border-bottom: 2px solid var(--navy); }
+  .th .line { position: absolute; right: -14px; top: -18px; width: 160px; height: 81px; color: var(--coral); pointer-events: none; }
+  .th .lb { position: relative; align-self: flex-start; background: var(--bc); color: #fff; font-size: 13px; font-weight: 700; padding: 4px 14px; border-bottom: 3px solid var(--bc2); }
+  .th h2 { position: relative; font-family: 'Gaegu', var(--font); font-size: 44px; line-height: 1; letter-spacing: -.02em; color: var(--coral); word-break: keep-all; max-width: 86%; }
+  .th p:last-child { position: relative; font-size: 15px; color: var(--muted); }
+  /* 결과 카드: 뜯어 가는 티켓 */
+  .keep { border: 0; padding: 0; gap: 0; overflow: hidden; border-radius: 18px; box-shadow: 0 10px 24px -12px rgba(0,0,0,.45); }
+  .keep .top { background: var(--bc); border-bottom: 3px solid var(--bc2); color: #fff; padding: 9px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; }
+  .keep .top b { font-family: 'Gaegu', var(--font); font-size: 22px; }
+  .keep .body { padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
+  .keep h3 { font-family: 'Gaegu', var(--font); font-size: 26px; line-height: 1.15; color: var(--coral); }
+  .keep .foot { position: relative; margin: 0 12px; padding: 10px 4px 12px; border-top: 2px dashed var(--line); font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+  .keep .foot::before, .keep .foot::after { content: ''; position: absolute; top: -11px; width: 20px; height: 20px; border-radius: 50%; background: var(--bg); }
+  .keep .foot::before { left: -23px; } .keep .foot::after { right: -23px; }
+  /* 책 뽑기: 책장 → 표지 + 책갈피(뒤는 책방 5곳 안내) */
+  .shelf { display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 124px; padding: 0 10px; border-bottom: 9px solid #8a5a3b; border-radius: 0 0 4px 4px; }
+  .spine { width: 20px; border-radius: 3px 3px 0 0; box-shadow: inset -4px 0 0 rgba(0,0,0,.2), inset 0 12px 0 rgba(255,255,255,.14); }
+  .bookset { display: flex; gap: 16px; justify-content: center; align-items: flex-start; perspective: 900px; }
+  .cover { width: 128px; aspect-ratio: 2 / 3; margin-top: 22px; border-radius: 4px 10px 10px 4px; background: var(--book); color: #fff; padding: 14px 10px 10px 18px; display: flex; flex-direction: column; gap: 6px;
+    box-shadow: inset 7px 0 0 rgba(0,0,0,.22), 0 12px 22px -8px rgba(0,0,0,.55); transform-origin: left; animation: open .7s ease-out both; }
+  .cover .n { font-family: 'Gaegu', var(--font); font-size: 30px; line-height: 1; opacity: .9; }
+  .cover b { font-size: 15px; line-height: 1.25; word-break: keep-all; }
+  .cover small { font-size: 11px; opacity: .85; margin-top: auto; }
+  @keyframes open { from { transform: rotateY(-85deg); opacity: 0; } }
+  .bm { position: relative; width: 158px; height: 296px; margin-top: 22px; perspective: 900px; animation: rise .6s .25s ease-out both; }
+  .bm::before { content: ''; position: absolute; z-index: 3; top: -24px; left: 50%; width: 3px; height: 36px; margin-left: -1px; border-radius: 2px; background: var(--book); }
+  @keyframes rise { from { transform: translateY(30px); opacity: 0; } }
+  .bookset.done .cover, .bookset.done .bm { animation: none; }
+  .bm-in { position: absolute; inset: 0; transition: transform .6s; transform-style: preserve-3d; }
+  .bm.flip .bm-in { transform: rotateY(180deg); }
+  .bm-face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 12px; border-top: 10px solid var(--book);
+    padding: 26px 14px 12px; display: flex; flex-direction: column; gap: 6px; background: #fffaf2; color: #23224a; box-shadow: 0 12px 24px -10px rgba(0,0,0,.55); }
+  .bm-face::before { content: ''; position: absolute; top: 8px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 1px 3px rgba(0,0,0,.35); }
+  .bm-face.back { transform: rotateY(180deg); }
+  .bm .no { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: var(--book); }
+  .bm h3 { font-family: 'Gaegu', var(--font); font-size: 22px; line-height: 1.1; word-break: keep-all; }
+  .bm .au { font-size: 12px; color: #5d5b7e; }
+  .bm .ln { font-size: 12px; line-height: 1.45; }
+  .bm .to { font-family: 'Gaegu', var(--font); font-size: 19px; line-height: 1.1; color: #a3165f; margin-top: auto; word-break: keep-all; }
+  .bm .from { font-size: 11px; color: #5d5b7e; border-top: 1px dashed #dcd9ee; padding-top: 6px; }
+  .shops { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+  .shops li { font-size: 12px; line-height: 1.35; font-weight: 600; padding: 5px 8px; border-radius: 8px; border: 1px solid #e6e3f2; }
+  .shops li.on { border-color: var(--book); background: #fff; box-shadow: inset 4px 0 0 var(--book); }
+  .shops small { display: block; font-size: 10px; font-weight: 700; color: var(--book); }
   .fixes { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; }
   .fixes s { color: var(--muted); }
+  .photo { position: relative; border-radius: 14px; overflow: hidden; background: var(--line); aspect-ratio: 4 / 3; }
+  .photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .photo .cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 28px 14px 12px; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.65)); font-weight: 700; }
+  .steps-bar { display: grid; grid-auto-flow: column; gap: 4px; }
+  .steps-bar span { height: 6px; border-radius: 3px; background: var(--line); }
+  .steps-bar span.on { background: var(--coral); }
+  .q { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
+  .q .yn { display: flex; gap: 4px; }
+  .pyr { display: flex; flex-direction: column-reverse; gap: 6px; align-items: center; }
+  .pyr .row { display: flex; gap: 6px; align-items: center; }
+  .hand { align-items: center; }
+  .sc { width: 64px; height: 78px; border-radius: 12px; border: 2px dashed var(--line); background: var(--card); color: #fff; font-weight: 800; font-size: 12px; line-height: 1.1; padding: 4px 2px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; transition: transform .18s; }
+  .sc svg { width: 36px; height: 36px; }
+  .sc.full { border: 3px solid #fff; box-shadow: 0 3px 8px rgba(0,0,0,.25); }
+  .sc.base { cursor: default; }
+  .hand .sc[aria-pressed="true"] { transform: translateY(-10px) rotate(-3deg); box-shadow: 0 10px 16px rgba(0,0,0,.35); }
+  .sc.bad { animation: miss .3s; outline: 3px solid #d64545; }
+  .sc.top { animation: glow 1.2s ease-in-out infinite alternate; }
+  @keyframes glow { to { box-shadow: 0 0 22px 6px rgba(255,214,90,.9); } }
+  .confetti { position: fixed; top: -12px; width: 9px; height: 14px; border-radius: 2px; z-index: 60; pointer-events: none; animation: fall linear forwards; }
+  @keyframes fall { to { transform: translateY(105vh) rotate(720deg); } }
+  @media (prefers-reduced-motion: reduce) { .pop, .bulge, .sc.top, .confetti, .sc.bad, .cover, .bm { animation: none; } .bm-in { transition: none; } }
+  .hand { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .shake { animation: miss .3s; }
 </style>
 </head>
 <body>
@@ -32,11 +111,16 @@
   <a href="index.html#result">연결</a>
 </nav>
 <script type="module">
-import { BOOTHS } from './js/data.js';
-import { TASTES, ready, BAG, BOOKS, SHOPS, ARTICLES, PUZZLES } from './js/taste-data.js';
-import { bagResult, parseArticle, solved, swap, scrambled, shuffle } from './js/taste.js';
+import { BOOTHS } from './js/data.js?v=20261204';
+import { TASTES, ready, BAG, BOOKS, BOOKS_SAMPLE, SHOPS, ARTICLES, PUZZLES, WALK, FLOOD, SIGNAL_CARDS } from './js/taste-data.js?v=20261204';
+import { bagResult, parseArticle, solved, swap, scrambled, shuffle, ROWS, canPlace, dealPyramid } from './js/taste.js?v=20261204';
 
 const view = document.getElementById('view');
+// 부스별 색과 그림 (머리 배너·결과 카드)
+const NAVY = '#3b3893', PLUM = '#93356f';
+// 웹자보 시간 띠처럼 남보라·자주를 번갈아 (띠 아래 선은 반대 색)
+const TH = Object.fromEntries(['b1', 'b2', 'b3', 'b4', 'b5', 'b6'].map((id, i) => [id, i % 2 ? { c: PLUM, c2: NAVY } : { c: NAVY, c2: '#a3165f' }]));
+const HEART_LINE = '<svg class="line" viewBox="0 0 190 96" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 86 C40 90 70 76 92 62 C72 48 54 32 62 18 C70 6 88 10 92 24 C96 10 114 6 122 18 C130 32 112 48 94 62 C120 74 150 80 188 70"/></svg>';
 const boothById = Object.fromEntries(BOOTHS.map((b) => [b.id, b]));
 // 글자는 항상 textContent로 (참여자가 쓴 말이 섞이므로)
 function h(tag, attrs = {}, ...kids) {
@@ -57,9 +141,10 @@ const loadCards = () => { try { return JSON.parse(localStorage.getItem(CARDS)) |
 function keep(id, card) { try { localStorage.setItem(CARDS, JSON.stringify({ ...loadCards(), [id]: { ...card, at: Date.now() } })); } catch (e) {} }
 
 function cardView(id, c) {
-  return h('div', { class: 'card keep' },
-    h('p', { class: 'booth' }, `${boothById[id].short} · ${TASTES[id].title}`),
-    h('h3', {}, c.title), c.lines.map((l) => h('p', { class: 'small' }, l)));
+  return h('div', { class: 'card keep', style: `--bc:${TH[id].c};--bc2:${TH[id].c2}` },
+    h('div', { class: 'top' }, h('span', {}, `${boothById[id].short} · ${TASTES[id].title}`), h('b', {}, 'SIGNAL')),
+    h('div', { class: 'body' }, h('h3', {}, c.title), c.lines.map((l) => h('p', { class: 'small' }, l))),
+    h('p', { class: 'foot' }, '2026.12.10 · 광주교대 창의융합관'));
 }
 function kept(id, c) {
   keep(id, c);
@@ -67,32 +152,76 @@ function kept(id, c) {
     h('a', { class: 'btn ghost', href: '#cards', style: 'text-align:center;text-decoration:none' }, '내 카드함 보기')];
 }
 
+// 물건이 한 곳에서 다른 곳으로 날아가는 움직임 (움직임 줄이기 설정이면 바로 끝)
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function fly(from, to, node, ms = 480) {
+  if (still || !from || !to) return Promise.resolve();
+  const a = from.getBoundingClientRect ? from.getBoundingClientRect() : from, b = to.getBoundingClientRect(); // from은 요소나 미리 잰 자리
+  node.classList.add('fly'); document.body.append(node);
+  const w = node.offsetWidth, hh = node.offsetHeight;
+  const x0 = a.left + a.width / 2 - w / 2, y0 = a.top + a.height / 2 - hh / 2, x1 = b.left + b.width / 2 - w / 2, y1 = b.top + b.height / 2 - hh / 2;
+  node.style.left = '0px'; node.style.top = '0px';
+  const anim = node.animate([
+    { transform: `translate(${x0}px, ${y0}px) scale(1)` },
+    { transform: `translate(${(x0 + x1) / 2}px, ${Math.min(y0, y1) - 60}px) scale(1.15) rotate(-12deg)`, offset: 0.5 },
+    { transform: `translate(${x1}px, ${y1}px) scale(.8)` }], { duration: ms, easing: 'cubic-bezier(.4,.1,.3,1)' });
+  return anim.finished.then(() => node.remove(), () => node.remove());
+}
+function confetti(colors) {
+  if (still) return;
+  for (let i = 0; i < 36; i++) {
+    const c = h('span', { class: 'confetti', style: `left:${Math.random() * 100}vw;background:${colors[i % colors.length]};animation-duration:${1.4 + Math.random() * 1.2}s;animation-delay:${Math.random() * .4}s` });
+    document.body.append(c); setTimeout(() => c.remove(), 3200);
+  }
+}
+const BACKPACK = `<svg viewBox="0 0 210 200" aria-hidden="true">
+  <path d="M62 100 C50 60 60 30 105 30 C150 30 160 60 148 100" fill="none" stroke="#2a2870" stroke-width="10" stroke-linecap="round"/>
+  <path d="M40 92 Q105 78 170 92 L176 180 Q105 200 34 180 Z" fill="#3b3893"/>
+  <path d="M40 92 Q105 78 170 92 L168 104 Q105 92 42 104 Z" fill="#2a2870"/>
+  <rect x="66" y="128" width="78" height="48" rx="12" fill="#a3165f"/>
+  <rect x="96" y="122" width="18" height="12" rx="3" fill="#f3c74a"/>
+  <path d="M74 142 h62" stroke="#ffffff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="4 4"/>
+</svg>`;
+
 // ---------- 3 꿈나무: 재난가방 ----------
 function bag(box) {
-  const picked = new Set();
+  const picked = new Map(); // id → 가방 안 그림
   const meter = h('span', { class: 'meter' });
+  const note = h('p', { class: 'small muted', role: 'status' }, '물건을 누르면 가방에 쏙 들어가요. 다시 누르면 꺼내요.');
+  const pile = h('div', { class: 'pile' });
+  const bagBox = h('div', { class: 'bagbox' }, pile); bagBox.insertAdjacentHTML('beforeend', BACKPACK);
   const done = h('button', { class: 'btn', type: 'button' }, '가방 닫기');
   const sync = () => { meter.textContent = `${picked.size} / ${BAG.limit}`; done.disabled = picked.size === 0; };
+  const bump = (cls) => { bagBox.classList.remove(cls); void bagBox.offsetWidth; bagBox.classList.add(cls); };
   const grid = h('div', { class: 'bag' }, shuffle(BAG.items).map((x) => {
-    const b = h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false' }, x.name);
-    b.addEventListener('click', () => {
-      if (picked.has(x.id)) picked.delete(x.id); else if (picked.size < BAG.limit) picked.add(x.id); else return;
-      b.setAttribute('aria-pressed', String(picked.has(x.id))); sync();
+    const b = h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', 'aria-label': x.name }, h('span', { class: 'ic' }, x.icon), x.name);
+    b.addEventListener('click', async () => {
+      if (picked.has(x.id)) { // 꺼내기
+        const inBag = picked.get(x.id); picked.delete(x.id); b.setAttribute('aria-pressed', 'false'); sync();
+        const from = inBag; inBag.style.visibility = 'hidden';
+        await fly(from, b, h('span', {}, x.icon), 380); inBag.remove(); return;
+      }
+      if (picked.size >= BAG.limit) { bump('bulge'); note.textContent = `가방이 꽉 찼어요! 하나를 꺼내야 ${x.name}을(를) 넣을 수 있어요.`; return; }
+      const inBag = h('span', { style: `transform:rotate(${Math.round(Math.random() * 30 - 15)}deg);visibility:hidden` }, x.icon);
+      pile.append(inBag); picked.set(x.id, inBag); b.setAttribute('aria-pressed', 'true'); sync();
+      note.textContent = `${x.name} 넣었어요.`;
+      await fly(b, inBag, h('span', {}, x.icon));
+      inBag.style.visibility = ''; bump('bulge');
     });
     return b;
   }));
   done.addEventListener('click', () => {
-    const r = bagResult(BAG.items, [...picked]);
+    const r = bagResult(BAG.items, [...picked.keys()]);
     box.replaceChildren(...kept('b3', {
       title: r.odd.length ? `꼭 필요한 것 ${r.good.length}개를 담았어요` : `${r.good.length}개 모두 꼭 필요한 것!`,
-      lines: [`내 가방: ${r.good.concat(r.odd).map((x) => x.name).join(', ')}`,
+      lines: [`내 가방: ${r.good.concat(r.odd).map((x) => x.icon + ' ' + x.name).join(', ')}`,
         ...r.odd.map((x) => `· ${x.name} → ${x.why}`),
         r.missed.length ? `못 넣은 필요한 것: ${r.missed.map((x) => x.name).join(', ')} — 가족과 무엇을 뺄지 정해 보세요.` : '',
         '부스에서 받은 비상연락 카드도 가방에 꼭 넣어 두세요.'].filter(Boolean),
     }));
   });
   sync();
-  box.replaceChildren(h('div', { class: 'row' }, h('span', { class: 'small' }, '가방 칸'), meter), grid, done);
+  box.replaceChildren(bagBox, h('div', { class: 'row', style: 'justify-content:center' }, h('span', { class: 'small' }, '가방 칸'), meter), note, grid, done);
 }
 
 // ---------- 6 남구미리네: 기사 다시 읽기 ----------
@@ -125,27 +254,49 @@ function article(box) {
     }));
   });
   sync();
-  box.replaceChildren(a.sample ? h('span', { class: 'tag plain' }, '예문') : null, h('h3', {}, a.title), text, status, fixes, done);
+  box.replaceChildren(a.sample ? h('span', { class: 'tag plain', style: 'align-self:flex-start' }, '예문') : null, h('h3', {}, a.title), text, status, fixes, done);
 }
 
 // ---------- 5 친절한 페미: 책 뽑기 ----------
+const BOOKC = ['#a3165f', '#3b3893', '#93356f', '#4b47a0', '#c0396b', '#2a2870']; // 웹자보 색 계열
+const no3 = (n) => String(n).padStart(3, '0');
 function book(box) {
+  const shelf = h('div', { class: 'shelf', 'aria-hidden': 'true' },
+    Array.from({ length: 11 }, (_, i) => h('span', { class: 'spine', style: `height:${72 + (i * 37) % 44}px;background:${BOOKC[i % BOOKC.length]}` })));
   const go = h('button', { class: 'btn', type: 'button' }, '한 권 뽑기');
-  go.addEventListener('click', () => {
+  go.addEventListener('click', async () => {
+    go.disabled = true;
     const b = BOOKS[Math.floor(Math.random() * BOOKS.length)];
-    const shop = SHOPS.find((s) => s.name === b.shop);
-    const who = h('input', { type: 'text', maxlength: 30, placeholder: '예: 고3 딸, 같이 일하는 동료' });
+    if (!still) await Promise.all([...shelf.children].map((sp, i) => sp.animate(
+      [{ transform: 'none' }, { transform: 'translateY(-16px)' }, { transform: 'none' }], { duration: 320, delay: i * 45 }).finished));
+    show(b);
+  });
+  function show(b) {
+    const shop = SHOPS.find((x) => x.name === b.shop);
+    const shops = [...new Set([b.shop, ...SHOPS.map((x) => x.name), ...BOOKS.map((x) => x.shop)])].slice(0, 5);
+    const to = h('p', { class: 'to' });
+    const card = h('div', { class: 'bm', style: `--book:${BOOKC[b.no % BOOKC.length]}` }, h('div', { class: 'bm-in' },
+      h('div', { class: 'bm-face' }, h('p', { class: 'no' }, `성평등 책 100선 · No.${no3(b.no)}`), h('h3', {}, b.title), h('p', { class: 'au' }, b.author),
+        b.line && h('p', { class: 'ln' }, `“${b.line}”`), to, h('p', { class: 'from' }, `${b.shop} 추천`)),
+      h('div', { class: 'bm-face back', 'aria-hidden': 'true' }, h('p', { class: 'no' }, '100권을 고른 책방 5곳'),
+        h('ul', { class: 'shops' }, [...shops].sort().map((x) => h('li', { class: x === b.shop ? 'on' : null }, x, x === b.shop && h('small', {}, '이 책을 고른 곳')))),
+        h('p', { class: 'from', style: 'margin-top:auto' }, '책방에서 이 책을 만나 보세요'))));
+    const set = h('div', { class: 'bookset', style: `--book:${BOOKC[b.no % BOOKC.length]}` },
+      h('div', { class: 'cover', 'aria-hidden': 'true' }, h('span', { class: 'n' }, no3(b.no)), h('b', {}, b.title), h('small', {}, b.author)), card);
+    const flip = h('button', { class: 'btn ghost', type: 'button' }, '책갈피 뒤집기 · 책방 5곳 보기');
+    flip.addEventListener('click', () => { const on = card.classList.toggle('flip'); flip.textContent = on ? '책갈피 앞면 보기' : '책갈피 뒤집기 · 책방 5곳 보기'; });
+    const who = h('input', { type: 'text', maxlength: 20, placeholder: '예: 고3 딸, 같이 일하는 동료' });
+    who.addEventListener('input', () => { to.textContent = who.value.trim() && `${who.value.trim()}에게 건네요`; });
     const save = h('button', { class: 'btn', type: 'button' }, '책 카드 담기');
-    save.addEventListener('click', () => box.replaceChildren(...kept('b5', {
-      title: `${String(b.no).padStart(3, '0')} ${b.title}`,
+    save.addEventListener('click', () => box.replaceChildren((set.classList.add('done'), set), ...kept('b5', {
+      title: `${no3(b.no)} ${b.title}`,
       lines: [b.author, `고른 곳: ${b.shop}`, b.line, who.value.trim() && `건네고 싶은 사람: ${who.value.trim()}`,
         shop && `${shop.name} · ${shop.where}${shop.hours ? ' · ' + shop.hours : ''}`].filter(Boolean),
     })));
-    box.replaceChildren(h('div', { class: 'card' }, h('p', { class: 'label' }, `오늘의 책 ${String(b.no).padStart(3, '0')}`),
-      h('h3', {}, b.title), h('p', { class: 'small' }, b.author), h('p', { class: 'small muted' }, `${b.shop}에서 골랐어요`), b.line && h('p', { class: 'msg' }, b.line)),
+    box.replaceChildren(BOOKS_SAMPLE ? h('span', { class: 'tag plain', style: 'align-self:flex-start' }, '예시 목록 · 책방 이름은 가짜') : null, set, flip,
       h('label', { class: 'field' }, h('span', {}, '이 책을 누구에게 건네고 싶나요?'), who), save);
-  });
-  box.replaceChildren(go);
+  }
+  box.replaceChildren(shelf, h('p', { class: 'small muted', style: 'text-align:center' }, '책방 5곳이 고른 책이 꽂혀 있어요'), go);
 }
 
 // ---------- 4 어룡동: 퍼즐 ----------
@@ -167,7 +318,121 @@ function puzzle(box) {
   box.replaceChildren(h('h3', {}, p.name), grid);
 }
 
-const RUN = { bag, article, book, puzzle };
+// ---------- 4 어룡동: 투어길 같이 걸어 보기 ----------
+function walk(box) {
+  const photo = (src, cap) => h('div', { class: 'photo' }, h('img', { src, alt: cap }), h('span', { class: 'cap' }, cap));
+  const bar = (i) => h('div', { class: 'steps-bar', 'aria-label': `${WALK.stops.length}곳 중 ${i}곳` }, WALK.stops.map((_, k) => h('span', { class: k < i ? 'on' : '' })));
+  const tag = WALK.sample && h('span', { class: 'tag plain', style: 'align-self:flex-start' }, '예시 코스');
+  const start = () => box.replaceChildren(tag, photo(WALK.map, WALK.name),
+    h('p', { class: 'small' }, `${WALK.stops.length}곳을 걸어요: ${WALK.stops.map((s) => s.place).join(' → ')}`),
+    h('button', { class: 'btn', type: 'button', onclick: () => stop(0) }, '걷기 시작'),
+    h('a', { class: 'btn ghost', href: 'walk3d.html', style: 'text-align:center;text-decoration:none' }, '3D로 걸어 보기'));
+  const stop = (i) => {
+    const s = WALK.stops[i], last = i === WALK.stops.length - 1;
+    box.replaceChildren(bar(i + 1), photo(s.img, `${i + 1}. ${s.place}`),
+      h('div', { class: 'card' }, h('p', { class: 'label' }, `여기서 만난 생물 · ${s.meet}`), h('p', {}, s.say)),
+      h('button', { class: 'btn', type: 'button', onclick: () => (last ? finish() : stop(i + 1)) }, last ? '완주!' : '다음 지점으로 →'));
+    window.scrollTo(0, 0);
+  };
+  const finish = () => box.replaceChildren(...kept('b4', {
+    title: `${WALK.name} 완주`,
+    lines: [`걸은 길: ${WALK.stops.map((s) => s.place).join(' → ')}`, `만난 생물: ${WALK.stops.map((s) => s.meet).join(', ')}`, WALK.together],
+  }));
+  start();
+}
+
+// ---------- 1 신안동: 우리 집 수해 대비 점검 ----------
+function flood(box) {
+  const ans = FLOOD.items.map(() => null);
+  const done = h('button', { class: 'btn', type: 'button', disabled: true }, '결과 보기');
+  const qs = FLOOD.items.map((it, i) => {
+    const yn = ['예', '아니오'].map((t, k) => {
+      const b = h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false' }, t);
+      b.addEventListener('click', () => { ans[i] = k === 0; yn.forEach((x, j) => x.setAttribute('aria-pressed', String(j === k))); done.disabled = ans.includes(null); });
+      return b;
+    });
+    return h('div', { class: 'card q' }, h('span', { class: 'small' }, `${i + 1}. ${it.q}`), h('div', { class: 'yn' }, yn));
+  });
+  done.addEventListener('click', () => {
+    const n = ans.filter(Boolean).length, todo = FLOOD.items.filter((_, i) => !ans[i]);
+    box.replaceChildren(...kept('b1', {
+      title: `우리 집 수해 대비 ${n} / ${FLOOD.items.length}`,
+      lines: todo.length ? ['먼저 챙길 것', ...todo.map((t) => '· ' + t.kit)] : ['잘 준비돼 있어요! 이웃과 이 점검을 나눠 보세요.'],
+    }));
+  });
+  box.replaceChildren(FLOOD.sample ? h('span', { class: 'tag plain', style: 'align-self:flex-start' }, '예시 문항') : null, ...qs, done);
+}
+
+// ---------- 2 새나가온: 모두의 시그널 마음쌓기 ----------
+const FIG = '<circle cx="20" cy="8" r="5" fill="#fff"/><path d="M20 14 V28 M20 28 L14 38 M20 28 L26 38"/>';
+const CARD_ART = {
+  yes: FIG + '<path d="M20 18 C8 14 8 2 14 0 M20 18 C32 14 32 2 26 0"/>', // 두 팔로 동그라미
+  no: '<circle cx="20" cy="8" r="5" fill="#fff"/><path d="M20 14 V28 M20 28 L14 38 M20 28 L26 38 M10 15 L30 27 M30 15 L10 27"/>', // 팔로 X
+  line: FIG + '<path d="M20 19 H30 V13 M35 2 V40"/>', // 손바닥 내밀고 선
+  body: FIG + '<path d="M14 18 Q20 24 26 18"/><path d="M20 26 l-3.5 -3.5 a2.5 2.5 0 0 1 3.5 -3.5 a2.5 2.5 0 0 1 3.5 3.5 Z" fill="#fff" stroke-width="1"/>', // 몸을 감싸고 하트
+  birth: '<path d="M20 38 V20 C20 12 11 10 6 12 C8 20 16 22 20 20 C24 14 30 10 34 12 C32 20 24 22 20 20"/>', // 새싹
+};
+const art = (id) => `<svg viewBox="0 0 40 40" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${CARD_ART[id] || ''}</svg>`;
+
+function pyramid(box) {
+  const byId = Object.fromEntries(SIGNAL_CARDS.map((c) => [c.id, c]));
+  const { base, hand } = dealPyramid(SIGNAL_CARDS.map((c) => c.id));
+  const rows = [base.slice(), ...ROWS.slice(1).map((n) => Array(n).fill(null))];
+  let left = hand.slice(), sel = -1;
+  const msg = h('p', { class: 'small muted', role: 'status' }, '아래 카드부터 시작해요.');
+  const tile = (id, cls, attrs = {}) => {
+    const b = h('button', { type: 'button', class: 'sc ' + cls, style: id ? `background:${byId[id].color}` : '', ...attrs });
+    if (id) { b.insertAdjacentHTML('beforeend', art(id)); b.append(byId[id].name); }
+    return b;
+  };
+  const pyr = h('div', { class: 'pyr' }), handBox = h('div', { class: 'hand' });
+  function draw() {
+    pyr.replaceChildren(...rows.map((row, r) => h('div', { class: 'row' }, row.map((id, c) => {
+      if (r === 0) return tile(id, 'full base', { disabled: true });
+      const b = tile(id, (id ? 'full' : '') + (r === ROWS.length - 1 && id && !left.length ? ' top' : ''), { 'data-rc': `${r}-${c}`, 'aria-label': id ? `${byId[id].name} (누르면 손패로)` : `${r + 1}층 빈칸` });
+      b.addEventListener('click', () => {
+        if (id) { // 위에 아무것도 없으면 손패로 되돌리기
+          if (rows[r + 1] && (rows[r + 1][c - 1] || rows[r + 1][c])) { msg.textContent = '위에 올린 카드부터 내려 주세요.'; return; }
+          rows[r][c] = null; left.push(id); return draw();
+        }
+        if (sel < 0) { msg.textContent = '먼저 아래에서 카드를 골라 주세요.'; return; }
+        if (!canPlace(rows, r, c, left[sel])) { b.classList.remove('bad'); void b.offsetWidth; b.classList.add('bad');
+          msg.textContent = '바로 아래 두 카드 중 하나와 같은 종류만 올릴 수 있어요.'; return; }
+        const from = handBox.children[sel].getBoundingClientRect(), flying = tile(left[sel], 'full'); // 다시 그리면 손패 요소가 사라지므로 자리를 먼저 잰다
+        rows[r][c] = left.splice(sel, 1)[0]; sel = -1; msg.textContent = `“${byId[rows[r][c]].say}”`;
+        draw();
+        const to = pyr.querySelector(`[data-rc="${r}-${c}"]`); to.style.visibility = 'hidden';
+        fly(from, to, flying).then(() => { to.style.visibility = ''; to.classList.add('pop');
+          if (!left.length) return finish();
+          const stuck = !rows.some((row, rr) => row.some((_, cc) => left.some((t) => canPlace(rows, rr, cc, t))));
+          if (stuck) msg.textContent = '막혔어요! 위에 아무것도 없는 카드를 눌러 손으로 되돌린 뒤 다시 쌓아 보세요.'; });
+      });
+      return b;
+    }))));
+    handBox.replaceChildren(...left.map((id, i) => {
+      const b = tile(id, 'full', { 'aria-pressed': String(i === sel) });
+      b.addEventListener('click', () => { sel = sel === i ? -1 : i; draw(); });
+      return b;
+    }));
+  }
+  function finish() {
+    const top = byId[rows[ROWS.length - 1][0]];
+    draw(); confetti(SIGNAL_CARDS.map((c) => c.color)); msg.textContent = `완성! 맨 위에 “${top.say}”`;
+    const say = h('input', { type: 'text', maxlength: 40, placeholder: '예: 거절 카드를 낼 때 조금 망설였어요' });
+    const save = h('button', { class: 'btn', type: 'button' }, '마음쌓기 카드 담기');
+    save.addEventListener('click', () => box.replaceChildren(...kept('b2', {
+      title: `맨 위에 오른 카드: ${top.name}`,
+      lines: [`"${top.say}"`, say.value.trim() && `내 이야기: ${say.value.trim()}`, '새나가온 카페 cafe.naver.com/familylibsngo'].filter(Boolean),
+    })));
+    box.append(h('div', { class: 'card' }, h('p', { class: 'label' }, '완성!'),
+      h('label', { class: 'field' }, h('span', {}, '어떤 카드를 낼 때 가장 오래 고민했나요?'), say), save));
+  }
+  draw();
+  box.replaceChildren(pyr, msg, h('p', { class: 'label' }, '내 카드'), handBox,
+    h('div', { class: 'chips' }, SIGNAL_CARDS.map((c) => h('span', { class: 'tag plain' }, `${c.name} · ${c.say}`))));
+}
+
+const RUN = { bag, article, book, puzzle, walk, flood, pyramid };
 
 function taste(id) {
   const b = boothById[id], t = TASTES[id];
@@ -175,7 +440,9 @@ function taste(id) {
   if (ready(t)) RUN[t.kind](box); else box.append(h('div', { class: 'card small muted' }, t.wait || '준비 중이에요.'));
   const had = loadCards()[id];
   return [h('a', { href: 'index.html#' + id, class: 'small' }, `← ${b.short} 부스로`),
-    h('p', { class: 'label' }, `${b.short} 부스 맛보기`), h('h2', {}, t.title), t.intro && ready(t) && h('p', { class: 'small muted' }, t.intro),
+    (() => { const th = h('div', { class: 'th', style: `--bc:${TH[id].c};--bc2:${TH[id].c2}` },
+      h('p', { class: 'lb' }, `${b.short} 부스 맛보기`), h('h2', {}, t.title), t.intro && ready(t) && h('p', {}, t.intro));
+      th.insertAdjacentHTML('afterbegin', HEART_LINE); return th; })(),
     had && h('p', { class: 'small muted' }, '이미 담은 카드가 있어요. 다시 하면 새 카드로 바뀌어요.'), box];
 }
 

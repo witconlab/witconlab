@@ -1,6 +1,6 @@
 // node signal-web/tests/taste.test.mjs
 import assert from 'node:assert/strict';
-import { bagResult, parseArticle, solved, swap, scrambled, shuffle } from '../js/taste.js';
+import { bagResult, parseArticle, solved, swap, scrambled, shuffle, ROWS, canPlace, dealPyramid } from '../js/taste.js';
 import { BAG, ARTICLES, TASTES, ready } from '../js/taste-data.js';
 
 // 재난가방: 꼭 필요한 것 10개, 8칸
@@ -23,6 +23,23 @@ assert.deepEqual(swap([0, 1, 2], 0, 2), [2, 1, 0]);
 let k = 0; assert.ok(!solved(scrambled(9, () => (k++ < 8 ? 0.99 : 0))));
 assert.deepEqual(shuffle([1, 2, 3]).sort(), [1, 2, 3]);
 
+// 마음쌓기: 아래 두 칸이 차야 하고, 둘 중 하나와 같은 종류만
+const rows = [['yes', 'no', null, 'yes'], [null, null, null], [null, null], [null]];
+assert.ok(canPlace(rows, 1, 0, 'no') && canPlace(rows, 1, 0, 'yes') && !canPlace(rows, 1, 0, 'line'));
+assert.ok(!canPlace(rows, 1, 1, 'no')); // 아래 칸이 비어 있음
+// 나눠 준 손패로 늘 완성할 수 있다 (욕심껏 올려도 막히면 되돌릴 수 있지만, 완성본이 존재하는지 확인)
+for (let i = 0; i < 200; i++) {
+  const { base, hand } = dealPyramid(['yes', 'no', 'line', 'body', 'birth']);
+  assert.equal(base.length, 4); assert.equal(hand.length, 6);
+  const solve = (rs, left) => {
+    const r = rs.findIndex((row) => row.some((x) => !x)); if (r < 0) return true;
+    const c = rs[r].findIndex((x) => !x);
+    return [...new Set(left)].some((t) => { if (!canPlace(rs, r, c, t)) return false;
+      const next = rs.map((row) => row.slice()); next[r][c] = t; const l = left.slice(); l.splice(l.indexOf(t), 1); return solve(next, l); });
+  };
+  assert.ok(solve([base, ...ROWS.slice(1).map((n) => Array(n).fill(null))], hand));
+}
+
 // 자료가 없으면 준비 중
-assert.ok(ready(TASTES.b3) && ready(TASTES.b6) && !ready(TASTES.b2));
+assert.ok(ready(TASTES.b1) && ready(TASTES.b2) && ready(TASTES.b3) && ready(TASTES.b6));
 console.log('taste ok');

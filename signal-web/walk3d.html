@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SIGNAL · 어룡동 3D 투어길</title>
+<link rel="stylesheet" href="css/style.css?v=20261204">
+<style>
+  html, body { height: 100%; overflow: hidden; }
+  #c { position: fixed; inset: 0; width: 100%; height: 100%; display: block; background: #dfe9ef; }
+  .top { position: fixed; top: 0; left: 0; right: 0; padding: 12px 16px; display: flex; gap: 8px; align-items: center; }
+  .top a { background: rgba(255,255,255,.9); color: #23224a; padding: 6px 12px; border-radius: 99px; font-size: 14px; text-decoration: none; font-weight: 600; }
+  .top .tag { background: rgba(255,255,255,.9); }
+  .panel { position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); max-width: 520px; margin: 0 auto;
+    background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.18); }
+  .bar { display: grid; grid-auto-flow: column; gap: 4px; }
+  .bar span { height: 6px; border-radius: 3px; background: var(--line); }
+  .bar span.on { background: var(--coral); }
+  #load { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; padding: 20px; color: #555; }
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="장록숨결 생태 길 3D 모형"></canvas>
+<p id="load">3D 길을 불러오는 중이에요.<br>계속 안 보이면 ‘다른 브라우저로 열기’(크롬·사파리)를 눌러 주세요.</p>
+<div class="top"><a href="taste.html#b4">← 어룡동 맛보기</a><span class="tag plain" id="sample" hidden>예시 코스</span></div>
+<section class="panel" id="panel" aria-live="polite"></section>
+<script type="module">
+// importmap 없이: 카카오톡 등 앱 내 브라우저도 열리게
+import * as THREE from 'https://esm.sh/three@0.160.0';
+import { WALK, TASTES } from './js/taste-data.js?v=20261204';
+document.getElementById('load').remove();
+document.getElementById('sample').hidden = !WALK.sample;
+
+const canvas = document.getElementById('c'), panel = document.getElementById('panel');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#dfe9ef');
+scene.fog = new THREE.Fog('#dfe9ef', 14, 30);
+const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100);
+scene.add(new THREE.HemisphereLight('#ffffff', '#b9c4a8', 1.6));
+const sun = new THREE.DirectionalLight('#fff4e0', 1.6);
+sun.position.set(-5, 10, 4); sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
+Object.assign(sun.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7 });
+scene.add(sun);
+
+// 지도 판 (퍼즐 판 두께)
+const loader = new THREE.TextureLoader();
+const W = 9, D = W * 722 / 900;
+const at = ([u, v], y = 0) => new THREE.Vector3((u - 0.5) * W, y, (v - 0.5) * D);
+const mapTex = loader.load(WALK.map); mapTex.colorSpace = THREE.SRGBColorSpace;
+const board = new THREE.Mesh(new THREE.BoxGeometry(W, 0.18, D), [
+  ...Array(2).fill(new THREE.MeshStandardMaterial({ color: '#c9a77c' })),
+  new THREE.MeshStandardMaterial({ map: mapTex, roughness: 0.9 }),
+  ...Array(3).fill(new THREE.MeshStandardMaterial({ color: '#c9a77c' })),
+]);
+board.position.y = -0.09; board.receiveShadow = true; scene.add(board);
+
+// 입체 나무 (지도에 그려진 나무 자리 위에)
+const leaf = new THREE.MeshStandardMaterial({ color: '#7fb069', flatShading: true });
+const trunk = new THREE.MeshStandardMaterial({ color: '#8a6a4a' });
+for (const p of [[0.3, 0.09], [0.35, 0.13], [0.4, 0.1], [0.44, 0.14], [0.79, 0.44], [0.83, 0.47], [0.87, 0.44], [0.4, 0.76], [0.44, 0.79], [0.48, 0.77], [0.62, 0.28], [0.3, 0.3]]) {
+  const g = new THREE.Group(), s = 0.7 + ((p[0] * 97) % 1) * 0.5;
+  const t = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.3), trunk); t.position.y = 0.15;
+  const c = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.6, 7), leaf); c.position.y = 0.55;
+  g.add(t, c); g.scale.setScalar(s); g.position.copy(at(p));
+  g.traverse((m) => { m.castShadow = true; }); scene.add(g);
+}
+
+// 길: 둑길을 따라 흰 점선
+const curve = new THREE.CatmullRomCurve3(WALK.path.map((p) => at(p, 0.03)));
+const dot = new THREE.MeshStandardMaterial({ color: '#ffffff' });
+for (let i = 0; i <= 90; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.02, 10), dot); m.position.copy(curve.getPoint(i / 90)); scene.add(m); }
+const tOf = (stop) => WALK.path.findIndex((p) => p[0] === stop.at[0] && p[1] === stop.at[1]) / (WALK.path.length - 1);
+
+// 글자 판
+function label(text, sub) {
+  const cv = document.createElement('canvas'); cv.width = 512; cv.height = 160;
+  const x = cv.getContext('2d');
+  x.fillStyle = '#ffffff'; x.beginPath(); x.roundRect(6, 6, 500, 148, 40); x.fill();
+  x.fillStyle = '#a3165f'; x.font = 'bold 54px Pretendard, sans-serif'; x.textAlign = 'center'; x.fillText(text, 256, 74);
+  x.fillStyle = '#3b3893'; x.font = '40px Pretendard, sans-serif'; x.fillText(sub, 256, 128);
+  const t = new THREE.CanvasTexture(cv); t.colorSpace = THREE.SRGBColorSpace;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false })); s.scale.set(1.3, 0.4, 1); s.renderOrder = 2;
+  return s;
+}
+
+// 지점마다 생물 사진 판 (길 옆에 세움)
+const boards = WALK.stops.map((st, i) => {
+  const g = new THREE.Group();
+  const tex = loader.load(st.img); tex.colorSpace = THREE.SRGBColorSpace;
+  const frame = new THREE.Mesh(new THREE.BoxGeometry(1.36, 1.06, 0.06), new THREE.MeshStandardMaterial({ color: '#ffffff' }));
+  const pic = new THREE.Mesh(new THREE.PlaneGeometry(1.26, 0.96), new THREE.MeshStandardMaterial({ map: tex }));
+  pic.position.z = 0.032;
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.7), trunk); post.position.y = -0.85;
+  const face = new THREE.Group(); face.add(frame, pic, post); face.position.y = 1.2;
+  frame.castShadow = true;
+  const tag = label(`${i + 1}. ${st.place}`, st.meet); tag.position.y = 2.0;
+  g.add(face, tag);
+  const p = at(st.at), tg = curve.getTangent(tOf(st));
+  const side = new THREE.Vector3(-tg.z, 0, tg.x).normalize(); // 길 왼편
+  g.position.copy(p.clone().addScaledVector(side, 0.55));
+  g.userData = { face, side, p };
+  g.scale.setScalar(0.75);
+  scene.add(g);
+  return g;
+});
+
+// 걷는 사람
+const walker = new THREE.Group();
+const body = new THREE.Mesh(new THREE.CapsuleGeometry(0.09, 0.18, 4, 10), new THREE.MeshStandardMaterial({ color: '#a3165f' }));
+body.position.y = 0.2;
+const head = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 12), new THREE.MeshStandardMaterial({ color: '#f3d2b3' }));
+head.position.y = 0.43;
+walker.add(body, head); walker.traverse((m) => { m.castShadow = true; });
+walker.position.copy(curve.getPoint(0)); scene.add(walker);
+
+// 카메라 움직임
+const OVER = { pos: new THREE.Vector3(0, 9.5, 7.5), look: new THREE.Vector3(0, 0, 0.3) };
+let camFrom = null, camTo = OVER, camK = 1, moving = null, idx = -1;
+const cur = { pos: OVER.pos.clone(), look: OVER.look.clone() };
+function boardView(i) {
+  const g = boards[i], f = g.position.clone();
+  const dir = g.userData.p.clone().sub(f).setY(0).normalize(); // 사진 판에서 길 쪽
+  // 조금 높이서 내려다봐서 사진 판은 화면 위쪽, 걷는 사람은 아래 안내 판 뒤로
+  return { pos: f.clone().addScaledVector(dir, 2.8).add(new THREE.Vector3(0, 2.5, 0)), look: f.clone().add(new THREE.Vector3(0, 0.15, 0)) };
+}
+function flyTo(v) { camFrom = { pos: cur.pos.clone(), look: cur.look.clone() }; camTo = v; camK = 0; }
+const ease = (k) => (k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2);
+
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false); camera.aspect = w / h;
+  camera.fov = w < h ? 62 : 45; camera.updateProjectionMatrix();
+  // 세로 화면은 판이 좁게 보이므로 더 높이서, 아래 안내 판만큼 위로 비켜 본다
+  const tall = w < h;
+  OVER.pos.set(0, tall ? 15 : 9.5, tall ? 7.5 : 7.5); OVER.look.set(0, 0, tall ? 1.6 : 0.3);
+  if (idx < 0 && !moving) { cur.pos.copy(OVER.pos); cur.look.copy(OVER.look); }
+}
+addEventListener('resize', resize); resize();
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 0.25), time = clock.elapsedTime;
+  // 사진 판은 늘 카메라 쪽으로
+  for (const g of boards) { const q = camera.position.clone(); q.y = g.position.y; g.userData.face.lookAt(q); }
+  if (moving) {
+    moving.k = Math.min(1, moving.k + dt / moving.dur);
+    const t = moving.a + (moving.b - moving.a) * ease(moving.k);
+    const p = curve.getPoint(t), tg = curve.getTangent(t);
+    walker.position.copy(p); walker.position.y = Math.abs(Math.sin(time * 9)) * 0.04;
+    walker.lookAt(p.clone().add(tg));
+    cur.pos.lerp(p.clone().addScaledVector(tg, -1.8).add(new THREE.Vector3(0, 1.3, 0)), 0.08);
+    cur.look.lerp(p.clone().addScaledVector(tg, 1.2).add(new THREE.Vector3(0, 0.2, 0)), 0.1);
+    if (moving.k >= 1) { const done = moving.done; moving = null; walker.position.y = 0; flyTo(boardView(idx)); done(); }
+  } else if (camK < 1) {
+    camK = Math.min(1, camK + dt / 1.4);
+    cur.pos.lerpVectors(camFrom.pos, camTo.pos, ease(camK)); cur.look.lerpVectors(camFrom.look, camTo.look, ease(camK));
+  }
+  camera.position.copy(cur.pos); camera.lookAt(cur.look);
+  renderer.render(scene, camera);
+});
+
+// ---------- 아래 안내 판 ----------
+const h = (tag, attrs = {}, ...kids) => {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) { if (k.startsWith('on')) el.addEventListener(k.slice(2), v); else if (k === 'class') el.className = v; else el.setAttribute(k, v); }
+  for (const c of kids.flat()) if (c != null && c !== false) el.append(c);
+  return el;
+};
+const bar = (n) => h('div', { class: 'bar' }, WALK.stops.map((_, k) => h('span', { class: k < n ? 'on' : '' })));
+const btn = (text, fn) => h('button', { class: 'btn', type: 'button', onclick: fn }, text);
+
+function start() {
+  panel.replaceChildren(h('p', { class: 'label' }, '어룡동 · 3D 투어길'), h('h3', {}, WALK.name),
+    h('p', { class: 'small muted' }, `${WALK.stops.map((s) => s.place).join(' → ')}`), btn('걷기 시작', () => go(0)));
+}
+function go(i) {
+  panel.replaceChildren(bar(i), h('p', { class: 'small muted' }, `${WALK.stops[i].place}(으)로 걸어가는 중…`));
+  const a = idx < 0 ? 0 : tOf(WALK.stops[idx]), b = tOf(WALK.stops[i]);
+  idx = i;
+  if (a === b) { flyTo(boardView(i)); return show(i); }
+  cur.pos.copy(camera.position);
+  moving = { a, b, k: 0, dur: 1.2 + (b - a) * 9, done: () => show(i) };
+}
+function show(i) {
+  const s = WALK.stops[i], last = i === WALK.stops.length - 1;
+  panel.replaceChildren(bar(i + 1), h('p', { class: 'label' }, `${i + 1}. ${s.place} · 만난 생물 ${s.meet}`), h('p', { class: 'small' }, s.say),
+    btn(last ? '완주!' : '다음 지점으로 →', () => (last ? finish() : go(i + 1))));
+}
+function finish() {
+  flyTo(OVER);
+  const card = { title: `${WALK.name} 완주`, lines: [`걸은 길: ${WALK.stops.map((s) => s.place).join(' → ')}`, `만난 생물: ${WALK.stops.map((s) => s.meet).join(', ')}`, WALK.together] };
+  try { const all = JSON.parse(localStorage.getItem('signal.cards')) || {}; all.b4 = { ...card, at: Date.now() }; localStorage.setItem('signal.cards', JSON.stringify(all)); } catch (e) {}
+  panel.replaceChildren(h('p', { class: 'label' }, `${TASTES.b4.title} · 완주`), h('h3', {}, card.title), card.lines.map((l) => h('p', { class: 'small' }, l)),
+    h('a', { class: 'btn ghost', href: 'taste.html#cards', style: 'text-align:center;text-decoration:none' }, '내 카드함 보기'));
+}
+start();
+</script>
+</body>
+</html>

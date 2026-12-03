@@ -32,3 +32,19 @@ export function scrambled(n, rnd = Math.random) {
   let o; do { o = shuffle([...Array(n).keys()], rnd); } while (n > 1 && solved(o));
   return o;
 }
+
+// 모두의 시그널 마음쌓기: 아래부터 4·3·2·1칸. 위 칸은 바로 아래 두 카드 중 하나와 같은 종류만
+export const ROWS = [4, 3, 2, 1];
+export function canPlace(rows, r, c, type) {
+  if (rows[r][c]) return false;
+  if (r === 0) return true;
+  const a = rows[r - 1][c], b = rows[r - 1][c + 1];
+  return !!a && !!b && (a === type || b === type);
+}
+// 맨 아래 줄과 손패를 나눠 준다. 손패로 반드시 완성할 수 있게 완성본을 먼저 만든다
+export function dealPyramid(types, rnd = Math.random) {
+  const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
+  const full = [Array.from({ length: ROWS[0] }, () => pick(types))];
+  for (let r = 1; r < ROWS.length; r++) full.push(Array.from({ length: ROWS[r] }, (_, c) => pick([full[r - 1][c], full[r - 1][c + 1]])));
+  return { base: full[0], hand: shuffle(full.slice(1).flat(), rnd) };
+}
