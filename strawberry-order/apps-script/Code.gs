@@ -1,0 +1,234 @@
+// 딸기 주문: 시트 저장 + 손님 API. 순수 계산은 Logic.gs, 알림은 Notify.gs.
+
+var KEYS = ['P15', 'P29', 'DL', 'DM', 'DS'];
+var SHEETS = {
+  '주문': ['id', 'createdAt', 'type', 'name', 'phone', 'address', 'items', 'total', 'wed', 'slot', 'status', 'paid', 'paidAt', 'tracking', 'remindedAt', 'memo'],
+  '설정': ['key', 'value'],
+  '재고': ['key', 'qty'],
+  '수확': ['date'].concat(KEYS),
+  '알림로그': ['at', 'orderId', 'kind', 'ok', 'detail']
+};
+var DEFAULT_SETTINGS = [
+  ['selling', true], ['minDirect', 5], ['deadlineHour', 20], ['remindHours', 24], ['retainDays', 180],
+  ['slots', '14:00|3,16:00|3,18:00|3'],
+  ['price_P15', ''], ['price_P29', ''], ['price_DL', ''], ['price_DM', ''], ['price_DS', ''],
+  ['bank', ''], ['account', ''], ['holder', ''], ['kakaopayLink', '']
+];
+
+// 스크립트 속성 SHEET_ID가 있으면 그 스프레드시트, 없으면 이 스크립트가 붙은 스프레드시트
+function book_() {
+  var id = PropertiesService.getScriptProperties().getProperty('SHEET_ID');
+  return id ? SpreadsheetApp.openById(id) : SpreadsheetApp.getActiveSpreadsheet();
+}
+
+function sheet_(name) {
+  var sh = book_().getSheetByName(name);
+  if (!sh) throw new Error('NO_SHEET ' + name);
+  return sh;
+}
+
+// 편집기에서 한 번 실행: 시트·헤더·기본 설정을 만든다. 다시 실행해도 기존 값은 그대로 둔다.
+function setup() {
+  var ss = book_();
+  Object.keys(SHEETS).forEach(function (name) {
+    var sh = ss.getSheetByName(name) || ss.insertSheet(name);
+    if (sh.getLastRow() === 0) sh.appendRow(SHEETS[name]);
+  });
+  var have = {};
+  readRows_('설정').forEach(function (r) { have[r[0]] = true; });
+  DEFAULT_SETTINGS.forEach(function (kv) { if (!have[kv[0]]) sheet_('설정').appendRow(kv); });
+}
+
+function readRows_(name) { // 헤더 제외
+  return sheet_(name).getDataRange().getValues().slice(1);
+}
+
+function truthy_(v) { return v === true || String(v).toUpperCase() === 'TRUE'; }
+
+function readSettings_() {
+  var raw = {};
+  readRows_('설정').forEach(function (r) { raw[r[0]] = r[1]; });
+  var s = {};
+  Object.keys(raw).forEach(function (k) { s[k] = raw[k]; });
+  s.selling = truthy_(raw.selling);
+  ['minDirect', 'deadlineHour', 'remindHours', 'retainDays'].forEach(function (k) { s[k] = Number(raw[k]); });
+  s.slots = String(raw.slots || '').split(',').filter(String).map(function (p) {
+    var a = p.trim().split('|');
+    return { time: a[0], cap: Number(a[1]) };
+  });
+  s.prices = {};
+  KEYS.forEach(function (k) {
+    var v = raw['price_' + k];
+    if (v !== '' && v != null && !isNaN(Number(v))) s.prices[k] = Number(v);
+  });
+  return s;
+}
+
+function readStock_() {
+  var st = {};
+  readRows_('재고').forEach(function (r) { st[r[0]] = Number(r[1]) || 0; });
+  return st;
+}
+
+// deltas: {key: +n|-n}. 없는 키는 새 행으로 추가. 호출하는 쪽이 잠금을 잡을 것.
+function addStock_(deltas) {
+  var sh = sheet_('재고');
+  var rows = sh.getDataRange().getValues();
+  Object.keys(deltas).forEach(function (k) {
+    for (var i = 1; i < rows.length; i++) {
+      if (rows[i][0] === k) {
+        rows[i][1] = (Number(rows[i][1]) || 0) + deltas[k];
+        sh.getRange(i + 1, 2).setValue(rows[i][1]);
+        return;
+      }
+    }
+    sh.appendRow([k, deltas[k]]);
+    rows.push([k, deltas[k]]);
+  });
+}
+
+// ---------- 행 <-> 객체 ----------
+
+// 시트는 날짜처럼 보이는 칸을 Date로, TRUE/FALSE를 불리언·문자열로 돌려줄 수 있어 여기서 맞춘다.
+function isDate_(v) { return !!v && typeof v.getTime === 'function'; }
+
+function ymdCell_(v) {
+  if (isDate_(v)) return ymd_(seoul_(v));
+  return String(v || '');
+}
+
+function rowToOrder_(r) {
+  var items = [];
+  try { items = JSON.parse(r[6]) || []; } catch (e) { items = []; }
+  return {
+    id: String(r[0]), createdAt: isDate_(r[1]) ? r[1] : new Date(r[1]), type: r[2], name: r[3],
+    phone: String(r[4]), address: r[5], items: items, total: Number(r[7]) || 0, wed: ymdCell_(r[8]),
+    slot: String(r[9] || ''), status: r[10], paid: truthy_(r[11]), paidAt: r[12], tracking: r[13],
+    remindedAt: r[14], memo: r[15]
+  };
+}
+
+function rowToHarvest_(r) {
+  var h = { date: ymdCell_(r[0]) };
+  KEYS.forEach(function (k, i) { h[k] = Number(r[i + 1]) || 0; });
+  return h;
+}
+
+// 그 수요일 주문 전부(취소 포함). 필요하면 호출하는 쪽에서 status로 거른다.
+function ordersFor_(wed) {
+  return readRows_('주문').map(rowToOrder_).filter(function (o) { return o.wed === wed; });
+}
+
+function appendOrder_(o) {
+  var id = Utilities.getUuid().slice(0, 8);
+  sheet_('주문').appendRow([id, new Date(), o.type, o.name, o.phone, o.address, JSON.stringify(o.items), o.total,
+    o.wed, o.slot || '', '접수', false, '', '', '', '']);
+  return id;
+}
+
+// ---------- API ----------
+
+function doPost(e) {
+  var res;
+  try {
+    var body = JSON.parse(e.postData.contents);
+    res = dispatch_(body || {});
+  } catch (err) {
+    console.error(err);
+    res = fail_('SERVER', '서버에 문제가 생겼어요. 잠시 뒤에 다시 해 보세요.');
+  }
+  return ContentService.createTextOutput(JSON.stringify(res)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet() {
+  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function fail_(error, message, extra) {
+  var r = { ok: false, error: error, message: message };
+  if (extra) for (var k in extra) r[k] = extra[k];
+  return r;
+}
+
+function locked_(fn) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+
+function dispatch_(b) {
+  switch (b.action) {
+    case 'config': return config_();
+    case 'order': return order_(b);
+    default: return fail_('BAD_ACTION', '알 수 없는 요청이에요.');
+  }
+}
+
+function slotsLeft_(s, wed) {
+  var used = {};
+  ordersFor_(wed).forEach(function (o) {
+    if (o.type === '직거래' && o.status !== '취소') used[o.slot] = (used[o.slot] || 0) + 1;
+  });
+  return s.slots.map(function (sl) { return { time: sl.time, left: Math.max(0, sl.cap - (used[sl.time] || 0)) }; });
+}
+
+function config_() {
+  var s = readSettings_();
+  var wed = nextDeliveryWed(new Date(), s.deadlineHour);
+  return {
+    ok: true, prices: s.prices, stock: readStock_(), slots: slotsLeft_(s, wed), wed: wed, selling: s.selling,
+    bank: s.bank, account: s.account, holder: s.holder, kakaopayLink: s.kakaopayLink
+  };
+}
+
+var VALIDATION_MSG = {
+  CLOSED: '지금은 주문을 받지 않아요.', NAME: '이름을 적어 주세요.', PHONE: '전화번호를 확인해 주세요.',
+  ADDRESS: '주소를 적어 주세요.', TYPE: '받는 방법을 골라 주세요.', REGION: '직거래는 광주광역시에서만 가능해요.',
+  SLOT: '만날 시간을 골라 주세요.', AGREE: '안내 사항에 동의해 주세요.'
+};
+
+function order_(b) {
+  var out = locked_(function () {
+    var s = readSettings_();
+    var o = {
+      type: b.type, name: b.name, phone: b.phone, address: b.address, items: b.items, slot: b.slot,
+      agree: b.agree === true // 문자열 "false" 등이 통과하지 않게
+    };
+    var code = validateOrder(o, s);
+    if (code) return fail_(code, VALIDATION_MSG[code]);
+
+    var priced;
+    try {
+      if (!Array.isArray(o.items) || !o.items.length) throw new Error('BAD_ITEM');
+      priced = priceOrder(o.items, s.prices); // 금액은 서버가 계산, 클라이언트 값은 무시
+    } catch (err) {
+      if (err.message !== 'BAD_ITEM') throw err;
+      return fail_('BAD_ITEM', '주문 상품을 확인해 주세요.');
+    }
+
+    var stock = readStock_(), need = {}, left = {}, short = false;
+    priced.lines.forEach(function (l) { need[l.key] = (need[l.key] || 0) + l.qty; });
+    Object.keys(need).forEach(function (k) {
+      if (need[k] > (stock[k] || 0)) { short = true; left[k] = stock[k] || 0; }
+    });
+    if (short) return fail_('SOLD_OUT', '남은 수량이 부족해요.', { left: left });
+
+    var wed = nextDeliveryWed(new Date(), s.deadlineHour);
+    if (o.type === '직거래') {
+      var sl = slotsLeft_(s, wed).filter(function (x) { return x.time === o.slot; })[0];
+      if (!sl || sl.left < 1) return fail_('SLOT_FULL', '그 시간은 가득 찼어요. 다른 시간을 골라 주세요.');
+    }
+
+    var id = appendOrder_({ type: o.type, name: String(o.name).trim(), phone: o.phone, address: o.address,
+      items: priced.lines.map(function (l) { return { key: l.key, qty: l.qty, unit: l.unit }; }),
+      total: priced.total, wed: wed, slot: o.type === '직거래' ? o.slot : '' });
+    var d = {};
+    Object.keys(need).forEach(function (k) { d[k] = -need[k]; });
+    addStock_(d);
+    return { ok: true, id: id, total: priced.total, wed: wed };
+  });
+  if (out.ok) {
+    try { notifyNewOrder_(out.id); } catch (err) { console.error(err); } // 알림 실패로 주문을 실패시키지 않는다
+  }
+  return out;
+}

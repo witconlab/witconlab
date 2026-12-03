@@ -38,7 +38,7 @@ function priceOrder(items, prices) {
 
 function isGwangju(address) {
   var a = String(address || '').trim();
-  return /^광주광역시/.test(a) || /^광주 /.test(a) || /광주시\s*(동|서|남|북|광산)구/.test(a);
+  return /광주광역시/.test(a) || /^광주 /.test(a) || /광주시\s*(동|서|남|북|광산)구/.test(a);
 }
 
 // settings: {selling: boolean, slots: [{time:'14:00', cap:3}]}. 슬롯 정원 초과 검사는 시트 데이터가 필요해 여기서 하지 않는다.
