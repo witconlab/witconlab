@@ -1,2 +1,2 @@
-// TODO(deployer): replace with the deployed Apps Script web app URL (…/exec).
-export const API_URL = 'https://script.google.com/macros/s/REPLACE_WITH_DEPLOYMENT_ID/exec';
+// Apps Script 웹앱 주소 (clasp create-deployment 로 만든 배포)
+export const API_URL = 'https://script.google.com/macros/s/AKfycbyuTeowkcTy_vtELWfYy9UWYAbbbVh7hQgtQMnxumxBSEqAJlSrXAfKGNGZtxZLYg/exec';

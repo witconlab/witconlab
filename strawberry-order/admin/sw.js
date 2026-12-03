@@ -1,5 +1,5 @@
 // Admin app service worker: app-shell cache + Firebase background push display.
-const CACHE = 'strawberry-admin-v4';
+const CACHE = 'strawberry-admin-v5';
 const SHELL = ['./', './index.html', './admin.css', './admin.js', './api.js', './ui.js', './admin-util.js', './firebase-config.js',
   './screens/dash.js', './screens/orders.js', './screens/stock.js', './screens/stats.js', './screens/harvest.js',
   './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', '../css/order.css', '../js/config.js', '../js/order-util.js'];
@@ -16,8 +16,8 @@ self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   const net = () => fetch(e.request).then((r) => { if (r.ok) caches.open(CACHE).then((c) => c.put(e.request, r.clone())); return r; });
-  // firebase-config.js is network-first so filling in real values takes effect on the next load
-  if (u.pathname.endsWith('/firebase-config.js')) return e.respondWith(net().catch(() => caches.match(e.request)));
+  // firebase-config.js / config.js are network-first so filling in real values takes effect on the next load
+  if (//(firebase-config|config).js$/.test(u.pathname)) return e.respondWith(net().catch(() => caches.match(e.request)));
   e.respondWith(caches.match(e.request).then((hit) => {
     if (!hit) return net();
     net().catch(() => {});
