@@ -173,7 +173,7 @@ function dispatch_(b) {
   switch (b.action) {
     case 'config': return config_();
     case 'order': return order_(b);
-    default: return fail_('BAD_ACTION', '알 수 없는 요청이에요.');
+    default: return admin_(b); // Admin.gs: 관리자 액션, 모르는 액션은 BAD_ACTION
   }
 }
 

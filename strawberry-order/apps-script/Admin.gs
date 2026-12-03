@@ -1,0 +1,240 @@
+// 관리자 API. 모든 액션은 adminToken 필요(adminLogin 제외). 쓰기는 locked_ 안에서.
+
+var ADMIN_MAX_FAILS = 5;
+var ADMIN_LOCK_MS = 10 * 60 * 1000;
+var ADMIN_TOKEN_TTL = 6 * 60 * 60; // 초
+
+function adminAuthFail_() { return fail_('AUTH', '다시 로그인해 주세요.'); }
+
+function isAdmin_(b) {
+  var t = b.adminToken;
+  return typeof t === 'string' && t.indexOf('adm_') === 0 && CacheService.getScriptCache().get(t) === 'admin';
+}
+
+function adminLogin_(b) {
+  var props = PropertiesService.getScriptProperties();
+  var raw = props.getProperty('ADMIN_FAIL');
+  var f = raw ? JSON.parse(raw) : { count: 0, until: 0 };
+  var now = Date.now();
+  if (f.until && f.until > now) return fail_('LOCKED', '비밀번호를 여러 번 틀려서 잠겼어요. 10분 뒤에 다시 해 보세요.', { until: f.until });
+  if (f.until) f = { count: 0, until: 0 };
+  var pin = props.getProperty('ADMIN_PIN');
+  if (!pin || typeof b.pin !== 'string' || b.pin !== pin) {
+    f.count += 1;
+    if (f.count >= ADMIN_MAX_FAILS) {
+      var until = now + ADMIN_LOCK_MS;
+      props.setProperty('ADMIN_FAIL', JSON.stringify({ count: 0, until: until }));
+      return fail_('LOCKED', '비밀번호를 5번 틀려서 10분 동안 잠겼어요.', { until: until });
+    }
+    props.setProperty('ADMIN_FAIL', JSON.stringify(f));
+    return fail_('AUTH', '비밀번호가 달라요.', { remaining: ADMIN_MAX_FAILS - f.count });
+  }
+  props.deleteProperty('ADMIN_FAIL');
+  var t = 'adm_' + Utilities.getUuid();
+  CacheService.getScriptCache().put(t, 'admin', ADMIN_TOKEN_TTL);
+  return { ok: true, adminToken: t };
+}
+
+var ADMIN_WRITES = { markPaid: 1, cancel: 1, setTracking: 1, harvest: 1, adjustStock: 1, saveSettings: 1, registerPush: 1 };
+
+function admin_(b) {
+  if (b.action === 'adminLogin') return locked_(function () { return adminLogin_(b); });
+  var fn = { dashboard: dashboard_, orders: orders_, stats: stats_, lastHarvest: lastHarvest_,
+    markPaid: markPaid_, cancel: cancel_, setTracking: setTracking_, harvest: harvest_,
+    adjustStock: adjustStock_, saveSettings: saveSettings_, registerPush: registerPush_ }[b.action];
+  if (!fn) return fail_('BAD_ACTION', '알 수 없는 요청이에요.');
+  if (!isAdmin_(b)) return adminAuthFail_();
+  var out = ADMIN_WRITES[b.action] ? locked_(function () { return fn(b); }) : fn(b);
+  if (b.action === 'setTracking' && out.ok && !out.noop) {
+    try { notifyShipped_(b.id); } catch (err) { console.error(err); }
+  }
+  return out;
+}
+
+function badInput_(msg) { return fail_('BAD_INPUT', msg || '입력을 확인해 주세요.'); }
+function isInt_(v, min, max) { return typeof v === 'number' && Math.floor(v) === v && v >= min && v <= max; }
+
+function allOrders_() { return readRows_('주문').map(rowToOrder_); }
+function allHarvests_() { return readRows_('수확').map(rowToHarvest_); }
+
+// 주문 행 찾기: {sh, row(1-based), o}
+function findOrder_(id) {
+  var rows = sheet_('주문').getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) {
+    if (String(rows[i][0]) === String(id)) return { sh: sheet_('주문'), row: i + 1, o: rowToOrder_(rows[i]) };
+  }
+  return null;
+}
+
+function dashboard_() {
+  var s = readSettings_(), now = new Date();
+  var orders = allOrders_(), live = orders.filter(function (o) { return o.status !== '취소'; });
+  var wk = periodKey(now, 'week');
+  var cur = aggregate(orders, allHarvests_(), 'week').filter(function (x) { return x.key === wk; })[0] ||
+    { revenue: 0, pending: 0, count: 0, harvested: {} };
+  var unpaidWeek = live.filter(function (o) { return !o.paid && periodKey(o.createdAt, 'week') === wk; }).length;
+  var wed = nextDeliveryWed(now, s.deadlineHour);
+  var wedCount = live.filter(function (o) { return o.type === '직거래' && o.wed === wed; }).length;
+  var cancelled = {};
+  orders.forEach(function (o) { if (o.status === '취소') cancelled[o.id] = true; });
+  var notifyFailed = readRows_('알림로그').filter(function (r) {
+    return String(r[3]).toUpperCase() === 'FALSE' && !cancelled[String(r[1])];
+  }).length;
+  return {
+    ok: true,
+    week: { revenue: cur.revenue, pending: cur.pending, count: cur.count, unpaid: unpaidWeek },
+    stock: readStock_(), harvestedTotal: cur.harvested,
+    wed: { date: wed, count: wedCount, confirmed: wedCount >= s.minDirect },
+    todo: {
+      unpaid: live.filter(function (o) { return !o.paid; }).length,
+      toShip: live.filter(function (o) { return o.type === '택배' && o.paid && o.status !== '발송'; }).length,
+      notifyFailed: notifyFailed
+    }
+  };
+}
+
+function orders_(b) {
+  var f = b.filter || 'all';
+  var list = allOrders_();
+  if (f === 'unpaid') list = list.filter(function (o) { return o.status !== '취소' && !o.paid; });
+  else if (f === 'toShip') list = list.filter(function (o) { return o.status !== '취소' && o.type === '택배' && o.paid && o.status !== '발송'; });
+  else if (f === 'direct') {
+    var wed = nextDeliveryWed(new Date(), readSettings_().deadlineHour);
+    list = list.filter(function (o) { return o.type === '직거래' && o.wed === wed; });
+  } else if (f !== 'all') return badInput_();
+  list.sort(function (a, c) { return c.createdAt.getTime() - a.createdAt.getTime(); });
+  list.forEach(function (o) { o.createdAt = o.createdAt.toISOString(); });
+  return { ok: true, orders: list };
+}
+
+function markPaid_(b) {
+  var f = findOrder_(b.id);
+  if (!f) return fail_('NOT_FOUND', '주문을 찾을 수 없어요.');
+  if (typeof b.paid !== 'boolean') return badInput_();
+  if (f.o.status === '취소') return fail_('BAD_STATE', '취소된 주문이에요.');
+  f.sh.getRange(f.row, 12, 1, 2).setValues([[b.paid, b.paid ? new Date() : '']]);
+  return { ok: true };
+}
+
+function cancel_(b) {
+  var f = findOrder_(b.id);
+  if (!f) return fail_('NOT_FOUND', '주문을 찾을 수 없어요.');
+  if (f.o.status === '취소') return { ok: true }; // 재고를 두 번 되돌리지 않는다
+  if (f.o.status === '발송') return fail_('BAD_STATE', '이미 발송한 주문은 취소할 수 없어요.');
+  f.sh.getRange(f.row, 11).setValue('취소');
+  var d = {};
+  f.o.items.forEach(function (it) { d[it.key] = (d[it.key] || 0) + it.qty; });
+  addStock_(d);
+  return { ok: true };
+}
+
+function setTracking_(b) {
+  var f = findOrder_(b.id);
+  if (!f) return fail_('NOT_FOUND', '주문을 찾을 수 없어요.');
+  var t = str_(b.tracking);
+  if (!t || t.length > 50) return badInput_('송장번호를 확인해 주세요.');
+  if (f.o.type !== '택배' || f.o.status === '취소') return fail_('BAD_STATE', '택배 주문에만 입력할 수 있어요.');
+  f.sh.getRange(f.row, 11).setValue('발송');
+  f.sh.getRange(f.row, 14).setValue(noFormula_(t));
+  return { ok: true };
+}
+
+function validQty_(q) {
+  return q && typeof q === 'object' && Object.keys(q).every(function (k) { return KEYS.indexOf(k) >= 0 && isInt_(q[k], 0, 9999); });
+}
+
+function harvest_(b) {
+  if (typeof b.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(b.date) || isNaN(new Date(b.date + 'T00:00:00+09:00').getTime())) return badInput_('날짜를 확인해 주세요.');
+  if (!validQty_(b.qty)) return badInput_('수량을 확인해 주세요.');
+  var sh = sheet_('수확'), rows = sh.getDataRange().getValues(), row = 0, old = {};
+  for (var i = 1; i < rows.length; i++) {
+    if (ymdCell_(rows[i][0]) === b.date) { row = i + 1; old = rowToHarvest_(rows[i]); break; }
+  }
+  var vals = [b.date], d = {};
+  KEYS.forEach(function (k) {
+    var n = b.qty[k] || 0;
+    vals.push(n);
+    if (n !== (old[k] || 0)) d[k] = n - (old[k] || 0);
+  });
+  if (!row) row = sh.getLastRow() + 1;
+  var rg = sh.getRange(row, 1, 1, 6);
+  rg.setNumberFormat('@'); // 날짜가 Date로 바뀌지 않게
+  rg.setValues([vals]);
+  addStock_(d);
+  return { ok: true };
+}
+
+function lastHarvest_() {
+  var h = allHarvests_().sort(function (a, c) { return a.date < c.date ? 1 : -1; })[0];
+  return { ok: true, harvest: h || null };
+}
+
+function adjustStock_(b) {
+  if (KEYS.indexOf(b.key) < 0 || !isInt_(b.qty, 0, 9999)) return badInput_();
+  var d = {};
+  d[b.key] = b.qty - (readStock_()[b.key] || 0);
+  addStock_(d);
+  return { ok: true };
+}
+
+function setSetting_(key, value) {
+  var sh = sheet_('설정'), rows = sh.getDataRange().getValues();
+  for (var i = 1; i < rows.length; i++) {
+    if (rows[i][0] === key) { sh.getRange(i + 1, 2).setValue(value); return; }
+  }
+  sh.appendRow([key, value]);
+}
+
+function saveSettings_(b) {
+  var w = []; // [key, value] — 전부 검증한 뒤에만 쓴다
+  if (b.prices !== undefined) {
+    if (!b.prices || typeof b.prices !== 'object') return badInput_();
+    for (var k in b.prices) {
+      if (KEYS.indexOf(k) < 0 || !isInt_(b.prices[k], 0, 1e8)) return badInput_('가격을 확인해 주세요.');
+      w.push(['price_' + k, b.prices[k]]);
+    }
+  }
+  if (b.slots !== undefined) {
+    if (!Array.isArray(b.slots) || !b.slots.every(function (s) {
+      return s && /^([01]\d|2[0-3]):[0-5]\d$/.test(s.time) && isInt_(s.cap, 0, 99);
+    })) return badInput_('시간대를 확인해 주세요.');
+    w.push(['slots', b.slots.map(function (s) { return s.time + '|' + s.cap; }).join(',')]);
+  }
+  if (b.selling !== undefined) {
+    if (typeof b.selling !== 'boolean') return badInput_();
+    w.push(['selling', b.selling]);
+  }
+  if (b.minDirect !== undefined) {
+    if (!isInt_(b.minDirect, 1, 9999)) return badInput_();
+    w.push(['minDirect', b.minDirect]);
+  }
+  if (b.deadlineHour !== undefined) {
+    if (!isInt_(b.deadlineHour, 0, 23)) return badInput_();
+    w.push(['deadlineHour', b.deadlineHour]);
+  }
+  var bad = false;
+  ['bank', 'account', 'holder', 'kakaopayLink'].forEach(function (k) {
+    if (b[k] === undefined) return;
+    var v = str_(b[k]);
+    if (v.length > 100 || (k === 'kakaopayLink' && v && v.indexOf('https://') !== 0)) bad = true;
+    w.push([k, noFormula_(v)]);
+  });
+  if (bad) return badInput_('입력을 확인해 주세요.');
+  w.forEach(function (kv) { setSetting_(kv[0], kv[1]); });
+  return { ok: true };
+}
+
+function stats_(b) {
+  if (b.unit !== 'week' && b.unit !== 'month') return badInput_();
+  return { ok: true, stats: aggregate(allOrders_(), allHarvests_(), b.unit) };
+}
+
+function registerPush_(b) {
+  if (typeof b.fcmToken !== 'string' || !b.fcmToken || b.fcmToken.length > 4096) return badInput_();
+  var props = PropertiesService.getScriptProperties();
+  var list = [];
+  try { list = JSON.parse(props.getProperty('FCM_TOKENS') || '[]'); } catch (e) { list = []; }
+  if (list.indexOf(b.fcmToken) < 0) list.push(b.fcmToken);
+  props.setProperty('FCM_TOKENS', JSON.stringify(list));
+  return { ok: true };
+}
