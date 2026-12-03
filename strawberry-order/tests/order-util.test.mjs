@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { won, dateLabel, tossLink, cartTotal, clampQty } from '../js/order-util.js';
+import { won, dateLabel, tossLink, cartTotal, clampQty, safeHttpsLink } from '../js/order-util.js';
 
 test('won formats with thousands separator', () => {
   assert.equal(won(0), '0원');
@@ -28,4 +28,11 @@ test('clampQty stays within 0..stock', () => {
   assert.equal(clampQty(5, 1, 3), 3);
   assert.equal(clampQty(0, -1, 3), 0);
   assert.equal(clampQty(2, 1, 8), 3);
+});
+
+test('safeHttpsLink accepts only https urls', () => {
+  assert.equal(safeHttpsLink('https://qr.kakaopay.com/abc'), true);
+  assert.equal(safeHttpsLink('javascript:alert(1)'), false);
+  assert.equal(safeHttpsLink('http://x.com'), false);
+  assert.equal(safeHttpsLink(''), false);
 });

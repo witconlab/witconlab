@@ -41,7 +41,8 @@ const server = http.createServer((req, res) => {
     res.writeHead(200, { 'Content-Type': MIME['.js'] });
     return res.end("export const API_URL = '/api';\n");
   }
-  let p = decodeURIComponent(url.pathname);
+  let p;
+  try { p = decodeURIComponent(url.pathname); } catch (e) { res.writeHead(404); return res.end('not found'); }
   if (p.endsWith('/')) p += 'index.html';
   const file = path.join(root, p);
   if (!file.startsWith(root + path.sep) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {

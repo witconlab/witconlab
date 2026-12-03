@@ -19,3 +19,5 @@ export function cartTotal(qtys, prices) {
 }
 
 export const clampQty = (cur, delta, stock) => Math.max(0, Math.min(stock, cur + delta));
+
+export const safeHttpsLink = (link) => /^https:\/\//i.test(String(link || '').trim());

@@ -1,5 +1,5 @@
 import { API_URL } from './config.js';
-import { won, dateLabel, tossLink, cartTotal, clampQty } from './order-util.js';
+import { won, dateLabel, tossLink, cartTotal, clampQty, safeHttpsLink } from './order-util.js';
 
 const LABELS = { P15: '택배 15구 (중상과)', P29: '택배 29구 (중하과)', DL: '직거래 대과', DM: '직거래 중과', DS: '직거래 소과' };
 const KEYS = { 택배: ['P15', 'P29'], 직거래: ['DL', 'DM', 'DS'] };
@@ -7,6 +7,7 @@ const SIZE_NOTE = '수확 시기마다 크기가 다를 수 있습니다. 불편
 const PARCEL_NOTE = '날씨와 운송 상황에 따라 눌림이 생길 수 있습니다.';
 const PAY_NOTE = '입금자명은 주문자 이름으로 해 주세요.';
 const CONFIRM_NOTE = '이번 주 수요일 주문이 5건 이상 모이면 배달이 확정되고 카톡으로 알려드려요.';
+const UNIT = { P15: '박스', P29: '박스', DL: 'kg', DM: 'kg', DS: 'kg' };
 const TIMEOUT_MS = 30000;
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -18,14 +19,14 @@ const el = (tag, props = {}, ...kids) => {
 };
 
 // Apps Script web apps need a "simple" request: text/plain avoids the CORS preflight.
-async function post(payload) {
+async function post(payload, netMsg = '연결이 불안정해요. 잠시 후 다시 시도해 주세요.') {
   const ctl = new AbortController();
   const timer = setTimeout(() => ctl.abort(), TIMEOUT_MS);
   try {
     const r = await fetch(API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(payload), signal: ctl.signal });
     return await r.json();
   } catch (e) {
-    return { ok: false, error: 'NETWORK', message: '연결이 불안정해요. 잠시 후 다시 시도해 주세요.' };
+    return { ok: false, error: 'NETWORK', message: netMsg };
   } finally { clearTimeout(timer); }
 }
 
@@ -101,7 +102,7 @@ function refresh() {
     minus.dataset.d = '-1'; plus.dataset.d = '1';
     prods.append(el('div', { className: 'prod' + (out ? ' out' : '') },
       el('div', {}, el('div', { className: 'name', textContent: LABELS[k] }),
-        el('div', { className: 'price', textContent: won(cfg.prices[k]) + (direct ? ' / kg' : '') + (!out && left <= 3 ? ` · ${left}개 남음` : '') })),
+        el('div', { className: 'price', textContent: won(cfg.prices[k]) + (direct ? ' / kg' : '') + (!out && left <= 3 ? ` · ${left}${UNIT[k] === 'kg' ? ' kg' : '박스'} 남음` : '') })),
       out ? el('span', { className: 'soldout', textContent: '마감' }) : el('div', { className: 'qty' }, minus, output, plus)));
   });
   prods.append(el('p', { className: direct ? 'note warn' : 'note', textContent: direct ? SIZE_NOTE : '가격은 택배비 포함이에요. ' + PARCEL_NOTE }));
@@ -144,7 +145,7 @@ async function submit(ev) {
   submitting = true; btn.disabled = true; btn.textContent = '주문 중이에요…'; showErr('');
   const payload = { action: 'order', type, name: $('#name').value, phone: $('#phone').value, address: $('#address').value, items, agree: true };
   if (type === '직거래') payload.slot = slot;
-  const r = await post(payload);
+  const r = await post(payload, '연결이 불안정해요. 주문이 이미 접수됐을 수 있어요. 다시 주문하기 전에 카톡 접수 메시지를 확인하시거나 농장에 문의해 주세요.');
   submitting = false; btn.disabled = false; btn.textContent = '주문하기';
   if (r.ok) return renderDone(r, items);
   let msg = r.message || '주문하지 못했어요. 다시 시도해 주세요.';
@@ -162,7 +163,7 @@ async function submit(ev) {
 function renderDone(r, items) {
   const acct = [cfg.bank, cfg.account].filter(Boolean).join(' ');
   const copyMsg = el('p', { className: 'note', role: 'status' });
-  const acctBox = el('div', { className: 'acct', textContent: acct });
+  const acctBox = el('div', { className: 'acct', textContent: acct + (cfg.holder ? ` (예금주 ${cfg.holder})` : '') });
   const copy = el('button', { className: 'btn ghost', type: 'button', textContent: '계좌번호 복사', onclick: async () => {
     try { await navigator.clipboard.writeText(acct); copyMsg.textContent = '복사했어요!'; } catch (e) {
       const sel = getSelection(), range = document.createRange();
@@ -174,12 +175,12 @@ function renderDone(r, items) {
     el('h2', { textContent: '주문이 접수됐어요 🎉' }),
     el('p', {}, '주문번호 ', el('b', { textContent: r.id })),
     el('div', { className: 'total' }, el('span', { textContent: '입금하실 금액' }), el('strong', { textContent: won(r.total) })),
-    el('p', { className: 'note', textContent: items.map((i) => `${LABELS[i.key]} ${i.qty}`).join(', ') }),
+    el('p', { className: 'note', textContent: items.map((i) => `${LABELS[i.key]} ${i.qty}${UNIT[i.key]}`).join(', ') }),
   ];
-  if (type === '직거래') parts.push(el('p', {}, `배달: ${dateLabel(r.wed || cfg.wed)} 수요일 ${slot}`), el('p', { className: 'note warn', textContent: CONFIRM_NOTE }));
-  parts.push(el('p', { textContent: `${cfg.bank || ''} ${cfg.account || ''} (예금주 ${cfg.holder || ''})`.trim() }), acctBox, copy, copyMsg);
+  if (type === '직거래') parts.push(el('p', {}, `배달: ${dateLabel(r.wed || cfg.wed)} ${slot}`), el('p', { className: 'note warn', textContent: CONFIRM_NOTE }));
+  parts.push(acctBox, copy, copyMsg);
   if (cfg.bank && cfg.account) parts.push(el('a', { className: 'btn ghost', href: tossLink(cfg.bank, cfg.account, r.total), textContent: '토스로 송금' }));
-  if (cfg.kakaopayLink) parts.push(el('a', { className: 'btn kakao', href: cfg.kakaopayLink, textContent: '카카오페이 송금' }));
+  if (safeHttpsLink(cfg.kakaopayLink)) parts.push(el('a', { className: 'btn kakao', href: cfg.kakaopayLink.trim(), rel: 'noopener', textContent: '카카오페이 송금' }));
   parts.push(el('p', { className: 'note', textContent: PAY_NOTE }));
   app.replaceChildren(el('div', { className: 'card done' }, parts));
   scrollTo(0, 0);
