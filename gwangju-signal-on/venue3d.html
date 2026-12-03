@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시그널 행사장 배치안</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700&display=swap">
+<style>
+/* VOICE: 현장 준비용 도면, 차분하고 또렷하게
+   IDEA: 행사 기획서의 배치도 한 장을 손으로 돌려 보는 모형
+   PICTURE: 나무 부스가 놓인 3D 행사장 모형
+   COLOUR and TYPE: 포스터 남색 #3b3893, 자홍 #a3165f, 합판 나무색 / Noto Sans KR
+   LAYOUT: 제목과 안 선택, 큰 3D 모형, 아래에 1안·2안 설명 */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15152a);--ink:light-dark(#1d1b3a,#ecebff);--muted:light-dark(#5d5b78,#b3b1d6);--navy:#3b3893;--coral:#a3165f;--line:light-dark(#dcdbe8,#34335a);--card:light-dark(#f6f5fb,#1e1d38)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1{font-size:clamp(26px,4vw,40px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
+h2{font-size:20px;margin:0 0 8px}
+.sub{color:var(--muted);margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;align-items:center}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700}
+button:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.sep{width:1px;height:28px;background:var(--line);margin:0 4px}
+.fig{position:relative;height:min(68vh,640px);min-height:360px;border-radius:14px;overflow:hidden;background:#eceef3;margin-top:14px}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.hint{position:absolute;left:12px;bottom:10px;font-size:13px;color:#4a4870;background:#ffffffd9;padding:4px 10px;border-radius:8px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.card.on{border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy)}
+.card ul{margin:0;padding-left:1.1em}.card li{margin:4px 0}
+.tag{display:inline-block;font-size:13px;font-weight:700;color:#fff;background:var(--coral);border-radius:6px;padding:1px 8px;margin-right:6px;vertical-align:2px}
+.small{font-size:14px;color:var(--muted)}
+</style>
+</head>
+<body>
+<section class="band">
+  <h1>시그널 행사장 배치 1안 · 2안</h1>
+  <p class="sub">광주교육대학교 창의융합관 1층 · 메인 홀(ai-arttech)과 로비 · 부스 6곳은 렌탈 A자 나무 부스</p>
+  <div class="bar" role="group" aria-label="배치안과 보기 방향">
+    <button id="p1" aria-pressed="true">1안 벽면형</button>
+    <button id="p2" aria-pressed="false">2안 부스 거리형</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button id="v-iso">비스듬히</button>
+    <button id="v-top">위에서</button>
+    <button id="v-door">유리문에서</button>
+  </div>
+  <div class="fig" id="fig"><canvas id="c" aria-label="행사장 3D 모형"></canvas><span class="hint">끌어서 돌리기 · 휠·두 손가락으로 확대</span></div>
+  <p class="small">크기와 방향은 현장 사진을 보고 짐작한 값이에요(홀 약 20×16m, 로비 약 10×11m). 실측 후 맞춰 고쳐요.</p>
+</section>
+<section class="band" style="padding-top:0">
+  <div class="cols">
+    <article class="card on" id="d1">
+      <h2><span class="tag">1안</span>벽면형</h2>
+      <ul>
+        <li>부스 6곳을 홀 양쪽 긴 벽(철골 쪽 3, 창가 쪽 3)에 붙여요.</li>
+        <li>가운데는 나무 계단 좌석을 라이브월 쪽으로 돌려 놓아요. 오프닝과 매칭 공개 때 그대로 앉아요.</li>
+        <li>부스를 둘러보는 동안에도 라이브월이 늘 정면에 보여요.</li>
+        <li>좋은 점: 좌석을 옮길 일이 없고, 진행이 단순해요.</li>
+        <li>아쉬운 점: 부스와 좌석 사이 통로가 좁아질 수 있어요. 실측이 필요해요.</li>
+      </ul>
+    </article>
+    <article class="card" id="d2">
+      <h2><span class="tag">2안</span>부스 거리형</h2>
+      <ul>
+        <li>유리문에서 라이브월까지 부스 6곳을 마주 보게 두 줄로 세워 '시그널 거리'를 만들어요.</li>
+        <li>거리 끝, 스크린 앞은 비워 두는 광장이에요. 매칭 공개 때 모두 여기 모여요.</li>
+        <li>나무 계단 좌석은 양쪽 벽으로 밀어 쉼터로 쓰고, 매칭 공개 전에 두 줄만 광장으로 당겨 와요.</li>
+        <li>좋은 점: 들어오면서 부스를 차례로 지나가게 돼요. 부스마다 사람이 고르게 모여요.</li>
+        <li>아쉬운 점: 좌석을 한 번 옮겨야 해서 진행 인력 2명이 필요해요.</li>
+      </ul>
+    </article>
+    <article class="card">
+      <h2>두 안 모두 같은 것</h2>
+      <ul>
+        <li>라이브월은 서쪽 흰 벽 아래쪽에 쏘고, 사회자·음향은 그 위쪽(북쪽)에 둬요.</li>
+        <li>11:40부터 각 부스 카운터가 그대로 컨설팅 테이블 1~6이에요.</li>
+        <li>로비: 정면에 등록·접속 QR, 가운데에 오픈 테이블 A~D, 입구 쪽에 다과·포토존이에요.</li>
+        <li>홀과 로비 사이 접이식 유리문은 행사 내내 모두 열어 둬요.</li>
+        <li>나무 부스(렌탈 A자형) 한 곳: 전체 1.6×2.1m, 상판 간판 1.6×0.6m, 흰 천 판매대, 앞 현수막, 부스 QR 스탠드, 옆에 접이식 나무 테이블, 뒤에 나무병풍(0.8×1.8m) 2폭으로 성과 사진·글 게시</li>
+        <li>부스 5(친절한 페미)는 보조 테이블 대신 책 진열대(1.0×0.92m)에 성평등 도서를 꽂아요.</li>
+        <li>전자칠판: 유리문 옆에서 로비를 보게 둬요. 10:00~11:30에는 공동체 영상, 11:30부터는 매칭 결과와 오픈 테이블 주제를 띄워요.</li>
+        <li>A자 입간판: 대형은 건물 입구 2개와 등록대 1개, 소형은 오픈 테이블 A~D 주제 표시에 써요.</li>
+      </ul>
+    </article>
+  </div>
+</section>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+{
+const fig = document.getElementById('fig'), canvas = document.getElementById('c');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color('#eceef3');
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.maxPolarAngle = Math.PI / 2.05;
+
+scene.add(new THREE.HemisphereLight('#ffffff', '#8a8aa0', 1.6));
+const sun = new THREE.DirectionalLight('#ffffff', 1.6);
+sun.position.set(26, 30, 22); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -25, right: 25, top: 25, bottom: -25 });
+sun.target.position.set(15, 0, 8); scene.add(sun, sun.target);
+
+const M = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...o });
+const ply = M('#d2a87c'), plyDark = M('#b07f55'), white = M('#f4f4f2'), navy = M('#3b3893'), coralM = M('#a3165f');
+function box(w, h, d, mat, x, y, z, parent = scene) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; parent.add(m); return m;
+}
+function tex(draw, w = 512, h = 128) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+const FONT = '"Noto Sans KR", sans-serif';
+function label(text, x, y, z, parent = scene, color = '#3b3893', size = 1) {
+  const t = tex((g, w, h) => {
+    g.font = `700 60px ${FONT}`;
+    g.fillStyle = 'rgba(255,255,255,.93)'; g.beginPath(); g.roundRect(4, 14, w - 8, h - 28, 22); g.fill();
+    g.fillStyle = color; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2 + 2, w - 40);
+  });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false }));
+  s.scale.set(4.8 * size, 1.2 * size, 1); s.position.set(x, y, z); s.renderOrder = 10; parent.add(s); return s;
+}
+
+// 바닥과 벽 (가까운 쪽 벽은 낮게 잘라서 안이 보이게)
+const hallFloor = new THREE.Mesh(new THREE.PlaneGeometry(20, 16), M('#2b2b31'));
+hallFloor.rotation.x = -Math.PI / 2; hallFloor.position.set(10, 0, 8); hallFloor.receiveShadow = true; scene.add(hallFloor);
+const lobbyFloor = new THREE.Mesh(new THREE.PlaneGeometry(10, 11), M('#d8d5cf', { roughness: 0.4 }));
+lobbyFloor.rotation.x = -Math.PI / 2; lobbyFloor.position.set(25, 0, 10.5); lobbyFloor.receiveShadow = true; scene.add(lobbyFloor);
+const wallM = M('#e9e8ec'), curb = M('#9a99a8'), steel = M('#b9bfc6'), wood = M('#d9bf95');
+box(0.2, 4.2, 16, wallM, -0.1, 2.1, 8);            // 서쪽 흰 벽 (라이브월)
+box(20, 4.2, 0.2, steel, 10, 2.1, -0.1);           // 북쪽 철골·문 쪽
+box(10, 3.6, 0.2, wood, 25, 1.8, 4.9);             // 로비 정면 나무 벽
+box(0.2, 0.3, 5, curb, 20, 0.15, 2.5);             // 홀 동쪽 (로비 없는 구간)
+box(0.2, 0.3, 11, curb, 30.1, 0.15, 10.5);         // 로비 동쪽
+box(3, 0.3, 0.2, curb, 21.5, 0.15, 16.1); box(3, 0.3, 0.2, curb, 28.5, 0.15, 16.1); // 로비 남쪽, 가운데가 입구
+box(20, 0.3, 0.2, curb, 10, 0.15, 16.1);           // 홀 남쪽 창가
+const curtain = new THREE.Mesh(new THREE.PlaneGeometry(20, 3.2), M('#f3efe4', { transparent: true, opacity: 0.22, side: THREE.DoubleSide }));
+curtain.position.set(10, 1.6, 16.05); scene.add(curtain);
+// 접이식 유리문: 양 끝으로 접어 둔 상태
+const glass = M('#9fc7d6', { transparent: true, opacity: 0.5, roughness: 0.1 });
+box(0.25, 2.8, 0.7, glass, 20, 1.4, 5.4); box(0.25, 2.8, 0.7, glass, 20, 1.4, 15.6);
+box(0.2, 0.3, 0.4, curb, 20, 0.15, 5.2);
+label('메인 홀', 10, 4.9, -0.4, scene, '#1d1b3a'); label('로비', 25, 4.4, 5.2, scene, '#1d1b3a');
+label('건물 입구', 25, 1.4, 17.6, scene, '#a3165f', 0.8);
+easel(23.2, 17, 0, 0.84, 1.22, '#3b3893'); easel(26.8, 17, 0, 0.84, 1.22, '#3b3893'); // A자 입간판 대형 2개
+label('창가 (커튼)', 10, 3.6, 16.3, scene, '#5d5b78', 0.7);
+
+// 라이브월 (서쪽 벽 아래쪽) + 사회자 (위쪽)
+const screenTex = tex((g, w, h) => {
+  g.fillStyle = '#23205f'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#fff'; g.font = `700 64px ${FONT}`; g.fillText('SIGNAL 라이브월', 40, 90);
+  const bars = [0.8, 0.55, 0.7, 0.4, 0.9, 0.6];
+  bars.forEach((v, i) => { g.fillStyle = i % 2 ? '#ff8cc0' : '#8f8bff'; g.fillRect(40, 140 + i * 40, (w - 80) * v, 24); });
+}, 1024, 400);
+const screen = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 2.9), new THREE.MeshBasicMaterial({ map: screenTex }));
+screen.rotation.y = Math.PI / 2; screen.position.set(0.02, 2.4, 10.5); scene.add(screen);
+label('라이브월 (빔)', 1.2, 4.3, 10.5, scene, '#a3165f', 0.9);
+box(0.6, 1.1, 0.5, white, 1.4, 0.55, 4.2);                       // 강연대
+box(0.4, 0.6, 0.35, M('#222'), 0.6, 2.2, 7.6); box(0.4, 0.6, 0.35, M('#222'), 0.6, 2.2, 13.4); // 스피커
+box(0.06, 1.9, 0.06, M('#222'), 0.6, 0.95, 7.6); box(0.06, 1.9, 0.06, M('#222'), 0.6, 0.95, 13.4);
+label('사회자 · 음향', 1.6, 2.4, 4.2, scene, '#a3165f', 0.8);
+
+// 렌탈 A자 나무 부스 (전체 1.6×2.1m, 상판 간판 1.6×0.6m), 앞이 local +z
+const BOOTHS = ['신안동', '새나가온', '꿈나무', '어룡동', '친절한 페미', '남구미리네'];
+const leg = (g, x, front) => { const m = box(0.07, 2.25, 0.07, ply, x, 1.08, front ? 0.3 : -0.3, g); m.rotation.x = (front ? -1 : 1) * Math.atan(0.6 / 2.1); };
+function easel(x, z, rot, w, h, color, parent = scene) { // A자 입간판
+  const g = new THREE.Group(); const t = Math.atan(0.25 / h);
+  const f = box(w, h, 0.03, M(color), 0, h / 2, 0.12, g); f.rotation.x = -t;
+  const b = box(w, h, 0.03, ply, 0, h / 2, -0.12, g); b.rotation.x = t;
+  g.position.set(x, 0, z); g.rotation.y = rot; parent.add(g); return g;
+}
+function screenPanel(x, z, rot, parent) { // 나무병풍 0.8×1.8m 두 폭
+  const g = new THREE.Group();
+  [-0.42, 0.42].forEach((dx, i) => { const p = new THREE.Group();
+    box(0.8, 1.8, 0.04, ply, 0, 0.9, 0, p); box(0.66, 1.1, 0.02, M('#f6f2ea'), 0, 1.15, 0.03, p);
+    p.position.x = dx; p.rotation.y = i ? -0.25 : 0.25; g.add(p); });
+  g.position.set(x, 0, z); g.rotation.y = rot; parent.add(g);
+}
+function booth(n, x, z, rot, parent) {
+  const g = new THREE.Group();
+  [-0.8, 0.8].forEach((lx) => { leg(g, lx, true); leg(g, lx, false); });
+  box(1.6, 0.04, 0.04, ply, 0, 2.12, 0, g);
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(1.6, 0.6), new THREE.MeshBasicMaterial({ map: tex((c, w, h) => {
+    c.fillStyle = '#3b3893'; c.fillRect(0, 0, w, h); c.fillStyle = '#fff'; c.font = `700 92px ${FONT}`; c.textAlign = 'center';
+    c.textBaseline = 'middle'; c.fillText(`${n}  ${BOOTHS[n - 1]}`, w / 2, h / 2 + 6, w - 60);
+  }, 640, 240), side: THREE.DoubleSide }));
+  sign.position.set(0, 1.75, 0.12); g.add(sign);
+  box(1.5, 0.04, 0.55, ply, 0, 0.88, 0.05, g); box(1.52, 0.3, 0.57, white, 0, 0.75, 0.05, g); // 판매대와 흰 천
+  const ban = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 0.45), new THREE.MeshBasicMaterial({ map: tex((c, w, h) => {
+    c.fillStyle = '#f3c9dc'; c.fillRect(0, 0, w, h); c.fillStyle = '#a3165f'; c.font = `700 60px ${FONT}`; c.textAlign = 'center';
+    c.textBaseline = 'middle'; c.fillText('SIGNAL 시그널', w / 2, h / 2 + 4);
+  }, 512, 150) }));
+  ban.position.set(0, 0.35, 0.36); g.add(ban);                     // 앞 현수막
+  box(0.2, 0.28, 0.04, navy, 0.55, 1.04, 0.15, g);                 // 부스 QR 스탠드
+  if (n === 5) { box(1.0, 0.12, 0.3, ply, 1.45, 0.86, 0.1, g); box(0.06, 0.86, 0.3, ply, 1.0, 0.43, 0.1, g); box(0.06, 0.86, 0.3, ply, 1.9, 0.43, 0.1, g); } // 책 진열대
+  else { box(0.6, 0.03, 0.6, ply, 1.25, 0.7, 0.2, g); box(0.05, 0.7, 0.05, ply, 1.25, 0.35, 0.2, g); } // 접이식 나무 보조 테이블
+  screenPanel(0, -0.9, 0, g);                                       // 뒤에 나무병풍: 성과 사진·글 게시
+  box(0.45, 0.45, 0.45, white, -0.4, 0.22, -0.55, g);              // 컨설턴트 의자
+  label(`부스 ${n}`, 0, 2.9, 0, g, '#3b3893', 0.7);
+  g.position.set(x, 0, z); g.rotation.y = rot; parent.add(g);
+}
+// 나무 계단 좌석 한 덩어리: 앞 낮은 칸 + 뒤 높은 칸, 앞이 local +z
+function bench(x, z, len, rot, parent) {
+  const g = new THREE.Group();
+  box(len, 0.45, 0.6, M('#b5835a'), 0, 0.225, 0.3, g);
+  box(len, 0.9, 0.6, M('#a8784f'), 0, 0.45, -0.3, g);
+  for (let i = 0; i < Math.floor(len / 0.8); i++) box(0.45, 0.05, 0.4, M(['#5a6b3e', '#d9d08a', '#5b3b32'][i % 3]), -len / 2 + 0.5 + i * 0.8, 0.475, 0.3, g);
+  g.position.set(x, 0, z); g.rotation.y = rot; parent.add(g);
+}
+
+// 1안 벽면형
+const plan1 = new THREE.Group(); scene.add(plan1);
+[[6, 1.3], [10.5, 1.3], [15, 1.3]].forEach(([x, z], i) => booth(i + 1, x, z, 0, plan1));
+[[6, 14.7], [10.5, 14.7], [15, 14.7]].forEach(([x, z], i) => booth(i + 4, x, z, Math.PI, plan1));
+bench(5.2, 10.5, 5, -Math.PI / 2, plan1); bench(7, 10.5, 5, -Math.PI / 2, plan1);
+bench(6.1, 7.4, 2.6, 0, plan1); bench(6.1, 13.6, 2.6, Math.PI, plan1);
+label('계단 좌석 (스크린 방향)', 7.5, 2.2, 10.5, plan1, '#5d5b78', 0.8);
+
+// 2안 부스 거리형
+const plan2 = new THREE.Group(); scene.add(plan2);
+[[16, 5.6, 0], [16, 12.4, Math.PI], [12.5, 5.6, 0], [12.5, 12.4, Math.PI], [9, 5.6, 0], [9, 12.4, Math.PI]]
+  .forEach(([x, z, r], i) => booth(i + 1, x, z, r, plan2));
+[[4, 0.9], [9, 0.9], [14, 0.9]].forEach(([x, z]) => bench(x, z, 4, 0, plan2));
+[[4, 15.1], [9, 15.1], [14, 15.1]].forEach(([x, z]) => bench(x, z, 4, Math.PI, plan2));
+label('시그널 거리', 12.5, 1.2, 9, plan2, '#a3165f', 0.8);
+label('광장 (매칭 공개)', 4, 1.2, 9.5, plan2, '#a3165f', 0.8);
+
+// 로비 (두 안 공통)
+const table = (x, z, rot = 0) => { const g = new THREE.Group(); box(1.8, 0.05, 0.8, white, 0, 0.74, 0, g);
+  [[-0.8, -0.32], [0.8, -0.32], [-0.8, 0.32], [0.8, 0.32]].forEach(([a, b]) => box(0.05, 0.72, 0.05, M('#555'), a, 0.36, b, g));
+  g.position.set(x, 0, z); g.rotation.y = rot; scene.add(g); return g; };
+table(24.1, 6.1); table(25.9, 6.1); easel(22.6, 6.4, 0, 0.84, 1.22, '#3b3893');
+label('등록 · 접속 QR', 25, 2.1, 6.1, scene, '#3b3893', 0.85);
+[['A', 23, 9.2], ['B', 27, 9.2], ['C', 23, 12], ['D', 27, 12]].forEach(([n, x, z]) => {
+  table(x, z); [[-0.5, -0.75], [0.5, -0.75], [-0.5, 0.75], [0.5, 0.75]].forEach(([a, b]) => box(0.42, 0.45, 0.42, white, x + a, 0.22, z + b));
+  easel(x + 1.2, z, Math.PI / 2, 0.4, 0.8, '#a3165f');            // A자 입간판 소형: 테이블 주제
+  label(`오픈 ${n}`, x, 1.9, z, scene, '#0f6e56', 0.7);
+});
+table(28.3, 14.4, Math.PI / 2); label('다과', 28.3, 1.8, 14.4, scene, '#0f6e56', 0.7);
+const photo = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.2), new THREE.MeshStandardMaterial({ map: tex((g, w, h) => {
+  g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); g.strokeStyle = '#3b3893'; g.lineWidth = 6;
+  g.beginPath(); g.moveTo(0, 330); g.bezierCurveTo(120, 330, 200, 120, 256, 200); g.bezierCurveTo(300, 120, 400, 330, 512, 300); g.stroke();
+  g.fillStyle = '#a3165f'; g.font = `700 64px ${FONT}`; g.textAlign = 'center'; g.fillText('시그널', 256, 110);
+}, 512, 470), side: THREE.DoubleSide }));
+photo.rotation.y = Math.PI / 2; photo.position.set(21.4, 1.1, 13.8); scene.add(photo);
+label('포토존', 21.6, 2.7, 13.8, scene, '#0f6e56', 0.7);
+const board = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 1.1), new THREE.MeshBasicMaterial({ map: tex((g, w, h) => {
+  g.fillStyle = '#23205f'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; g.font = `700 44px ${FONT}`; g.fillText('매칭 결과', 30, 60);
+  ['1번 컨설팅 · MATCH!', '오픈 A · 공간', '오픈 B · 홍보', '오픈 C · 돌봄'].forEach((t, i) => { g.fillStyle = i ? '#8f8bff' : '#ff8cc0'; g.fillRect(30, 90 + i * 40, 10, 26); g.fillStyle = '#fff'; g.font = `400 28px ${FONT}`; g.fillText(t, 54, 112 + i * 40); });
+}, 512, 300) }));
+board.rotation.y = Math.PI / 2; board.position.set(21.3, 1.45, 7.6); scene.add(board);
+box(0.08, 1.2, 1.98, M('#222'), 21.25, 1.45, 7.6); box(0.5, 0.06, 0.6, M('#444'), 21.4, 0.03, 7.6); box(0.06, 0.9, 0.06, M('#444'), 21.3, 0.45, 7.6);
+label('전자칠판 (영상 → 매칭 결과)', 21.6, 2.6, 7.6, scene, '#a3165f', 0.75);
+
+// 안 바꾸기와 보기 방향
+const setPlan = (n) => {
+  plan1.visible = n === 1; plan2.visible = n === 2;
+  [1, 2].forEach((k) => { document.getElementById('p' + k).setAttribute('aria-pressed', String(k === n)); document.getElementById('d' + k).classList.toggle('on', k === n); });
+  try { localStorage.setItem('signal-venue-plan', n); } catch {}
+};
+let saved = 1; try { saved = Number(localStorage.getItem('signal-venue-plan')) || 1; } catch {}
+setPlan(saved);
+document.getElementById('p1').addEventListener('click', () => setPlan(1));
+document.getElementById('p2').addEventListener('click', () => setPlan(2));
+const VIEWS = { iso: [[28, 19, 27], [13, 0, 8]], top: [[15, 40, 8.01], [15, 0, 8]], door: [[22.5, 2.2, 10.5], [8, 1.0, 8]] };
+const view = (k) => { const [p, t] = VIEWS[k]; camera.position.set(...p); controls.target.set(...t); controls.update(); };
+['iso', 'top', 'door'].forEach((k) => document.getElementById('v-' + k).addEventListener('click', () => view(k)));
+view('iso');
+
+const resize = () => { const w = fig.clientWidth, h = fig.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+const ro = new ResizeObserver(resize); ro.observe(fig);
+renderer.setAnimationLoop(() => { controls.update(); renderer.render(scene, camera); });
+}
+</script>
+</body>
+</html>
