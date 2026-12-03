@@ -34,6 +34,8 @@ function setup() {
     var sh = ss.getSheetByName(name) || ss.insertSheet(name);
     if (sh.getLastRow() === 0) sh.appendRow(SHEETS[name]);
   });
+  // 시트가 '14:00'을 시간, 01012345678을 숫자로 바꾸지 않도록 글자 서식으로 고정 (id, phone, wed, slot, tracking)
+  [1, 5, 9, 10, 14].forEach(function (c) { ss.getSheetByName('주문').getRange(1, c, 1000, 1).setNumberFormat('@'); });
   var have = {};
   readRows_('설정').forEach(function (r) { have[r[0]] = true; });
   DEFAULT_SETTINGS.forEach(function (kv) { if (!have[kv[0]]) sheet_('설정').appendRow(kv); });
@@ -54,7 +56,7 @@ function readSettings_() {
   ['minDirect', 'deadlineHour', 'remindHours', 'retainDays'].forEach(function (k) { s[k] = Number(raw[k]); });
   s.slots = String(raw.slots || '').split(',').filter(String).map(function (p) {
     var a = p.trim().split('|');
-    return { time: a[0], cap: Number(a[1]) };
+    return { time: a[0], cap: Number(a[1]) || 0 }; // 잘못된 정원(NaN)은 0 = 받지 않음
   });
   s.prices = {};
   KEYS.forEach(function (k) {
@@ -97,13 +99,24 @@ function ymdCell_(v) {
   return String(v || '');
 }
 
+// 시트가 시간 칸을 Date로 돌려주면 서울 'HH:mm'으로
+function slotCell_(v) {
+  return isDate_(v) ? Utilities.formatDate(v, 'Asia/Seoul', 'HH:mm') : String(v || '');
+}
+
+// 숫자로 바뀌어 앞의 0이 빠진 전화번호를 되돌린다 (1012345678 -> 01012345678)
+function phoneCell_(v) {
+  var s = String(v == null ? '' : v);
+  return typeof v === 'number' && /^[1-9]\d{8,9}$/.test(s) ? '0' + s : s;
+}
+
 function rowToOrder_(r) {
   var items = [];
   try { items = JSON.parse(r[6]) || []; } catch (e) { items = []; }
   return {
     id: String(r[0]), createdAt: isDate_(r[1]) ? r[1] : new Date(r[1]), type: r[2], name: r[3],
-    phone: String(r[4]), address: r[5], items: items, total: Number(r[7]) || 0, wed: ymdCell_(r[8]),
-    slot: String(r[9] || ''), status: r[10], paid: truthy_(r[11]), paidAt: r[12], tracking: r[13],
+    phone: phoneCell_(r[4]), address: r[5], items: items, total: Number(r[7]) || 0, wed: ymdCell_(r[8]),
+    slot: slotCell_(r[9]), status: r[10], paid: truthy_(r[11]), paidAt: r[12], tracking: r[13],
     remindedAt: r[14], memo: r[15]
   };
 }
@@ -187,19 +200,37 @@ var VALIDATION_MSG = {
   SLOT: '만날 시간을 골라 주세요.', AGREE: '안내 사항에 동의해 주세요.'
 };
 
+function str_(v) { return v == null ? '' : String(v).trim(); }
+
+// = + - @ 로 시작하면 시트가 수식으로 읽을 수 있어 앞에 '를 붙인다
+function noFormula_(s) { return /^[=+\-@\t\r]/.test(s) ? "'" + s : s; }
+
+// 상품 1~20줄, 각 줄은 {key: 글자, qty: 1~50 정수}. 모양이 틀리면 BAD_ITEM
+function validItems_(items) {
+  return Array.isArray(items) && items.length >= 1 && items.length <= 20 && items.every(function (it) {
+    return it && typeof it === 'object' && typeof it.key === 'string' && typeof it.qty === 'number' &&
+      Math.floor(it.qty) === it.qty && it.qty >= 1 && it.qty <= 50;
+  });
+}
+
 function order_(b) {
   var out = locked_(function () {
     var s = readSettings_();
     var o = {
-      type: b.type, name: b.name, phone: b.phone, address: b.address, items: b.items, slot: b.slot,
+      type: str_(b.type), name: str_(b.name), phone: str_(b.phone), address: str_(b.address), items: b.items,
+      slot: str_(b.slot),
       agree: b.agree === true // 문자열 "false" 등이 통과하지 않게
     };
     var code = validateOrder(o, s);
+    // 시트 칸 한계를 넘는 입력은 잘라 넣지 않고 거절 (이름 30, 전화 20, 주소 200자)
+    if (!code && o.name.length > 30) code = 'NAME';
+    if (!code && o.phone.length > 20) code = 'PHONE';
+    if (!code && o.address.length > 200) code = 'ADDRESS';
     if (code) return fail_(code, VALIDATION_MSG[code]);
 
     var priced;
     try {
-      if (!Array.isArray(o.items) || !o.items.length) throw new Error('BAD_ITEM');
+      if (!validItems_(o.items)) throw new Error('BAD_ITEM');
       priced = priceOrder(o.items, s.prices); // 금액은 서버가 계산, 클라이언트 값은 무시
     } catch (err) {
       if (err.message !== 'BAD_ITEM') throw err;
@@ -219,7 +250,7 @@ function order_(b) {
       if (!sl || sl.left < 1) return fail_('SLOT_FULL', '그 시간은 가득 찼어요. 다른 시간을 골라 주세요.');
     }
 
-    var id = appendOrder_({ type: o.type, name: String(o.name).trim(), phone: o.phone, address: o.address,
+    var id = appendOrder_({ type: o.type, name: noFormula_(o.name), phone: noFormula_(o.phone), address: noFormula_(o.address),
       items: priced.lines.map(function (l) { return { key: l.key, qty: l.qty, unit: l.unit }; }),
       total: priced.total, wed: wed, slot: o.type === '직거래' ? o.slot : '' });
     var d = {};

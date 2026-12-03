@@ -131,3 +131,52 @@ test('readSettings_ parses types', () => {
   assert.equal(s.deadlineHour, 20);
   assert.deepEqual(j(s.slots[0]), { time: '14:00', cap: 3 });
 });
+
+test('setup fixes text format on id/phone/wed/slot/tracking columns', () => {
+  const { g } = boot();
+  const f = g.book.sheets.get('주문').formats;
+  [1, 5, 9, 10, 14].forEach((c) => assert.equal(f[c], '@'));
+});
+
+test('slot as Date cell and phone as number still count toward capacity', () => {
+  const { g, set } = boot();
+  set('slots', '14:00|1');
+  assert.equal(g.call('order', direct).ok, true);
+  const row = g.book.rows('주문')[1];
+  row[9] = new Date(at('2026-12-04T14:00:00')); // what Sheets hands back for a time-typed cell
+  row[4] = 1012345678;                          // leading zero lost
+  const o = g.ctx.rowToOrder_(row);
+  assert.equal(o.slot, '14:00');
+  assert.equal(o.phone, '01012345678');
+  assert.equal(g.call('order', direct).error, 'SLOT_FULL');
+});
+
+test('input hardening: lengths, non-strings, formulas, qty, malformed items', () => {
+  const { g } = boot();
+  const err = (patch) => g.call('order', { ...base, ...patch }).error;
+  assert.equal(err({ name: 'x'.repeat(31) }), 'NAME');
+  assert.equal(err({ phone: '0'.repeat(21) }), 'PHONE');
+  assert.equal(err({ address: 'x'.repeat(201) }), 'ADDRESS');
+  assert.equal(err({ name: { a: 1 } }), undefined); // coerced to string, accepted
+  assert.equal(err({ phone: 1012345678 }), undefined);
+  assert.equal(err({ items: [{ key: 'P15', qty: 51 }] }), 'BAD_ITEM');
+  assert.equal(err({ items: [{ key: 'P15', qty: 1.5 }] }), 'BAD_ITEM');
+  assert.equal(err({ items: [null] }), 'BAD_ITEM');
+  assert.equal(err({ items: ['P15'] }), 'BAD_ITEM');
+  assert.equal(err({ items: [{ key: 'P15', qty: '2' }] }), 'BAD_ITEM');
+  assert.equal(err({ items: 'P15' }), 'BAD_ITEM');
+  assert.equal(err({ items: Array(21).fill({ key: 'P15', qty: 1 }) }), 'BAD_ITEM');
+  const r = g.call('order', { ...base, name: '=HYPERLINK("x")', address: '@a', phone: '-01012345678' });
+  assert.equal(r.ok, true);
+  const row = g.book.rows('주문').at(-1);
+  assert.equal(row[3], "'=HYPERLINK(\"x\")");
+  assert.equal(row[5], "'@a");
+  assert.equal(row[4], "'-01012345678");
+});
+
+test('malformed slot capacity counts as 0 (no unlimited slot)', () => {
+  const { g, set } = boot();
+  set('slots', '14:00|abc,16:00|2');
+  assert.equal(g.call('order', direct).error, 'SLOT_FULL');
+  assert.equal(g.call('order', { ...direct, slot: '16:00' }).ok, true);
+});

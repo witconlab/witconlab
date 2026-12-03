@@ -13,7 +13,8 @@ function createBook() {
   function makeSheet(name) {
     const data = [];
     const sh = {
-      _name: name, data,
+      _name: name, data, formats: {},
+      getMaxRows: () => 1000,
       getName() { return name; },
       appendRow(row) { data.push(row.slice()); return sh; },
       getLastRow() { return data.length; },
@@ -23,6 +24,7 @@ function createBook() {
         return {
           getValue: () => cell(0, 0),
           getValues: () => Array.from({ length: nr }, (_, i) => Array.from({ length: nc }, (_, j) => cell(i, j))),
+          setNumberFormat(f) { for (let j = 0; j < nc; j++) sh.formats[c + j] = f; return this; },
           setValue(v) { return this.setValues([[v]]); },
           setValues(vs) {
             vs.forEach((row, i) => row.forEach((v, j) => {
@@ -103,6 +105,11 @@ export function loadGas(files) {
     },
     base64Decode: (s) => Array.from(Buffer.from(s, 'base64'), toSigned),
     getUuid: () => crypto.randomUUID(),
+    // Only the zone-aware 'HH:mm' / 'yyyy-MM-dd' patterns the code uses.
+    formatDate(d, tz, pat) {
+      const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(d).map((x) => [x.type, x.value]));
+      return pat.replace('yyyy', p.year).replace('MM', p.month).replace('dd', p.day).replace('HH', p.hour).replace('mm', p.minute);
+    },
   };
   ctx.ContentService = {
     MimeType: { JSON: 'JSON', TEXT: 'TEXT' },
