@@ -112,7 +112,8 @@ function smsText_(o, kind, s) {
   if (kind === 'RECEIVED') {
     var t = P + o.name + '님, 주문이 접수됐어요.\n주문내용: ' + itemsText_(o.items) + '\n금액: ' + o.total + '원\n입금계좌: ' + account_(s) +
       '\n입금자명은 주문자 이름으로 해 주세요.';
-    if (o.type === '직거래') t += '\n배달: ' + when + '\n이번 주 수요일 주문이 ' + s.minDirect + '건 이상 모이면 배달이 확정되고 문자로 알려드려요.';
+    if (o.type === '직거래') t += '\n배달: ' + when + '\n' + (wedConfirmed_(s, o.wed) ? '이번 주 수요일 직거래는 배달이 확정됐어요.' :
+      '이번 주 수요일 주문이 ' + s.minDirect + '건 이상 모이면 배달이 확정되고 문자로 알려드려요.');
     return t;
   }
   if (kind === 'CONFIRMED') return P + o.name + '님, ' + when + ' 직거래 배달이 확정됐어요.';
@@ -195,8 +196,9 @@ function hourlyJob() {
       return live;
     });
     canceled.forEach(function (o) { try { notifyOrder_(o, 'CANCELED'); } catch (e) { console.error(e); } });
-    if (warn) pushOwner_('직거래 확인 필요', warn);
-    if (canceled.length) pushOwner_('이번 주 직거래 취소', '이번 주 직거래 취소 (' + canceled.length + '건)');
+    // 푸시 실패가 뒤 단계(리마인드·보관 삭제)를 막지 않게
+    try { if (warn) pushOwner_('직거래 확인 필요', warn); } catch (e) { console.error(e); }
+    try { if (canceled.length) pushOwner_('이번 주 직거래 취소', '이번 주 직거래 취소 (' + canceled.length + '건)'); } catch (e) { console.error(e); }
   }
 
   // 2) 미입금 리마인드 1회 (remindedAt을 잠금 안에서 먼저 채운다)

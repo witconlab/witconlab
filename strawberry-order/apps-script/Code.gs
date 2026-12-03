@@ -9,7 +9,7 @@ var SHEETS = {
   '알림로그': ['at', 'orderId', 'kind', 'ok', 'detail']
 };
 var DEFAULT_SETTINGS = [
-  ['selling', true], ['minDirect', 5], ['deadlineHour', 20], ['remindHours', 24], ['retainDays', 180],
+  ['selling', true], ['minDirect', 5], ['deadlineHour', 17], ['remindHours', 24], ['retainDays', 180],
   ['slots', '14:00|3,16:00|3,18:00|3'],
   ['price_P15', ''], ['price_P29', ''], ['price_DL', ''], ['price_DM', ''], ['price_DS', ''],
   ['bank', ''], ['account', ''], ['holder', ''], ['kakaopayLink', '']
@@ -198,11 +198,17 @@ function slotsLeft_(s, wed) {
   return s.slots.map(function (sl) { return { time: sl.time, left: Math.max(0, sl.cap - (used[sl.time] || 0)) }; });
 }
 
+// 그 수요일 직거래(취소 제외)가 minDirect 이상이면 배달 확정
+function wedConfirmed_(s, wed) {
+  return ordersFor_(wed).filter(function (o) { return o.type === '직거래' && o.status !== '취소'; }).length >= s.minDirect;
+}
+
 function config_() {
   var s = readSettings_();
   var wed = nextDeliveryWed(new Date(), s.deadlineHour);
   return {
     ok: true, prices: s.prices, stock: readStock_(), slots: slotsLeft_(s, wed), wed: wed, selling: s.selling, minDirect: s.minDirect,
+    deadlineHour: s.deadlineHour, wedConfirmed: wedConfirmed_(s, wed),
     bank: s.bank, account: s.account, holder: s.holder, kakaopayLink: s.kakaopayLink
   };
 }

@@ -53,6 +53,7 @@ function showShell() {
 }
 
 function showLogin(msg = '') {
+  document.querySelectorAll('.modal-back').forEach((m) => m.remove()); // 열린 모달(수확·송장·취소)을 닫고
   $('#shell').hidden = true;
   const box = $('#login');
   box.hidden = false;

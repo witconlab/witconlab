@@ -82,10 +82,10 @@ test('Tuesday deadline: 4 direct orders cancel once, stock restored, no resend',
   const { g, kinds, orders } = boot();
   for (let i = 0; i < 4; i++) place(g, i);
   const stockBefore = g.ctx.readStock_().DM;
-  g.ctx.__now = at('2026-12-08T19:30:00'); g.ctx.hourlyJob();
+  g.ctx.__now = at('2026-12-08T16:30:00'); g.ctx.hourlyJob();
   assert.equal(kinds().filter((k) => k === 'CANCELED').length, 0);
-  g.ctx.__now = at('2026-12-08T20:05:00'); g.ctx.hourlyJob();
-  g.ctx.__now = at('2026-12-08T21:05:00'); g.ctx.hourlyJob();
+  g.ctx.__now = at('2026-12-08T17:05:00'); g.ctx.hourlyJob();
+  g.ctx.__now = at('2026-12-08T18:05:00'); g.ctx.hourlyJob();
   assert.equal(kinds().filter((k) => k === 'CANCELED').length, 4);
   assert.ok(orders().every((r) => r[10] === '취소'));
   assert.equal(g.ctx.readStock_().DM, stockBefore + 4);
@@ -151,7 +151,7 @@ test('failed CANCELED send still counts in dashboard todo', () => {
   const { g } = boot();
   for (let i = 0; i < 4; i++) place(g, i);
   g.fetches.default = { code: 500, body: 'boom' };
-  g.ctx.__now = at('2026-12-08T20:05:00'); g.ctx.hourlyJob();
+  g.ctx.__now = at('2026-12-08T17:05:00'); g.ctx.hourlyJob();
   const failed = g.book.rows('알림로그').filter((r) => r[2] === 'CANCELED' && r[3] === false).length;
   assert.equal(failed, 4);
   assert.equal(g.ctx.dashboard_().todo.notifyFailed, 4);
@@ -174,7 +174,7 @@ test('direct RECEIVED/CONFIRMED/CANCELED texts carry date label', () => {
   assert.ok(texts().some((x) => x.includes('12월 9일 (수) 14:00 직거래 배달이 확정됐어요.')));
   const h = boot();
   for (let i = 0; i < 2; i++) place(h.g, i);
-  h.g.ctx.__now = at('2026-12-08T20:05:00'); h.g.ctx.hourlyJob();
+  h.g.ctx.__now = at('2026-12-08T17:05:00'); h.g.ctx.hourlyJob();
   const last = h.g.fetches.requests.filter((r) => r.url.includes('solapi')).pop();
   assert.ok(JSON.parse(last.opts.payload).message.text.includes('수요일(12월 9일) 직거래가'));
 });
@@ -187,8 +187,8 @@ test('deadline: an already-confirmed Wednesday is never auto-canceled; owner is 
   assert.ok(orders().every((r) => r[10] === '확정'));
   g.ctx.cancel_({ id: orders()[0][0] }); // 확정 뒤 한 건 취소 -> 4건
   const pushesBefore = pushes.length;
-  g.ctx.__now = at('2026-12-08T20:05:00'); g.ctx.hourlyJob();
-  g.ctx.__now = at('2026-12-08T21:05:00'); g.ctx.hourlyJob();
+  g.ctx.__now = at('2026-12-08T17:05:00'); g.ctx.hourlyJob();
+  g.ctx.__now = at('2026-12-08T18:05:00'); g.ctx.hourlyJob();
   g.ctx.__now = at('2026-12-09T09:05:00'); g.ctx.hourlyJob();
   assert.equal(kinds().filter((k) => k === 'CANCELED').length, 0);
   assert.equal(orders().filter((r) => r[10] === '확정').length, 4);
@@ -197,10 +197,30 @@ test('deadline: an already-confirmed Wednesday is never auto-canceled; owner is 
   assert.ok(warns[0][1].includes('수요일 직거래 4건') && warns[0][1].includes('확정 후 최소 건수 아래로'));
 });
 
+test('RECEIVED text says confirmed (not "n건 이상") once the Wednesday is already confirmed', () => {
+  const { g } = boot();
+  const texts = () => g.fetches.requests.filter((r) => r.url.includes('solapi')).map((r) => JSON.parse(r.opts.payload).message.text);
+  for (let i = 0; i < 5; i++) place(g, i);
+  place(g, 5);
+  const t = texts().filter((x) => x.includes('주문내용')).pop();
+  assert.ok(t.includes('이번 주 수요일 직거래는 배달이 확정됐어요.') && !t.includes('건 이상'));
+});
+
+test('hourlyJob: a throwing pushOwner_ never aborts reminders/retention', () => {
+  const { g, kinds, orders } = boot();
+  for (let i = 0; i < 5; i++) place(g, i);
+  g.call('order', base);
+  g.ctx.cancel_({ id: orders()[0][0] });
+  g.ctx.pushOwner_ = () => { throw new Error('push down'); };
+  const orig = console.error; console.error = () => {};
+  try { g.ctx.__now = at('2026-12-08T17:05:00'); g.ctx.hourlyJob(); } finally { console.error = orig; }
+  assert.ok(kinds().includes('REMIND')); // 3) 이전 단계가 막히지 않고 리마인드까지 도달
+});
+
 test('deadline: unconfirmed shortfall still cancels (regression)', () => {
   const { g, kinds } = boot();
   for (let i = 0; i < 4; i++) place(g, i);
-  g.ctx.__now = at('2026-12-08T20:05:00'); g.ctx.hourlyJob();
+  g.ctx.__now = at('2026-12-08T17:05:00'); g.ctx.hourlyJob();
   assert.equal(kinds().filter((k) => k === 'CANCELED').length, 4);
 });
 

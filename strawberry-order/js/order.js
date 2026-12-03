@@ -1,12 +1,12 @@
 import { API_URL } from './config.js';
-import { won, dateLabel, tossLink, cartTotal, clampQty, safeHttpsLink } from './order-util.js';
+import { won, dateLabel, hourLabel, tossLink, cartTotal, clampQty, safeHttpsLink } from './order-util.js';
 
 const LABELS = { P15: '택배 15구 (중상과)', P29: '택배 29구 (중하과)', DL: '직거래 대과', DM: '직거래 중과', DS: '직거래 소과' };
 const KEYS = { 택배: ['P15', 'P29'], 직거래: ['DL', 'DM', 'DS'] };
 const SIZE_NOTE = '수확 시기마다 크기가 다를 수 있습니다. 불편하신 분은 신청을 고민해 주세요.';
-const PARCEL_NOTE = '날씨와 운송 상황에 따라 눌림이 생길 수 있습니다.';
+const PARCEL_NOTE = '가격은 택배비 포함이에요. 수확 날 상황에 따라 크기가 달라질 수 있습니다. 날씨와 운송 상황에 따라 눌림이 생길 수 있습니다.';
 const PAY_NOTE = '입금자명은 주문자 이름으로 해 주세요.';
-const confirmNote = () => `이번 주 수요일 주문이 ${cfg && cfg.minDirect > 0 ? cfg.minDirect : 5}건 이상 모이면 배달이 확정되고 문자로 알려드려요.`;
+const confirmNote = () => cfg.wedConfirmed ? '이번 주 수요일 직거래는 배달이 확정됐어요.' : `이번 주 수요일 주문이 ${cfg && cfg.minDirect > 0 ? cfg.minDirect : 5}건 이상 모이면 배달이 확정되고 문자로 알려드려요.`;
 const UNIT = { P15: '박스', P29: '박스', DL: 'kg', DM: 'kg', DS: 'kg' };
 const TIMEOUT_MS = 30000;
 
@@ -62,6 +62,7 @@ function renderForm() {
     <div class="card" id="slotCard" hidden>
       <h2>배달 시간</h2>
       <p class="note" id="wedLine"></p>
+      <p class="note" id="deadlineLine"></p>
       <div class="slots" id="slots" role="group" aria-label="배달 시간 선택"></div>
       <p class="note" id="confirmNote"></p>
     </div>
@@ -105,13 +106,14 @@ function refresh() {
         el('div', { className: 'price', textContent: won(cfg.prices[k]) + (direct ? ' / kg' : '') + (!out && left <= 3 ? ` · ${left}${UNIT[k] === 'kg' ? ' kg' : '박스'} 남음` : '') })),
       out ? el('span', { className: 'soldout', textContent: '마감' }) : el('div', { className: 'qty' }, minus, output, plus)));
   });
-  prods.append(el('p', { className: direct ? 'note warn' : 'note', textContent: direct ? SIZE_NOTE : '가격은 택배비 포함이에요. ' + PARCEL_NOTE }));
+  prods.append(el('p', { className: direct ? 'note warn' : 'note', textContent: direct ? SIZE_NOTE : PARCEL_NOTE }));
   paintBtns();
 
   $('#slotCard').hidden = !direct;
   if (direct) {
     $('#confirmNote').textContent = confirmNote();
     $('#wedLine').textContent = `배달일: ${dateLabel(cfg.wed)} · 광주광역시 권역만 가능해요`;
+    $('#deadlineLine').textContent = `주문 마감: 화요일 ${hourLabel(Number.isInteger(cfg.deadlineHour) ? cfg.deadlineHour : 17)} (이후 주문은 다음 주 수요일 배달)`;
     const box = $('#slots');
     box.replaceChildren(...cfg.slots.map((s) => {
       const b = el('button', { className: 'slot', type: 'button', disabled: s.left < 1, onclick: () => { slot = s.time; refresh(); } });
@@ -154,9 +156,10 @@ async function submit(ev) {
     for (const k in r.left) { cfg.stock[k] = r.left[k]; qtys[k] = Math.min(qtys[k] || 0, r.left[k]); }
     msg += ' 남은 수량에 맞춰 수량을 조정했어요. 확인 후 다시 주문해 주세요.';
     refresh();
-  } else if (r.error === 'SLOT_FULL') {
+  }
+  if (r.error === 'SOLD_OUT' || r.error === 'SLOT_FULL') { // 재고·남은 자리를 최신으로
     const c = await post({ action: 'config' });
-    if (c.ok) { cfg = c; slot = ''; refresh(); }
+    if (c.ok) { cfg = c; if (r.error === 'SLOT_FULL') slot = ''; refresh(); }
   }
   showErr(msg);
 }

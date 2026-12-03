@@ -92,9 +92,11 @@ test('selling FALSE -> CLOSED; validation codes pass through; agree must be stri
   assert.equal(g.call('order', base).error, 'CLOSED');
 });
 
-test('wed comes from the server clock (after Tue 20:00 -> next week)', () => {
-  const { g } = boot('2026-12-08T20:30:00');
+test('wed comes from the server clock (after Tue 17:00 -> next week)', () => {
+  const { g } = boot('2026-12-08T17:30:00');
   assert.equal(g.call('config').wed, '2026-12-16');
+  assert.equal(boot('2026-12-08T16:59:00').g.call('config').wed, '2026-12-09');
+  assert.equal(boot('2026-12-08T17:00:00').g.call('config').wed, '2026-12-16');
 });
 
 test('notify failure does not fail the order, and runs after the lock', () => {
@@ -128,7 +130,7 @@ test('readSettings_ parses types', () => {
   const s = g.ctx.readSettings_();
   assert.equal(s.selling, true);
   assert.equal(s.minDirect, 5);
-  assert.equal(s.deadlineHour, 20);
+  assert.equal(s.deadlineHour, 17);
   assert.deepEqual(j(s.slots[0]), { time: '14:00', cap: 3 });
 });
 
@@ -192,6 +194,17 @@ test('a zero-price item is BAD_ITEM', () => {
   const { g, set } = boot();
   set('price_P15', 0);
   assert.equal(g.call('order', base).error, 'BAD_ITEM');
+});
+
+test('public config carries deadlineHour and wedConfirmed (live direct count >= minDirect)', () => {
+  const { g } = boot();
+  const c = g.call('config');
+  assert.equal(c.deadlineHour, 17);
+  assert.equal(c.wedConfirmed, false);
+  g.book.rows('재고').find((x) => x[0] === 'DM')[1] = 20;
+  const d = { type: '직거래', name: '가', phone: '010-1234-5678', address: '광주광역시 북구 1', slot: '14:00', items: [{ key: 'DM', qty: 1 }], agree: true };
+  for (let i = 0; i < 5; i++) assert.equal(g.call('order', { ...d, slot: ['14:00', '16:00', '18:00'][i % 3] }).ok, true);
+  assert.equal(g.call('config').wedConfirmed, true);
 });
 
 test('public config carries minDirect', () => {
