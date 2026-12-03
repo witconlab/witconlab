@@ -224,4 +224,27 @@ function hourlyJob() {
       g.sh.getRange(g.row, 4, 1, 3).setValues([['', '', '']]);
     });
   });
+
+  // 4) 아침 9시에 하루 한 번: 입금 후 shipWarnDays일이 지나도 송장이 없는 택배를 동생에게 푸시
+  if (sn.getUTCHours() === 9) {
+    var wk9 = 'SHIPWARN_' + ymd_(sn);
+    if (!prop_(wk9)) {
+      PropertiesService.getScriptProperties().setProperty(wk9, '1');
+      var late = lateShipments_(allOrders_(), now, s.shipWarnDays);
+      try {
+        if (late.length) pushOwner_('송장 미입력 ' + late.length + '건',
+          late.slice(0, 5).map(function (o) { return o.name || '(이름 없음)'; }).join(', ') + (late.length > 5 ? ' 외' : '') +
+          ' — 입금 후 ' + s.shipWarnDays + '일 지났어요');
+      } catch (e) { console.error(errText_(e)); }
+    }
+  }
+}
+
+// 입금 확인 후 days일이 지나도 송장이 없는 택배 주문 (취소·발송 제외)
+function lateShipments_(orders, now, days) {
+  return orders.filter(function (o) {
+    if (o.type !== '택배' || !o.paid || o.status === '취소' || String(o.tracking || '').trim()) return false;
+    var p = isDate_(o.paidAt) ? o.paidAt : new Date(o.paidAt);
+    return !isNaN(p.getTime()) && p.getTime() + days * 86400000 <= now.getTime();
+  });
 }

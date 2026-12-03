@@ -258,3 +258,24 @@ test('non-numeric remindHours falls back to 24h: no immediate reminder', () => {
   g.ctx.__now = at('2026-12-05T13:00:00'); g.ctx.hourlyJob();
   assert.equal(kinds().filter((k) => k === 'REMIND').length, 1);
 });
+
+test('9am push: paid parcel orders with no tracking after 2 days, once a day', () => {
+  const { g, orders } = boot('2026-12-04T12:00:00');
+  const pushes = [];
+  g.ctx.pushOwner_ = (t, b) => pushes.push([t, b]);
+  ['a', 'b', 'c'].forEach((n) => g.call('order', { ...base, name: n }));
+  const ids = orders().map((r) => r[0]);
+  ids.forEach((id) => g.ctx.markPaid_({ id, paid: true }));
+  g.ctx.setTracking_({ id: ids[1], tracking: '601234567890' }); // b는 송장 있음
+  g.ctx.cancel_({ id: ids[2] }); // c는 취소
+  const before = pushes.length;
+  g.ctx.__now = at('2026-12-05T09:10:00'); g.ctx.hourlyJob(); // 하루만 지남 -> 없음
+  assert.equal(pushes.length, before);
+  g.ctx.__now = at('2026-12-06T10:10:00'); g.ctx.hourlyJob(); // 9시가 아니면 안 봄
+  assert.equal(pushes.length, before);
+  g.ctx.__now = at('2026-12-07T09:05:00'); g.ctx.hourlyJob(); g.ctx.hourlyJob(); // 2일 지남, 두 번 돌아도 1번
+  const w = pushes.slice(before);
+  assert.equal(w.length, 1);
+  assert.equal(w[0][0], '송장 미입력 1건');
+  assert.ok(w[0][1].startsWith('a — 입금 후 2일'));
+});

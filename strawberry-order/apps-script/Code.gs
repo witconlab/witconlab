@@ -10,7 +10,7 @@ var SHEETS = {
   '재고수정': ['at', 'key', 'before', 'after']
 };
 var DEFAULT_SETTINGS = [
-  ['selling', true], ['minDirect', 5], ['deadlineHour', 17], ['remindHours', 24], ['retainDays', 180],
+  ['selling', true], ['minDirect', 5], ['deadlineHour', 17], ['remindHours', 24], ['retainDays', 180], ['shipWarnDays', 2],
   ['slots', '14:00|3,16:00|3,18:00|3'],
   ['price_P15', ''], ['price_P29', ''], ['price_DL', ''], ['price_DM', ''], ['price_DS', ''],
   ['bank', ''], ['account', ''], ['holder', ''], ['kakaopayLink', '']
@@ -60,10 +60,11 @@ function readSettings_() {
   var s = {};
   Object.keys(raw).forEach(function (k) { s[k] = raw[k]; });
   s.selling = truthy_(raw.selling);
-  ['minDirect', 'deadlineHour', 'remindHours', 'retainDays'].forEach(function (k) { s[k] = Number(raw[k]); });
+  ['minDirect', 'deadlineHour', 'remindHours', 'retainDays', 'shipWarnDays'].forEach(function (k) { s[k] = Number(raw[k]); });
   // '180일'처럼 숫자가 아니거나 0 이하면 기본값 (NaN이 개인정보 삭제·전원 리마인드로 번지지 않게)
   if (!(s.remindHours > 0)) s.remindHours = 24;
   if (!(s.retainDays > 0)) s.retainDays = 180;
+  if (!(s.shipWarnDays > 0)) s.shipWarnDays = 2;
   s.slots = String(raw.slots || '').split(',').filter(String).map(function (p) {
     var a = p.trim().split('|');
     return { time: a[0], cap: Number(a[1]) || 0 }; // 잘못된 정원(NaN)은 0 = 받지 않음
