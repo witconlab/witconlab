@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080">
+<title>딸기 주문 관리 앱 설치 안내</title>
+<style>
+  :root { --red: #d6314a; --red-d: #b3243a; --cream: #fff8f3; --ink: #3a2a2a; --mute: #7b6a6a; --line: #ecd9d2; }
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 1080px; background: var(--cream); color: var(--ink); word-break: keep-all; font: 22px/1.6 -apple-system, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+  header { text-align: center; padding: 44px 40px 20px; background: linear-gradient(#ffe3e3, var(--cream)); }
+  header h1 { margin: 0; font-size: 46px; color: var(--red-d); line-height: 1.3; }
+  header p { margin: 8px 0 0; color: var(--mute); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px 22px; padding: 20px 36px 28px; }
+  .step h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; font-size: 25px; line-height: 1.35; min-height: 68px; }
+  .n { flex: none; width: 42px; height: 42px; border-radius: 50%; background: var(--red); color: #fff; display: grid; place-items: center; font-size: 24px; }
+  .phone { position: relative; width: 300px; height: 600px; margin: 0 auto; border: 10px solid #222; border-radius: 34px; overflow: hidden; background: #fff; }
+  .phone iframe { position: absolute; top: 46px; left: 0; width: 375px; height: 740px; border: 0; transform: scale(.7467); transform-origin: 0 0; }
+  .bar { position: absolute; top: 0; left: 0; right: 0; height: 46px; background: #f1f3f4; display: flex; align-items: center; gap: 8px; padding: 0 10px; font-size: 15px; color: #444; border-bottom: 1px solid #ddd; }
+  .bar .url { flex: 1; background: #fff; border-radius: 16px; padding: 3px 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dots { font-size: 22px; font-weight: 700; padding: 0 4px; }
+  .hl { outline: 4px solid #ffb300; outline-offset: 2px; border-radius: 8px; }
+  .menu { position: absolute; top: 40px; right: 6px; width: 200px; background: #fff; border-radius: 10px; box-shadow: 0 6px 22px rgba(0,0,0,.28); font-size: 16px; padding: 6px 0; z-index: 2; }
+  .menu div { padding: 9px 16px; }
+  .menu .pick { background: #fff4d6; font-weight: 700; }
+  .dim { position: absolute; inset: 0; background: rgba(0,0,0,.45); z-index: 2; }
+  .dialog { position: absolute; left: 18px; right: 18px; top: 190px; background: #fff; border-radius: 18px; padding: 20px; z-index: 3; font-size: 17px; line-height: 1.5; }
+  .dialog b { display: block; font-size: 19px; margin-bottom: 10px; }
+  .dialog .app { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .dialog img { width: 44px; height: 44px; border-radius: 10px; }
+  .dialog .btns { display: flex; justify-content: flex-end; gap: 22px; font-weight: 700; color: #1a73e8; }
+  .chat { position: absolute; inset: 0; background: #b2c7da; padding: 20px 14px; font-size: 16px; }
+  .chat .top { margin: -20px -14px 16px; padding: 12px 14px; background: #a9bdce; font-weight: 700; }
+  .bubble { background: #fff; border-radius: 4px 16px 16px 16px; padding: 10px 12px; width: 230px; line-height: 1.5; word-break: break-all; }
+  .bubble u { color: #1a5fb4; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; background: #fff; border-radius: 18px 18px 0 0; padding: 14px 0 20px; font-size: 17px; z-index: 3; }
+  .sheet div { padding: 11px 20px; }
+  .home { position: absolute; inset: 0; background: linear-gradient(160deg, #6a85b6, #bac8e0); padding: 60px 18px 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px 8px; align-content: start; }
+  .ic { text-align: center; color: #fff; font-size: 12.5px; line-height: 1.3; }
+  .ic span { display: block; width: 52px; height: 52px; margin: 0 auto 5px; border-radius: 14px; background: rgba(255,255,255,.35); }
+  .ic img { display: block; width: 52px; height: 52px; margin: 0 auto 5px; border-radius: 14px; }
+  .ic.me { font-weight: 700; }
+  .ic.me img { outline: 4px solid #ffb300; outline-offset: 3px; }
+  .cap { margin: 12px 4px 0; font-size: 19px; line-height: 1.6; color: var(--ink); }
+  .tips { background: #fff; border: 2px solid var(--line); border-radius: 20px; padding: 22px 24px; font-size: 19px; line-height: 1.7; align-self: stretch; }
+  .tips h3 { margin: 0 0 10px; font-size: 23px; color: var(--red-d); }
+  .tips ul { margin: 0; padding-left: 22px; }
+  .tips li { margin: 0 0 10px; }
+  .addr { margin-top: 14px; padding: 12px 14px; background: #fff8e6; border-radius: 12px; font-size: 16px; line-height: 1.5; word-break: break-all; font-weight: 700; }
+  footer { text-align: center; color: var(--mute); font-size: 17px; padding: 0 0 30px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🍓 딸기 주문 관리 앱 설치하기</h1>
+  <p>안드로이드 휴대폰 · 크롬 · 처음 한 번만 하면 돼요</p>
+</header>
+
+<div class="grid">
+  <section class="step">
+    <h2><span class="n">1</span>받은 링크를 크롬으로 열기</h2>
+    <div class="phone">
+      <div class="chat">
+        <div class="top">‹ 위트</div>
+        <div class="bubble">관리 앱 주소야<br><u>witconlab.github.io/witconlab/strawberry-order/admin/</u></div>
+      </div>
+      <div class="dim"></div>
+      <div class="sheet"><div>링크 복사</div><div class="pick hl" style="margin:0 12px;font-weight:700;background:#fff4d6">다른 브라우저로 열기 → Chrome</div><div>공유</div></div>
+    </div>
+    <p class="cap">카톡 안에서 열리면 ⋮ → <b>다른 브라우저로 열기</b>로 크롬에서 여세요.</p>
+  </section>
+
+  <section class="step">
+    <h2><span class="n">2</span>오른쪽 위 ⋮ → 앱 설치</h2>
+    <div class="phone">
+      <div class="bar"><span class="url">witconlab.github.io/…/admin/</span><span class="dots hl">⋮</span></div>
+      <iframe src="../admin/" title="관리 앱" tabindex="-1"></iframe>
+      <div class="menu"><div>새 탭</div><div>방문 기록</div><div>북마크</div><div>공유…</div><div class="pick">앱 설치</div><div>설정</div></div>
+    </div>
+    <p class="cap"><b>앱 설치</b>가 없으면 <b>홈 화면에 추가</b>를 누르세요.</p>
+  </section>
+
+  <section class="step">
+    <h2><span class="n">3</span>[설치] 누르기</h2>
+    <div class="phone">
+      <div class="bar"><span class="url">witconlab.github.io/…/admin/</span><span class="dots">⋮</span></div>
+      <iframe src="../admin/" title="관리 앱" tabindex="-1"></iframe>
+      <div class="dim"></div>
+      <div class="dialog"><b>앱 설치</b><div class="app"><img src="../admin/icons/icon-192.png" alt=""><span>딸기 주문 관리<br><small style="color:#777">witconlab.github.io</small></span></div><div class="btns"><span style="color:#777">취소</span><span class="hl" style="padding:2px 8px">설치</span></div></div>
+    </div>
+    <p class="cap">잠시 뒤 홈 화면에 아이콘이 생겨요.</p>
+  </section>
+
+  <section class="step">
+    <h2><span class="n">4</span>홈 화면 🍓 아이콘으로 열기</h2>
+    <div class="phone">
+      <div class="home">
+        <div class="ic"><span></span>전화</div><div class="ic"><span></span>메시지</div><div class="ic"><span></span>카카오톡</div><div class="ic"><span></span>카메라</div>
+        <div class="ic"><span></span>갤러리</div><div class="ic"><span></span>Chrome</div><div class="ic me"><img src="../admin/icons/icon-192.png" alt="">딸기 주문 관리</div><div class="ic"><span></span>설정</div>
+      </div>
+    </div>
+    <p class="cap">다음부터는 이 아이콘만 누르면 앱처럼 열려요.</p>
+  </section>
+
+  <section class="step">
+    <h2><span class="n">5</span>비밀번호 6자리 누르기</h2>
+    <div class="phone">
+      <iframe src="../admin/" title="관리 앱" tabindex="-1" style="top:0;height:804px"></iframe>
+    </div>
+    <p class="cap">처음 한 번만 넣으면 돼요. 비밀번호는 따로 알려 드려요.</p>
+  </section>
+
+  <aside class="tips">
+    <h3>알아 두세요</h3>
+    <ul>
+      <li>그림은 예시예요. 크롬 버전에 따라 메뉴 이름이 조금 달라요.</li>
+      <li>알림 허용 창이 뜨면 <b>허용</b>을 눌러 주세요.</li>
+      <li>잘 안 되면 앱을 지우지 말고 위트에게 연락 주세요.</li>
+    </ul>
+    <div class="addr">관리 앱 주소<br>witconlab.github.io/witconlab/<br>strawberry-order/admin/</div>
+  </aside>
+</div>
+<footer>딸기 주문 · 손님 주문 주소는 따로 보내 드려요</footer>
+</body>
+</html>
