@@ -35,7 +35,11 @@ function setup() {
     if (sh.getLastRow() === 0) sh.appendRow(SHEETS[name]);
   });
   // 시트가 '14:00'을 시간, 01012345678을 숫자로 바꾸지 않도록 글자 서식으로 고정 (id, phone, wed, slot, tracking)
-  [1, 5, 9, 10, 14].forEach(function (c) { ss.getSheetByName('주문').getRange(1, c, 1000, 1).setNumberFormat('@'); });
+  var ord = ss.getSheetByName('주문');
+  [1, 5, 9, 10, 14].forEach(function (c) { ord.getRange(1, c, ord.getMaxRows(), 1).setNumberFormat('@'); });
+  // 설정 값 칸(B): 계좌번호가 숫자·날짜로 바뀌지 않게. readSettings_가 숫자·불리언을 글자에서 되돌린다.
+  var set = ss.getSheetByName('설정');
+  set.getRange(1, 2, set.getMaxRows(), 1).setNumberFormat('@');
   var have = {};
   readRows_('설정').forEach(function (r) { have[r[0]] = true; });
   DEFAULT_SETTINGS.forEach(function (kv) { if (!have[kv[0]]) sheet_('설정').appendRow(kv); });

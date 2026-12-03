@@ -150,3 +150,31 @@ test('dashboard: confirmed at minDirect, unpaid, notifyFailed excludes cancelled
   a('cancel', { id: ids[1] });
   assert.equal(a('dashboard').todo.notifyFailed, 1);
 });
+
+test('second setTracking fixes the number without notifying again', () => {
+  const { g, a } = boot();
+  const calls = [];
+  g.ctx.notifyShipped_ = (id) => calls.push(id);
+  const o = g.call('order', base);
+  a('setTracking', { id: o.id, tracking: '111' });
+  assert.equal(a('setTracking', { id: o.id, tracking: '222' }).ok, true);
+  assert.equal(g.book.rows('주문')[1][13], '222');
+  assert.equal(calls.length, 1);
+});
+
+test('registerPush keeps only the latest 10 tokens', () => {
+  const { g, a } = boot();
+  for (let i = 0; i < 12; i++) a('registerPush', { fcmToken: 't' + i });
+  assert.deepEqual(JSON.parse(g.props.get('FCM_TOKENS')), Array.from({ length: 10 }, (_, i) => 't' + (i + 2)));
+});
+
+test('setup text-formats 설정 column B; settings still parse from text cells', () => {
+  const { g, a } = boot();
+  assert.equal(g.book.getSheetByName('설정').formats[2], '@');
+  const set = (k, v) => { g.book.rows('설정').find((x) => x[0] === k)[1] = v; };
+  set('minDirect', '4'); set('deadlineHour', '18'); set('price_P15', '26000'); set('selling', 'TRUE');
+  const s = g.ctx.readSettings_();
+  assert.equal(s.minDirect, 4); assert.equal(s.deadlineHour, 18); assert.equal(s.prices.P15, 26000); assert.equal(s.selling, true);
+  assert.equal(a('saveSettings', { account: '0123456789' }).ok, true);
+  assert.equal(g.ctx.readSettings_().account, '0123456789');
+});

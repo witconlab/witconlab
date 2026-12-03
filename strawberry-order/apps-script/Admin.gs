@@ -45,7 +45,7 @@ function admin_(b) {
   if (!fn) return fail_('BAD_ACTION', '알 수 없는 요청이에요.');
   if (!isAdmin_(b)) return adminAuthFail_();
   var out = ADMIN_WRITES[b.action] ? locked_(function () { return fn(b); }) : fn(b);
-  if (b.action === 'setTracking' && out.ok && !out.noop) {
+  if (b.action === 'setTracking' && out.ok && out.notify) {
     try { notifyShipped_(b.id); } catch (err) { console.error(err); }
   }
   return out;
@@ -134,9 +134,10 @@ function setTracking_(b) {
   var t = str_(b.tracking);
   if (!t || t.length > 50) return badInput_('송장번호를 확인해 주세요.');
   if (f.o.type !== '택배' || f.o.status === '취소') return fail_('BAD_STATE', '택배 주문에만 입력할 수 있어요.');
+  var first = f.o.status !== '발송'; // 송장 오타 수정은 손님에게 다시 알리지 않는다
   f.sh.getRange(f.row, 11).setValue('발송');
   f.sh.getRange(f.row, 14).setValue(noFormula_(t));
-  return { ok: true };
+  return first ? { ok: true, notify: true } : { ok: true };
 }
 
 function validQty_(q) {
@@ -235,6 +236,7 @@ function registerPush_(b) {
   var list = [];
   try { list = JSON.parse(props.getProperty('FCM_TOKENS') || '[]'); } catch (e) { list = []; }
   if (list.indexOf(b.fcmToken) < 0) list.push(b.fcmToken);
+  list = list.slice(-10); // 속성 값 크기 한계: 최근 10개만
   props.setProperty('FCM_TOKENS', JSON.stringify(list));
   return { ok: true };
 }
