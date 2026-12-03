@@ -133,7 +133,7 @@ td.n{font-family:var(--f-num);text-align:right}
 
     <label>사진 1~3장 <small>① 전체 모습 ② 손에 쥔 모습 ③ 경보기 연결 부분</small></label>
     <div class="thumbs" id="editPhotos"></div>
-    <input type="file" id="fPhoto" accept="image/*" multiple style="margin-top:8px">
+    <input type="file" id="fPhoto" accept="image/*,.heic,.heif" multiple style="margin-top:8px">
     <p class="hint" id="photoHint">밝은 창가, 무늬 없는 배경에서 찍으면 좋아요. 사진은 줄여서 올려요.</p>
 
     <div class="row2">
@@ -340,7 +340,18 @@ function paintEditPhotos(){
   editPhotos.forEach((ph,i)=>{const b=el('button');b.type='button';b.title='누르면 이 사진을 빼요';b.setAttribute('aria-label','사진 '+(i+1)+' 빼기');const im=el('img');im.alt='';b.appendChild(im);if(ph.data)im.src='data:image/jpeg;base64,'+ph.data;else photo(ph.id).then(u=>im.src=u);b.onclick=()=>{editPhotos.splice(i,1);paintEditPhotos();};box.appendChild(b);});
   $('photoHint').textContent=editPhotos.length?'사진을 누르면 빼요. 최대 3장.':'밝은 창가, 무늬 없는 배경에서 찍으면 좋아요. 사진은 줄여서 올려요.';
 }
-function shrink(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const M=1000;let w=im.naturalWidth,h=im.naturalHeight;const s=Math.min(1,M/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);let q=.78,d=c.toDataURL('image/jpeg',q);while(d.length>560000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q);}res(d.split(',')[1]);};im.onerror=rej;im.src=fr.result;};fr.onerror=rej;fr.readAsDataURL(file);});}
+function shrinkRaw(file){return new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const M=1000;let w=im.naturalWidth,h=im.naturalHeight;const s=Math.min(1,M/Math.max(w,h));w=Math.round(w*s);h=Math.round(h*s);const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);let q=.78,d=c.toDataURL('image/jpeg',q);while(d.length>560000&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q);}res(d.split(',')[1]);};im.onerror=rej;im.src=fr.result;};fr.onerror=rej;fr.readAsDataURL(file);});}
+// 아이폰 HEIC·HEIF: 브라우저가 못 열면 heic2any로 JPEG로 바꾼 뒤 줄여요 (필요할 때만 불러와요)
+const isHeic=f=>/hei[cf]/i.test(f.type||'')||/\.hei[cf]$/i.test(f.name||'');
+let heicLib=null;
+function loadHeic(){if(!heicLib)heicLib=new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js';sc.onload=()=>res(window.heic2any);sc.onerror=()=>{heicLib=null;rej(new Error('heic lib'));};document.head.appendChild(sc);});return heicLib;}
+async function shrink(file){
+  try{return await shrinkRaw(file);}
+  catch(e){if(!isHeic(file))throw e;}
+  $('photoHint').textContent='아이폰 사진(HEIC)을 바꾸는 중… 조금만 기다려 주세요.';
+  const conv=await loadHeic();let out=await conv({blob:file,toType:'image/jpeg',quality:.85});if(Array.isArray(out))out=out[0];
+  return shrinkRaw(out);
+}
 let photoWork=Promise.resolve();
 $('fPhoto').onchange=e=>{
   const files=[...e.target.files].slice(0,3-editPhotos.length);e.target.value='';
