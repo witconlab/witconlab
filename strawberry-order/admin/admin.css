@@ -62,6 +62,8 @@ label.field input[type=text] { min-height: 48px; padding: 10px 12px; border: 2px
 table { width: 100%; border-collapse: collapse; } th, td { text-align: left; padding: 8px 4px; border-top: 1px solid var(--line); }
 .toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); z-index: 30; background: #333; color: #fff; padding: 12px 20px; border-radius: 24px; font-weight: 700; max-width: 90vw; }
 .toast.bad { background: var(--red-d); }
+.toast.pop { top: 50%; bottom: auto; transform: translate(-50%, -50%); background: rgba(40,40,40,.92); border-radius: 18px; padding: 22px 28px; text-align: center; font-size: 18px; min-width: 220px; max-width: 86vw; word-break: keep-all; }
+.toast.pop::before { content: "✓"; display: block; font-size: 40px; line-height: 1.1; color: #8fe39d; margin-bottom: 6px; }
 .modal-back { position: fixed; inset: 0; z-index: 20; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; padding: 12px; }
 .modal { background: #fff; border-radius: 16px; padding: 16px; width: 100%; max-width: 440px; max-height: 92vh; overflow-y: auto; }
 .modal h2 { margin: 0 0 8px; }

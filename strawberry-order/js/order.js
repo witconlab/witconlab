@@ -176,7 +176,7 @@ function refresh() {
     minus.dataset.d = '-1'; plus.dataset.d = '1';
     prods.append(el('div', { className: 'prod' + (out ? ' out' : '') },
       el('div', {}, el('div', { className: 'name', textContent: LABELS[k] }),
-        el('div', { className: 'price', textContent: won(cfg.prices[k]) + (direct ? ' / kg' : '') + (!out && left <= 3 ? ` · ${left}${UNIT[k] === 'kg' ? ' kg' : '박스'} 남음` : '') })),
+        el('div', { className: 'price', textContent: won(cfg.prices[k]) + (direct ? ' / kg' : ' (택배비 포함)') + (!out && left <= 3 ? ` · ${left}${UNIT[k] === 'kg' ? ' kg' : '박스'} 남음` : '') })),
       out ? el('span', { className: 'soldout', textContent: '마감' }) : el('div', { className: 'qty' }, minus, output, plus)));
   });
   prods.append(el('p', { className: direct ? 'note warn' : 'note', textContent: direct ? SIZE_NOTE : PARCEL_NOTE }));

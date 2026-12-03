@@ -41,7 +41,7 @@ export function openHarvest(onSaved) {
         const r = await api('harvest', { date: today, qty });
         btn.disabled = false;
         if (!r.ok) return toast(r.message || '저장하지 못했어요', true);
-        close(); toast('수확을 저장했어요'); onSaved();
+        close(); toast('수확 저장됐어요'); onSaved();
       },
     },
   ]);

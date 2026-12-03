@@ -21,7 +21,7 @@ let toastTimer;
 export function toast(msg, bad = false) {
   const t = document.getElementById('toast');
   t.textContent = msg;
-  t.className = 'toast' + (bad ? ' bad' : '');
+  t.className = 'toast' + (bad ? ' bad' : ' pop'); // 성공은 가운데 큰 ✓ 팝업
   t.hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => { t.hidden = true; }, 2800);

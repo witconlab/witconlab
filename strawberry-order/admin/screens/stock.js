@@ -19,7 +19,7 @@ export async function renderStock(root) {
         el('button', { type: 'button', className: 'btn sm', textContent: '저장', onclick: async () => {
           const r = await api('adjustStock', { key: k, qty: num(inp.value) });
           if (!r.ok) return toast(r.message || '저장하지 못했어요', true);
-          cur.textContent = '현재 ' + num(inp.value) + unitOf(k); cur.className = 'note'; toast(LABELS[k] + ' 재고를 저장했어요');
+          cur.textContent = '현재 ' + num(inp.value) + unitOf(k); cur.className = 'note'; toast(LABELS[k] + ' 재고 저장됐어요');
         } })));
   });
 
@@ -48,7 +48,7 @@ export async function renderStock(root) {
       minDirect: Math.floor(Number(minI.value)), deadlineHour: Math.floor(Number(dlI.value)),
       bank: bkI.value, account: acI.value, holder: hoI.value, kakaopayLink: kpI.value.trim(),
     });
-    toast(r.ok ? '설정을 저장했어요' : r.message || '저장하지 못했어요', !r.ok);
+    toast(r.ok ? '저장됐어요' : r.message || '저장하지 못했어요', !r.ok);
   } });
   fill(root, 
     el('div', { className: 'card' }, el('h2', { textContent: '재고' }), stockRows),

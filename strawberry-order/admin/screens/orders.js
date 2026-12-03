@@ -46,6 +46,6 @@ function trackingDialog(o, act) {
   const inp = el('input', { type: 'text', value: o.tracking || '', maxLength: 50, inputMode: 'numeric', placeholder: '송장번호' });
   dialog('송장번호', [inp], [
     { text: '닫기', kind: 'ghost', onclick: (c) => c() },
-    { text: '저장', onclick: (c) => { const t = inp.value.trim(); if (!t) return toast('송장번호를 적어 주세요', true); c(); act('setTracking', { tracking: t }, '송장을 저장했어요'); } }]);
+    { text: '저장', onclick: (c) => { const t = inp.value.trim(); if (!t) return toast('송장번호를 적어 주세요', true); c(); act('setTracking', { tracking: t }, '송장 저장됐어요'); } }]);
   inp.focus();
 }
