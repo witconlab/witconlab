@@ -21,3 +21,6 @@ export function cartTotal(qtys, prices) {
 export const clampQty = (cur, delta, stock) => Math.max(0, Math.min(stock, cur + delta));
 
 export const safeHttpsLink = (link) => /^https:\/\//i.test(String(link || '').trim());
+
+// 0~23시 -> '오전 9시' / '오후 5시' / '오후 12시'
+export const hourLabel = (h) => `${h < 12 ? '오전' : '오후'} ${h % 12 || (h === 12 ? 12 : 0)}시`;

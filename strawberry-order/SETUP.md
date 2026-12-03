@@ -35,7 +35,7 @@ node --test 'strawberry-order/tests/*.test.mjs' # 자동 테스트
 | bank, account, holder | 입금 계좌(은행·계좌번호·예금주). 이 문서에는 적지 않으니 설정 탭 또는 관리 앱 재고·가격에서 직접 입력 |
 | kakaopayLink | 카카오페이 송금 링크 (선택, https만) |
 | minDirect | 직거래 최소 주문 수 (기본 5, 미달 시 마감 후 자동 취소) |
-| deadlineHour | 화요일 마감 시각 (기본 20) |
+| deadlineHour | 화요일 마감 시각 (기본 17) |
 | remindHours | 미입금 안내까지 시간 (기본 24) |
 | retainDays | 주문 보관 일수 (기본 180) |
 | selling | 판매 중 여부 (TRUE/FALSE) |

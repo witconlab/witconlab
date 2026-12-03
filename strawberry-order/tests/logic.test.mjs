@@ -12,8 +12,8 @@ const L = loadLogic();
 const d = (s) => new Date(s + '+09:00');
 
 test('nextDeliveryWed', () => {
-  assert.equal(L.nextDeliveryWed(d('2026-12-01T19:59:00'), 20), '2026-12-02');
-  assert.equal(L.nextDeliveryWed(d('2026-12-01T20:00:00'), 20), '2026-12-09');
+  assert.equal(L.nextDeliveryWed(d('2026-12-01T16:59:00'), 17), '2026-12-02');
+  assert.equal(L.nextDeliveryWed(d('2026-12-01T17:00:00'), 17), '2026-12-09');
   assert.equal(L.nextDeliveryWed(d('2026-12-02T09:00:00'), 20), '2026-12-09');
   assert.equal(L.nextDeliveryWed(d('2026-12-03T12:00:00'), 20), '2026-12-09');
   assert.equal(L.nextDeliveryWed(d('2026-12-06T12:00:00'), 20), '2026-12-09'); // 일

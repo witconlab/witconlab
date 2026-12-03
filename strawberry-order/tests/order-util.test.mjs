@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { won, dateLabel, tossLink, cartTotal, clampQty, safeHttpsLink } from '../js/order-util.js';
+import { won, dateLabel, tossLink, cartTotal, clampQty, safeHttpsLink, hourLabel } from '../js/order-util.js';
 
 test('won formats with thousands separator', () => {
   assert.equal(won(0), '0원');
@@ -35,4 +35,11 @@ test('safeHttpsLink accepts only https urls', () => {
   assert.equal(safeHttpsLink('javascript:alert(1)'), false);
   assert.equal(safeHttpsLink('http://x.com'), false);
   assert.equal(safeHttpsLink(''), false);
+});
+
+test('hourLabel formats 0-23 as 오전/오후', () => {
+  assert.equal(hourLabel(17), '오후 5시');
+  assert.equal(hourLabel(9), '오전 9시');
+  assert.equal(hourLabel(12), '오후 12시');
+  assert.equal(hourLabel(0), '오전 0시');
 });
