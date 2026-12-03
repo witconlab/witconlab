@@ -129,7 +129,7 @@ td.n{font-family:var(--f-num);text-align:right}
   <section class="card">
     <p class="kick" id="editKick">MY PROTOTYPE · 내 시제품 올리기</p>
     <h2>펀딩 페이지처럼, 칸을 채워요.</h2>
-    <p class="lead">다 채우지 않아도 올릴 수 있어요. 같은 휴대폰에서 언제든 고칠 수 있어요.</p>
+    <p class="lead" id="editLead">다 채우지 않아도 올릴 수 있어요. 언제든 내 카드의 '고치기'로 고칠 수 있어요.</p>
 
     <label>사진 1~3장 <small>① 전체 모습 ② 손에 쥔 모습 ③ 경보기 연결 부분</small></label>
     <div class="thumbs" id="editPhotos"></div>
@@ -241,7 +241,7 @@ function paintDetail(id){
   top.append(el('p','kick',(p.maker||'')+' · 살랑가협동조합'),el('h2','',p.name||'이름 없는 시제품'),el('p','lead',p.line||''));
   if(p.price)top.appendChild(el('p','price',won(p.price)));
   const ac=el('div','btns');
-  if(mine(p)||host){const e=el('a','btn ghost','고치기');e.href='#edit/'+p.id;ac.appendChild(e);}
+  {const e=el('a','btn ghost','고치기');e.href='#edit/'+p.id;ac.appendChild(e);} // 브라우저가 바뀌어도 고칠 수 있게 누구나
   const r=el('a','btn','결과 보기 ('+fbFor(p.id).length+')');r.href='#r/'+p.id;ac.appendChild(r);top.appendChild(ac);
   v.appendChild(top);
   // 이야기와 사양
@@ -321,10 +321,12 @@ function paintResult(id){
 let edit=null,editPhotos=[];
 function chipGroup(box,items,isOn,toggle){box.textContent='';items.forEach(([k,n])=>{const b=el('button','',n);b.type='button';b.setAttribute('aria-pressed',String(isOn(k)));b.onclick=()=>{toggle(k);[...box.children].forEach((c,i)=>c.setAttribute('aria-pressed',String(isOn(items[i][0]))));};box.appendChild(b);});}
 function paintEdit(id){
+  if(id==='new')id='';
   let p=id?products.find(x=>x.id===id):(host?null:myProduct());
-  if(id&&!(p&&(mine(p)||host))){p=null;}
+  if(id&&!p&&loaded){location.hash='#list';return;}
   edit=p?JSON.parse(JSON.stringify(p)):{id:host?rid('h'):'p'+me,owner:me,byHost:host||undefined,ways:[],tests:{},photos:[]};
   $('editKick').textContent=p?'MY PROTOTYPE · 고치기':'MY PROTOTYPE · 내 시제품 올리기';
+  $('editLead').textContent=p&&!mine(p)&&!host?'다른 휴대폰(또는 브라우저)에서 올린 시제품이에요. 내 것이 맞을 때만 고쳐 주세요.':(p?'고친 뒤 \'올리기\'를 누르면 바로 바뀌어요.':'다 채우지 않아도 올릴 수 있어요. 다른 휴대폰에서 올렸다면 모아 보기에서 내 카드 → \'고치기\'를 눌러요.');
   $('fName').value=edit.name||'';$('fMaker').value=edit.maker||'';$('fLine').value=edit.line||'';$('fWho').value=edit.who||'';$('fCraft').value=edit.craft||'';
   $('fWeight').value=edit.weight||'';$('fPrice').value=edit.price||'';$('fUse').value=edit.use||'';
   chipGroup($('fType'),TYPES.map(x=>[x,x]),k=>edit.type===k,k=>{edit.type=edit.type===k?'':k;});
