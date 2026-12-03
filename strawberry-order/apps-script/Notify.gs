@@ -248,3 +248,12 @@ function lateShipments_(orders, now, days) {
     return !isNaN(p.getTime()) && p.getTime() + days * 86400000 <= now.getTime();
   });
 }
+
+// 편집기에서 실행: 알림을 켠 폰으로 시험 푸시를 보낸다
+function testPush() {
+  var n = JSON.parse(prop_('FCM_TOKENS') || '[]').length;
+  if (!prop_('FCM_PROJECT_ID') || !prop_('FCM_SA_JSON')) return console.log('FCM_PROJECT_ID / FCM_SA_JSON 스크립트 속성을 먼저 넣어 주세요');
+  if (!n) return console.log('알림을 켠 폰이 없어요. 관리 앱에서 [🔔 알림 받기]를 먼저 눌러 주세요');
+  pushOwner_('딸기 주문 알림 시험', '이 알림이 보이면 설정 완료예요 🍓');
+  console.log('폰 ' + n + '대에 보냈어요');
+}
