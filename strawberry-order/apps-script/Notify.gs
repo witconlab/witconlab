@@ -1,12 +1,12 @@
-// 알림톡(솔라피)·관리자 푸시(FCM)·시간 트리거.
+// 손님 문자(솔라피 SMS/LMS)·관리자 푸시(FCM)·시간 트리거.
 //
-// 알림톡 템플릿 변수 (Script Properties TPL_<종류>에 솔라피 템플릿 ID를 넣는다)
-//   RECEIVED  (주문 접수) #{이름} #{주문내용} #{금액} #{계좌}  (+ 직거래면 #{수요일} #{시간})
-//   CONFIRMED (직거래 확정) #{이름} #{수요일} #{시간}
-//   CANCELED  (직거래 취소) #{이름} #{수요일}
-//   SHIPPED   (발송) #{이름} #{송장번호}
-//   REMIND    (미입금 안내) #{이름} #{금액} #{계좌}
-// 그 밖의 스크립트 속성: SOLAPI_KEY SOLAPI_SECRET SOLAPI_FROM SOLAPI_PFID FCM_PROJECT_ID FCM_SA_JSON FCM_TOKENS
+// 손님 문자 종류 (문구는 이 파일의 smsText_에 고정, 모두 "[딸기농원]"으로 시작; type은 보내지 않아 솔라피가 길이로 SMS/LMS를 고른다)
+//   RECEIVED  주문 접수: 이름·주문내용·금액·입금계좌 (직거래면 배달 일시와 확정 조건 추가)
+//   CONFIRMED 직거래 확정: 이름·배달 일시
+//   CANCELED  직거래 취소: 이름·수요일 날짜
+//   SHIPPED   발송: 이름·송장번호
+//   REMIND    미입금 안내: 이름·금액·입금계좌
+// 스크립트 속성: SOLAPI_KEY SOLAPI_SECRET SOLAPI_FROM, FCM_PROJECT_ID FCM_SA_JSON FCM_TOKENS
 
 var ITEM_LABEL = { P15: '15구', P29: '29구', DL: '대과', DM: '중과', DS: '소과' };
 
@@ -25,18 +25,16 @@ function solapiAuth_(key, secret, date, salt) {
   return 'HMAC-SHA256 apiKey=' + key + ', date=' + date + ', salt=' + salt + ', signature=' + sig;
 }
 
-// 알림톡 1건. 실패해도 던지지 않고 false, 결과는 알림로그에 남긴다.
-function sendAlimtalk_(orderId, kind, phone, vars) {
+// 문자 1건. 실패해도 던지지 않고 false, 결과는 알림로그에 남긴다.
+function sendSms_(orderId, kind, phone, text) {
   try {
-    var key = prop_('SOLAPI_KEY'), secret = prop_('SOLAPI_SECRET'), from = prop_('SOLAPI_FROM'),
-      pf = prop_('SOLAPI_PFID'), tpl = prop_('TPL_' + kind);
-    if (!key || !secret || !from || !pf || !tpl) { logNotify_(orderId, kind, false, 'NOT_CONFIGURED'); return false; }
+    var key = prop_('SOLAPI_KEY'), secret = prop_('SOLAPI_SECRET'), from = prop_('SOLAPI_FROM');
+    if (!key || !secret || !from) { logNotify_(orderId, kind, false, 'NOT_CONFIGURED'); return false; }
     var date = new Date().toISOString(), salt = Utilities.getUuid().replace(/-/g, '');
     var res = UrlFetchApp.fetch('https://api.solapi.com/messages/v4/send', {
       method: 'post', contentType: 'application/json', muteHttpExceptions: true,
       headers: { Authorization: solapiAuth_(key, secret, date, salt) },
-      payload: JSON.stringify({ message: { to: String(phone).replace(/\D/g, ''), from: from,
-        kakaoOptions: { pfId: pf, templateId: tpl, variables: vars } } })
+      payload: JSON.stringify({ message: { to: String(phone).replace(/\D/g, ''), from: from, text: text } })
     });
     var code = res.getResponseCode(), ok = code >= 200 && code < 300;
     logNotify_(orderId, kind, ok, ok ? 'OK' : code + ' ' + res.getContentText());
@@ -103,18 +101,30 @@ function itemsText_(items) {
   }).join(', ');
 }
 
-function wedText_(ymd) { return ymd; }
+// '2026-12-09' -> '12월 9일 (수)'
+function wedText_(ymd) {
+  var p = String(ymd).split('-'), d = new Date(Date.UTC(+p[0], +p[1] - 1, +p[2]));
+  return (d.getUTCMonth() + 1) + '월 ' + d.getUTCDate() + '일 (' + '일월화수목금토'.charAt(d.getUTCDay()) + ')';
+}
+
+function smsText_(o, kind, s) {
+  var P = '[딸기농원] ', when = wedText_(o.wed) + ' ' + o.slot;
+  if (kind === 'RECEIVED') {
+    var t = P + o.name + '님, 주문이 접수됐어요.\n주문내용: ' + itemsText_(o.items) + '\n금액: ' + o.total + '원\n입금계좌: ' + account_(s) +
+      '\n입금자명은 주문자 이름으로 해 주세요.';
+    if (o.type === '직거래') t += '\n배달: ' + when + '\n이번 주 수요일 주문이 ' + s.minDirect + '건 이상 모이면 배달이 확정되고 문자로 알려드려요.';
+    return t;
+  }
+  if (kind === 'CONFIRMED') return P + o.name + '님, ' + when + ' 직거래 배달이 확정됐어요.';
+  if (kind === 'CANCELED') {
+    return P + o.name + '님, 이번 주 수요일(' + wedText_(o.wed).replace(/ \(.\)$/, '') + ') 직거래가 최소 주문 수에 못 미쳐 취소됐어요. 입금하셨다면 환불해 드릴게요.';
+  }
+  if (kind === 'SHIPPED') return P + o.name + '님, 딸기를 보냈어요. 송장번호 ' + o.tracking;
+  return P + o.name + '님, 주문하신 딸기 ' + o.total + '원 입금이 아직 확인되지 않았어요. ' + account_(s); // REMIND
+}
 
 function notifyOrder_(o, kind) {
-  var s = readSettings_(), v = { '#{이름}': o.name };
-  if (kind === 'RECEIVED') {
-    v['#{주문내용}'] = itemsText_(o.items); v['#{금액}'] = String(o.total); v['#{계좌}'] = account_(s);
-  }
-  if (kind === 'REMIND') { v['#{금액}'] = String(o.total); v['#{계좌}'] = account_(s); }
-  if (kind === 'SHIPPED') v['#{송장번호}'] = String(o.tracking);
-  if ((kind === 'RECEIVED' && o.type === '직거래') || kind === 'CONFIRMED') { v['#{수요일}'] = wedText_(o.wed); v['#{시간}'] = o.slot; }
-  if (kind === 'CANCELED') v['#{수요일}'] = wedText_(o.wed);
-  return sendAlimtalk_(o.id, kind, o.phone, v);
+  return sendSms_(o.id, kind, o.phone, smsText_(o, kind, readSettings_()));
 }
 
 function notifyNewOrder_(id) {

@@ -7,6 +7,8 @@ const at = (s) => new Date(s + '+09:00').getTime();
 const base = { type: '택배', name: '홍길동', phone: '010-1234-5678', address: '서울 강남구 1', items: [{ key: 'P15', qty: 2 }, { key: 'DM', qty: 1 }], agree: true };
 const direct = { ...base, type: '직거래', address: '광주광역시 북구 1', slot: '14:00', items: [{ key: 'P15', qty: 1 }] };
 
+const textKind = (t) => (t.includes('접수됐') ? 'RECEIVED' : t.includes('확정됐어요.') && !t.includes('주문내용') ? 'CONFIRMED' : t.includes('취소됐') ? 'CANCELED' : t.includes('송장') ? 'SHIPPED' : 'REMIND');
+
 function boot(now = '2026-12-04T12:00:00') { // 금 -> 수요일 2026-12-09
   const g = loadStrawberry();
   g.ctx.__now = at(now);
@@ -14,10 +16,9 @@ function boot(now = '2026-12-04T12:00:00') { // 금 -> 수요일 2026-12-09
   const set = (k, v) => { const rows = g.book.rows('설정'); const r = rows.find((x) => x[0] === k); if (r) r[1] = v; else rows.push([k, v]); };
   set('price_P15', 25000); set('price_DM', 20000); set('bank', '농협'); set('account', '123-45'); set('holder', '홍');
   g.book.rows('재고').push(['P15', 20], ['DM', 20]);
-  ['SOLAPI_KEY', 'SOLAPI_SECRET', 'SOLAPI_FROM', 'SOLAPI_PFID'].forEach((k) => g.props.set(k, k.toLowerCase()));
-  ['RECEIVED', 'CONFIRMED', 'CANCELED', 'SHIPPED', 'REMIND'].forEach((k) => g.props.set('TPL_' + k, 'tpl-' + k));
+  ['SOLAPI_KEY', 'SOLAPI_SECRET', 'SOLAPI_FROM'].forEach((k) => g.props.set(k, k.toLowerCase()));
   const kinds = () => g.fetches.requests.filter((r) => r.url.includes('solapi')).map((r) => {
-    const m = JSON.parse(r.opts.payload).message; return m.kakaoOptions.templateId.slice(4);
+    return textKind(JSON.parse(r.opts.payload).message.text);
   });
   const orders = () => g.book.rows('주문').slice(1);
   return { g, kinds, orders };
@@ -39,8 +40,11 @@ test('new order sends RECEIVED with variables', () => {
   assert.equal(req.url, 'https://api.solapi.com/messages/v4/send');
   const m = JSON.parse(req.opts.payload).message;
   assert.equal(m.to, '01012345678');
-  assert.equal(m.kakaoOptions.variables['#{주문내용}'], '15구 2박스, 중과 1kg');
-  assert.equal(m.kakaoOptions.variables['#{계좌}'], '농협 123-45 홍');
+  assert.equal(m.kakaoOptions, undefined);
+  assert.equal(m.from, 'solapi_from');
+  assert.ok(m.text.startsWith('[딸기농원] 홍길동님'));
+  assert.ok(m.text.includes('15구 2박스, 중과 1kg') && m.text.includes('70000원') && m.text.includes('농협 123-45 홍'));
+  assert.ok(!m.text.includes('배달:'));
   assert.match(req.opts.headers.Authorization, /^HMAC-SHA256 apiKey=solapi_key, date=.+, salt=.+, signature=[0-9a-f]{64}$/);
 });
 
@@ -68,7 +72,7 @@ test('solapi 500 keeps the order, logs failure, shows in dashboard todo', () => 
 
 test('missing config logs NOT_CONFIGURED without network', () => {
   const { g } = boot();
-  g.props.delete('TPL_RECEIVED');
+  g.props.delete('SOLAPI_FROM');
   g.call('order', base);
   assert.equal(g.fetches.requests.length, 0);
   assert.equal(g.book.rows('알림로그')[1][4], 'NOT_CONFIGURED');
@@ -112,7 +116,7 @@ test('shipped notification sends tracking number', () => {
   g.ctx.findOrder_(o.id).sh.getRange(2, 14).setValue('999');
   g.ctx.notifyShipped_(o.id);
   assert.equal(kinds().pop(), 'SHIPPED');
-  assert.equal(JSON.parse(g.fetches.requests.pop().opts.payload).message.kakaoOptions.variables['#{송장번호}'], '999');
+  assert.ok(JSON.parse(g.fetches.requests.pop().opts.payload).message.text.endsWith('송장번호 999'));
 });
 
 test('push: JWT signed with service-account key, token cached, dead token removed', () => {
@@ -159,4 +163,18 @@ test('RECEIVED path throwing does not skip confirmation', () => {
   g.ctx.itemsText_ = () => { throw new Error('boom'); };
   assert.equal(place(g, 4).ok, true);
   assert.ok(orders().every((r) => r[10] === '확정'));
+});
+
+test('direct RECEIVED/CONFIRMED/CANCELED texts carry date label', () => {
+  const { g } = boot();
+  const texts = () => g.fetches.requests.filter((r) => r.url.includes('solapi')).map((r) => JSON.parse(r.opts.payload).message.text);
+  place(g, 0);
+  assert.ok(texts()[0].includes('배달: 12월 9일 (수) 14:00') && texts()[0].includes('5건 이상'));
+  for (let i = 1; i < 5; i++) place(g, i);
+  assert.ok(texts().some((x) => x.includes('12월 9일 (수) 14:00 직거래 배달이 확정됐어요.')));
+  const h = boot();
+  for (let i = 0; i < 2; i++) place(h.g, i);
+  h.g.ctx.__now = at('2026-12-08T20:05:00'); h.g.ctx.hourlyJob();
+  const last = h.g.fetches.requests.filter((r) => r.url.includes('solapi')).pop();
+  assert.ok(JSON.parse(last.opts.payload).message.text.includes('수요일(12월 9일) 직거래가'));
 });
