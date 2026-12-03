@@ -223,11 +223,16 @@ button:focus-visible, a:focus-visible { outline: 4px solid var(--blue); outline-
 .step.split .fig img { max-height: 62vh; }
 .g7.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .g7 .big { font-size: 1.6em; line-height: 1; display: block; margin-bottom: .15em; }
-.live-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(19vw, 30vh), 1fr)); gap: 1.4vw; }
+.live-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1vh 1.2vw; }
+.live-grid:has(.lp:nth-child(9)) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.step.live:has(.live-grid) h2 { font-size: clamp(28px, min(4vw, 7vh), 76px); margin-bottom: 1.4vh; }
 .live-grid .lp { background: var(--white); border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); }
-.live-grid .lp .im { aspect-ratio: 4 / 3; background: var(--sky) center / cover no-repeat; border-bottom: 3px solid var(--ink); }
-.live-grid .lp b { display: block; padding: .8vh .8vw 0; font-size: clamp(15px, min(1.7vw, 3vh), 32px); font-weight: 900; line-height: 1.25; }
-.live-grid .lp span { display: block; padding: 0 .7vw .8vh; font: 700 clamp(12px, min(1.2vw, 2.1vh), 22px)/1.3 var(--font-mono); }
+.live-grid .lp .im { height: 15vh; background: var(--sky) center / cover no-repeat; border-bottom: 3px solid var(--ink); }
+.live-grid:not(:has(.lp:nth-child(5))) .lp .im { height: 32vh; }
+.live-grid:has(.lp:nth-child(9)) .lp .im { height: 13vh; }
+.live-grid:has(.lp:nth-child(11)) .lp .im { height: 10vh; }
+.live-grid .lp b { display: block; padding: .6vh .7vw 0; font-size: clamp(13px, min(1.45vw, 2.5vh), 28px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 900; line-height: 1.25; }
+.live-grid .lp span { display: block; padding: 0 .7vw .6vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 700 clamp(12px, min(1.2vw, 2.1vh), 22px)/1.3 var(--font-mono); }
 .live-empty { font-size: clamp(16px, 1.8vw, 32px); font-weight: 700; border: 3px dashed var(--ink); padding: 2vh 1.5vw; background: var(--white); margin: 0; }
 .live-bars { display: grid; gap: 1vh; }
 .live-bars .r { display: grid; grid-template-columns: minmax(0, 16em) 1fr 3em; gap: 1vw; align-items: center; font-size: clamp(14px, min(1.6vw, 2.8vh), 30px); font-weight: 800; }
