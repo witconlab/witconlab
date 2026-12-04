@@ -104,9 +104,11 @@ function renderForm() {
         처리 위탁: 문자 발송 - 솔라피(문자 발송 대행)<br>제공: 택배 주문 시 배송을 위해 택배사에 이름·연락처·주소 제공</span></label>
     </div>
     <p class="note" id="payNote">${PAY_NOTE}</p>
-    <div class="total"><span>합계</span><strong id="total">0원</strong></div>
     <p class="error" id="err" role="alert" hidden></p>
-    <button class="btn" id="submit" type="submit">주문하기</button>`;
+    <div class="buybar">
+      <div class="total"><span>합계</span><strong id="total">0원</strong></div>
+      <button class="btn" id="submit" type="submit">주문하기</button>
+    </div>`;
   app.replaceChildren(tabs, form);
   const phone = $('#phone');
   phone.addEventListener('input', () => { phone.value = formatPhone(phone.value); $('#phoneErr').hidden = true; });
@@ -175,8 +177,10 @@ function refresh() {
     minus.dataset.k = plus.dataset.k = k;
     minus.dataset.d = '-1'; plus.dataset.d = '1';
     prods.append(el('div', { className: 'prod' + (out ? ' out' : '') },
-      el('div', {}, el('div', { className: 'name', textContent: LABELS[k] }),
-        el('div', { className: 'price', textContent: won(cfg.prices[k]) + (direct ? ' / kg' : ' (택배비 포함)') + (!out && left <= 3 ? ` · ${left}${UNIT[k] === 'kg' ? ' kg' : '박스'} 남음` : '') })),
+      el('img', { className: 'thumb', src: direct ? 'img/berry-close.jpg' : 'img/berry-box.jpg', alt: '', loading: 'lazy' }),
+      el('div', { className: 'info' }, el('div', { className: 'name', textContent: LABELS[k] }),
+        el('div', { className: 'price', textContent: won(cfg.prices[k]) + (direct ? ' / kg' : '') }),
+        el('div', { className: 'sub', textContent: [direct ? '' : '택배비 포함', !out && left <= 3 ? `${left}${UNIT[k] === 'kg' ? ' kg' : '박스'} 남음` : ''].filter(Boolean).join(' · ') })),
       out ? el('span', { className: 'soldout', textContent: '마감' }) : el('div', { className: 'qty' }, minus, output, plus)));
   });
   prods.append(direct ? el('p', { className: 'note warn', textContent: SIZE_NOTE }) : el('div', { className: 'check' },
