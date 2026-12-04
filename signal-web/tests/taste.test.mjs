@@ -40,6 +40,11 @@ for (let i = 0; i < 200; i++) {
   assert.ok(solve([base, ...ROWS.slice(1).map((n) => Array(n).fill(null))], hand));
 }
 
+// 책 목록: 엑셀 104권, 책방 5곳, 빈칸 없음
+import { BOOKS } from '../js/books.js';
+assert.equal(BOOKS.length, 104); assert.equal(new Set(BOOKS.map((b) => b.shop)).size, 5);
+for (const b of BOOKS) assert.ok(b.no && b.title && b.author && b.shop && b.line && b.why && b.line.length <= 70, b.no);
+
 // 자료가 없으면 준비 중
 assert.ok(ready(TASTES.b1) && ready(TASTES.b2) && ready(TASTES.b3) && ready(TASTES.b6));
 console.log('taste ok');

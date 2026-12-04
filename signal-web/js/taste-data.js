@@ -23,18 +23,11 @@ export const BAG = {
   ],
 };
 
-// 5 친절한 페미: 성평등 도서 100선 — 엑셀을 받으면 채운다
-// { no: 1, title: '', author: '', shop: '책방 이름', line: '한 줄 (없으면 빈칸)' }
-// 엑셀이 오면: 책 속 한 줄(쪽수)·표지 사진 칸도 받기로 함 → 그때 화면에 표지·인용 자리 추가
-// BOOKS_SAMPLE: 목록을 받기 전 화면 시험용 예시 (책방 이름은 가짜, 화면에 '예시'로 보임)
-export const BOOKS_SAMPLE = true;
-export const BOOKS = [
-  { no: 1, title: '선량한 차별주의자', author: '김지혜', shop: '예시 책방 A', line: '나도 모르게 하는 차별을 알아차리게 해요.' },
-  { no: 2, title: '페미니즘의 도전', author: '정희진', shop: '예시 책방 B', line: '' },
-  { no: 3, title: '82년생 김지영', author: '조남주', shop: '예시 책방 C', line: '평범한 하루에 숨은 이야기.' },
-  { no: 4, title: '우리는 모두 페미니스트가 되어야 합니다', author: '치마만다 응고지 아디치에', shop: '예시 책방 D', line: '짧고 다정한 첫 책으로 좋아요.' },
-  { no: 5, title: '나쁜 페미니스트', author: '록산 게이', shop: '예시 책방 E', line: '' },
-];
+// 5 친절한 페미: 성평등 도서 — 책방 5곳이 고른 104권 (엑셀에서 만든 books.js)
+// 책 속 한 줄은 아직 없음. 표지는 books.js의 cover(알라딘 주소)
+export { BOOKS } from './books.js?v=20261204d';
+import { BOOKS } from './books.js?v=20261204d';
+export const BOOKS_SAMPLE = false;
 // { name: '', where: '주소', hours: '', map: '지도 링크' }
 export const SHOPS = []; // 예시에서는 비워 둠
 
@@ -93,7 +86,7 @@ export const TASTES = {
   b2: { kind: 'pyramid', title: '모두의 시그널 마음쌓기', intro: '카드를 골라 빈칸에 올려요. 바로 아래 두 카드 중 하나와 같은 종류만 올릴 수 있어요.' },
   b3: { kind: 'bag', title: '재난가방 싸기', intro: `꼭 필요한 것을 ${BAG.limit}개만 골라 가방에 담아요.` },
   b4: { kind: 'walk', title: '투어길 같이 걸어 보기', intro: '어룡동 생태 길을 한 지점씩 걸으며 동네 생물을 만나요.' },
-  b5: { kind: 'book', title: '오늘의 성평등 책 뽑기', intro: '책방 5곳이 고른 100권 중 한 권을 뽑아요.', wait: '100권 목록을 받으면 열려요.' },
+  b5: { kind: 'book', title: '오늘의 성평등 책 뽑기', intro: `책방 5곳이 고른 성평등 책 ${BOOKS.length}권 중 한 권을 뽑아요.`, wait: '책 목록을 받으면 열려요.' },
   b6: { kind: 'article', title: '기사 다시 읽기', intro: '성차별적인 표현을 찾아 눌러 보세요. 찾은 말은 내 말로 바꿔 써요.' },
 };
 export const ready = (t) => t && (t.kind === 'bag' || t.kind === 'flood' || t.kind === 'pyramid' || (t.kind === 'book' && BOOKS.length > 0)

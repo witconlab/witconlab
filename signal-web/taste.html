@@ -4,23 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>SIGNAL 부스 맛보기</title>
-<link rel="stylesheet" href="css/style.css?v=20261204">
+<link rel="stylesheet" href="css/style.css?v=20261204d">
 <style>
   .bag { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-  .bag .chip { border-radius: 12px; padding: 8px 2px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; line-height: 1.2; text-align: center; }
-  .bag .chip .ic { font-size: 30px; line-height: 1; }
+  .bag .chip { border-radius: 12px; padding: 8px 2px 6px; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.6875rem; line-height: var(--lh-title); text-align: center; }
+  .bag .chip .pic { width: 46px; height: 46px; object-fit: contain; }
+  .pile .pic { width: 40px; height: 40px; object-fit: contain; display: block; filter: drop-shadow(0 2px 2px rgba(0,0,0,.2)); }
+  .fly .pic { width: 46px; height: 46px; object-fit: contain; display: block; }
   .bag .chip[aria-pressed="true"] { background: var(--soft); border-color: var(--coral); color: var(--ink); opacity: .55; }
-  .bagbox { position: relative; width: 210px; height: 200px; margin: 0 auto; }
-  .bagbox svg { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
-  .pile { position: absolute; left: 44px; right: 44px; bottom: 112px; z-index: 1; display: flex; flex-wrap: wrap-reverse; justify-content: center; font-size: 34px; line-height: .8; }
-  .pile span { margin: 0 -3px; display: inline-block; }
-  .fly { position: fixed; z-index: 50; pointer-events: none; font-size: 30px; line-height: 1; }
+  /* 아이 안전 가방: 뒷판 그림 · 담은 물건 · 투명한 앞판 그림 순서로 겹침 */
+  .bagbox { position: relative; width: 240px; height: 250px; margin: 0 auto; }
+  .bagbox svg { position: absolute; inset: 0; pointer-events: none; }
+  .bagbox svg.front { z-index: 2; }
+  .pile { position: absolute; left: 60px; right: 60px; top: 96px; bottom: 30px; z-index: 1; display: flex; flex-wrap: wrap-reverse; align-content: flex-start; justify-content: center; font-size: 1.875rem; line-height: var(--lh-title); }
+  .pile span { margin: 0 1px; display: inline-block; }
+  .fly { position: fixed; z-index: 50; pointer-events: none; font-size: 1.875rem; line-height: 1; }
   .pop { animation: pop .35s ease-out; }
   @keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
   .bulge { animation: bulge .3s ease-out; }
   @keyframes bulge { 50% { transform: scale(1.05, .97); } }
   .meter { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--coral-ink); }
-  .article { font-size: 17px; line-height: 2; }
+  .article { font-size: 1.0625rem; line-height: 2; }
   .w { border: 0; background: none; padding: 0 1px; margin: 0; font: inherit; color: inherit; cursor: pointer; border-radius: 4px; }
   .w.found { background: var(--soft); color: var(--coral-ink); text-decoration: line-through; font-weight: 700; }
   .w.miss { animation: miss .3s; }
@@ -31,48 +35,68 @@
   /* 부스 머리: 웹자보처럼 흰 바탕 + 시간 띠 모양 라벨 + 손글씨 제목 + 하트 선 */
   .th { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 4px 0 16px; border-bottom: 2px solid var(--navy); }
   .th .line { position: absolute; right: -14px; top: -18px; width: 160px; height: 81px; color: var(--coral); pointer-events: none; }
-  .th .lb { position: relative; align-self: flex-start; background: var(--bc); color: #fff; font-size: 13px; font-weight: 700; padding: 4px 14px; border-bottom: 3px solid var(--bc2); }
-  .th h2 { position: relative; font-family: 'Gaegu', var(--font); font-size: 44px; line-height: 1; letter-spacing: -.02em; color: var(--coral); word-break: keep-all; max-width: 86%; }
-  .th p:last-child { position: relative; font-size: 15px; color: var(--muted); }
+  .th .lb { position: relative; align-self: flex-start; background: var(--bc); color: #fff; font-size: 0.8125rem; font-weight: 700; padding: 4px 14px; border-bottom: 3px solid var(--bc2); }
+  .th h2 { position: relative; font-family: 'Gaegu', var(--font); font-size: 2.75rem; line-height: var(--lh-title); letter-spacing: -.02em; color: var(--coral); word-break: keep-all; max-width: 86%; }
+  .th p:last-child { position: relative; font-size: 0.9375rem; color: var(--muted); }
   /* 결과 카드: 뜯어 가는 티켓 */
   .keep { border: 0; padding: 0; gap: 0; overflow: hidden; border-radius: 18px; box-shadow: 0 10px 24px -12px rgba(0,0,0,.45); }
-  .keep .top { background: var(--bc); border-bottom: 3px solid var(--bc2); color: #fff; padding: 9px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; }
-  .keep .top b { font-family: 'Gaegu', var(--font); font-size: 22px; }
+  .keep .top { background: var(--bc); border-bottom: 3px solid var(--bc2); color: #fff; padding: 9px 16px; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 0.75rem; font-weight: 800; }
+  .keep .top b { font-family: 'Gaegu', var(--font); font-size: 1.375rem; }
   .keep .body { padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
-  .keep h3 { font-family: 'Gaegu', var(--font); font-size: 26px; line-height: 1.15; color: var(--coral); }
-  .keep .foot { position: relative; margin: 0 12px; padding: 10px 4px 12px; border-top: 2px dashed var(--line); font-size: 11px; color: var(--muted); letter-spacing: .04em; }
+  .keep h3 { font-family: 'Gaegu', var(--font); font-size: 1.625rem; line-height: var(--lh-title); color: var(--coral); }
+  .keep .foot { position: relative; margin: 0 12px; padding: 10px 4px 12px; border-top: 2px dashed var(--line); font-size: 0.6875rem; color: var(--muted); letter-spacing: .04em; }
   .keep .foot::before, .keep .foot::after { content: ''; position: absolute; top: -11px; width: 20px; height: 20px; border-radius: 50%; background: var(--bg); }
   .keep .foot::before { left: -23px; } .keep .foot::after { right: -23px; }
   /* 책 뽑기: 책장 → 표지 + 책갈피(뒤는 책방 5곳 안내) */
   .shelf { display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 124px; padding: 0 10px; border-bottom: 9px solid #8a5a3b; border-radius: 0 0 4px 4px; }
   .spine { width: 20px; border-radius: 3px 3px 0 0; box-shadow: inset -4px 0 0 rgba(0,0,0,.2), inset 0 12px 0 rgba(255,255,255,.14); }
   .bookset { display: flex; gap: 16px; justify-content: center; align-items: flex-start; perspective: 900px; }
-  .cover { width: 128px; aspect-ratio: 2 / 3; margin-top: 22px; border-radius: 4px 10px 10px 4px; background: var(--book); color: #fff; padding: 14px 10px 10px 18px; display: flex; flex-direction: column; gap: 6px;
-    box-shadow: inset 7px 0 0 rgba(0,0,0,.22), 0 12px 22px -8px rgba(0,0,0,.55); transform-origin: left; animation: open .7s ease-out both; }
-  .cover .n { font-family: 'Gaegu', var(--font); font-size: 30px; line-height: 1; opacity: .9; }
-  .cover b { font-size: 15px; line-height: 1.25; word-break: keep-all; }
-  .cover small { font-size: 11px; opacity: .85; margin-top: auto; }
+  .cover { width: 6.5rem; aspect-ratio: 2 / 3; margin-top: 22px; border-radius: 3px 8px 8px 3px; background: var(--book); color: #fff; padding: 10px 8px 8px 13px; display: flex; flex-direction: column; gap: 4px;
+    box-shadow: inset 5px 0 0 rgba(0,0,0,.22), 0 12px 22px -8px rgba(0,0,0,.55); transform-origin: left; animation: open .7s ease-out both; }
+  .cover { position: relative; overflow: hidden; }
+  .credit { margin: 6px 0 0; font-size: 0.5625rem; line-height: var(--lh-tight); color: var(--muted); text-align: center; }
+  .cv:not(:has(.real)) .credit { display: none; } /* 실제 표지가 없으면 출처도 숨김 */
+  .cover .real { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+  .cover:has(.real) { box-shadow: inset 0 0 0 1px rgba(0,0,0,.08), 0 12px 22px -8px rgba(0,0,0,.55); }
+  .cover::after { content: ''; position: absolute; inset: 0 auto 0 0; width: 6px; background: linear-gradient(90deg, rgba(0,0,0,.25), rgba(255,255,255,.15), transparent); z-index: 1; }
+  .cover .n { font-family: 'Gaegu', var(--font); font-size: 1.375rem; line-height: 1; opacity: .9; }
+  .cover b { font-size: 0.6875rem; line-height: var(--lh-title); word-break: keep-all; }
+  .cover small { font-size: 0.5625rem; opacity: .85; margin-top: auto; }
   @keyframes open { from { transform: rotateY(-85deg); opacity: 0; } }
-  .bm { position: relative; width: 158px; height: 296px; margin-top: 22px; perspective: 900px; animation: rise .6s .25s ease-out both; }
-  .bm::before { content: ''; position: absolute; z-index: 3; top: -24px; left: 50%; width: 3px; height: 36px; margin-left: -1px; border-radius: 2px; background: var(--book); }
+  .bm { position: relative; width: 11.5rem; height: 21rem; margin-top: 22px; perspective: 900px; animation: rise .6s .25s ease-out both; }
+  .bm::before { content: ''; position: absolute; z-index: 3; top: -24px; left: 50%; width: 2px; height: 34px; margin-left: -1px; border-radius: 2px; background: #c9b7a0; }
   @keyframes rise { from { transform: translateY(30px); opacity: 0; } }
   .bookset.done .cover, .bookset.done .bm { animation: none; }
   .bm-in { position: absolute; inset: 0; transition: transform .6s; transform-style: preserve-3d; }
   .bm.flip .bm-in { transform: rotateY(180deg); }
-  .bm-face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 12px; border-top: 10px solid var(--book);
-    padding: 26px 14px 12px; display: flex; flex-direction: column; gap: 6px; background: #fffaf2; color: #23224a; box-shadow: 0 12px 24px -10px rgba(0,0,0,.55); }
-  .bm-face::before { content: ''; position: absolute; top: 8px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 1px 3px rgba(0,0,0,.35); }
+  /* 감성 책갈피: 수채화·하늘 배경 위에 한 줄을 가운데에 */
+  .bm-face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 18px;
+    padding: 30px 16px 14px; display: flex; flex-direction: column; gap: 4px; color: var(--mi); background: var(--mood); box-shadow: 0 14px 26px -12px rgba(0,0,0,.6); }
+  .bm-face::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .22; mix-blend-mode: multiply;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .4 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .bm-face > * { position: relative; z-index: 1; }
+  .bm-face::before { content: ''; position: absolute; z-index: 2; top: 10px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 1px 3px rgba(0,0,0,.4); }
   .bm-face.back { transform: rotateY(180deg); }
-  .bm .no { font-size: 10px; font-weight: 800; letter-spacing: .06em; color: var(--book); }
-  .bm h3 { font-family: 'Gaegu', var(--font); font-size: 22px; line-height: 1.1; word-break: keep-all; }
-  .bm .au { font-size: 12px; color: #5d5b7e; }
-  .bm .ln { font-size: 12px; line-height: 1.45; }
-  .bm .to { font-family: 'Gaegu', var(--font); font-size: 19px; line-height: 1.1; color: #a3165f; margin-top: auto; word-break: keep-all; }
-  .bm .from { font-size: 11px; color: #5d5b7e; border-top: 1px dashed #dcd9ee; padding-top: 6px; }
-  .shops { list-style: none; margin: 4px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
-  .shops li { font-size: 12px; line-height: 1.35; font-weight: 600; padding: 5px 8px; border-radius: 8px; border: 1px solid #e6e3f2; }
-  .shops li.on { border-color: var(--book); background: #fff; box-shadow: inset 4px 0 0 var(--book); }
-  .shops small { display: block; font-size: 10px; font-weight: 700; color: var(--book); }
+  .bm .no { font-size: 0.5625rem; font-weight: 600; letter-spacing: .14em; text-align: center; opacity: .7; }
+  .bm .ln { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; margin: 4px 0; }
+  .bm .ln span { font-family: 'Gowun Batang', serif; font-size: 0.75rem; line-height: var(--lh-quote); word-break: keep-all; text-shadow: var(--msh);
+    display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
+  .bm h3 { font-family: 'Gowun Batang', serif; font-size: 0.8125rem; font-weight: 700; line-height: var(--lh-title); word-break: keep-all; text-align: center; text-shadow: var(--msh); }
+  .bm .au { font-size: 0.625rem; text-align: center; opacity: .75; }
+  .bm .to { font-family: 'Gaegu', var(--font); font-size: 1.0625rem; line-height: var(--lh-title); text-align: center; word-break: keep-all; color: var(--mt); }
+  .bm .to:empty { display: none; }
+  .bm .from { font-size: 0.5625rem; letter-spacing: .04em; text-align: center; opacity: .7; border-top: 1px solid currentColor; border-color: color-mix(in srgb, currentColor 25%, transparent); padding-top: 6px; margin-top: 4px; }
+  /* 분위기 5가지 (책 번호로 고름) */
+  .m0 { --mood: url(img/mood/water-blue.svg) center / cover, #fbfdff; --mi: #1f2a3a; --mt: #1d6fa5; --msh: 0 0 6px rgba(255,255,255,.9); }
+  .m1 { --mood: radial-gradient(60% 26% at 30% 8%, rgba(236,228,222,.75), transparent 72%), radial-gradient(50% 22% at 80% 18%, rgba(200,206,216,.5), transparent 72%), radial-gradient(44% 18% at 20% 34%, rgba(150,164,184,.35), transparent 72%), linear-gradient(#5d6b80 0%, #2c3b55 40%, #121d30 75%, #070b14 100%); --mi: #eef1f6; --mt: #f3c7a6; --msh: 0 1px 6px rgba(0,0,0,.55); }
+  .m2 { --mood: url(img/mood/water-pink.svg) center / cover, #fffafb; --mi: #3a2030; --mt: #a3165f; --msh: 0 0 6px rgba(255,255,255,.9); }
+  .m3 { --mood: radial-gradient(70% 30% at 50% 100%, rgba(255,170,120,.75), transparent 72%), radial-gradient(50% 20% at 70% 14%, rgba(255,255,255,.18), transparent 72%), linear-gradient(#3b3893 0%, #6b3a86 45%, #b14f78 80%, #e58a76 100%); --mi: #fff6f2; --mt: #ffe0a6; --msh: 0 1px 6px rgba(40,10,40,.45); }
+  .m4 { --mood: radial-gradient(60% 24% at 30% 20%, rgba(255,255,255,.9), transparent 72%), radial-gradient(50% 22% at 76% 50%, rgba(255,255,255,.8), transparent 72%), radial-gradient(40% 20% at 26% 76%, rgba(208,214,206,.6), transparent 72%), linear-gradient(#e9ece8, #d7dcd6 60%, #c9cfc8); --mi: #2b3230; --mt: #4f6b5a; --msh: 0 0 6px rgba(255,255,255,.8); }
+  .shops { list-style: none; margin: 6px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+  .shops li { font-size: 0.6875rem; line-height: var(--lh-tight); font-weight: 600; padding: 5px 9px; border-radius: 10px; background: color-mix(in srgb, var(--bg) 22%, transparent); border: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+  .shops li.on { background: color-mix(in srgb, var(--bg) 70%, transparent); color: #23224a; border-color: transparent; }
+  .shops small { display: block; font-size: 0.5625rem; font-weight: 700; color: #a3165f; }
+  .bm .back-t { font-family: 'Gowun Batang', serif; font-size: 0.8125rem; font-weight: 700; text-align: center; margin-top: 2px; text-shadow: var(--msh); }
   .fixes { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; }
   .fixes s { color: var(--muted); }
   .photo { position: relative; border-radius: 14px; overflow: hidden; background: var(--line); aspect-ratio: 4 / 3; }
@@ -111,9 +135,9 @@
   <a href="index.html#result">연결</a>
 </nav>
 <script type="module">
-import { BOOTHS } from './js/data.js?v=20261204';
-import { TASTES, ready, BAG, BOOKS, BOOKS_SAMPLE, SHOPS, ARTICLES, PUZZLES, WALK, FLOOD, SIGNAL_CARDS } from './js/taste-data.js?v=20261204';
-import { bagResult, parseArticle, solved, swap, scrambled, shuffle, ROWS, canPlace, dealPyramid } from './js/taste.js?v=20261204';
+import { BOOTHS } from './js/data.js?v=20261204d';
+import { TASTES, ready, BAG, BOOKS, BOOKS_SAMPLE, SHOPS, ARTICLES, PUZZLES, WALK, FLOOD, SIGNAL_CARDS } from './js/taste-data.js?v=20261204d';
+import { bagResult, parseArticle, solved, swap, scrambled, shuffle, ROWS, canPlace, dealPyramid } from './js/taste.js?v=20261204d';
 
 const view = document.getElementById('view');
 // 부스별 색과 그림 (머리 배너·결과 카드)
@@ -174,47 +198,58 @@ function confetti(colors) {
     document.body.append(c); setTimeout(() => c.remove(), 3200);
   }
 }
-const BACKPACK = `<svg viewBox="0 0 210 200" aria-hidden="true">
-  <path d="M62 100 C50 60 60 30 105 30 C150 30 160 60 148 100" fill="none" stroke="#2a2870" stroke-width="10" stroke-linecap="round"/>
-  <path d="M40 92 Q105 78 170 92 L176 180 Q105 200 34 180 Z" fill="#3b3893"/>
-  <path d="M40 92 Q105 78 170 92 L168 104 Q105 92 42 104 Z" fill="#2a2870"/>
-  <rect x="66" y="128" width="78" height="48" rx="12" fill="#a3165f"/>
-  <rect x="96" y="122" width="18" height="12" rx="3" fill="#f3c74a"/>
-  <path d="M74 142 h62" stroke="#ffffff" stroke-opacity=".5" stroke-width="2" stroke-dasharray="4 4"/>
+// 아이 안전 가방: 투명한 몸통이라 담은 물건이 다 보임
+const BAG_BACK = `<svg viewBox="0 0 240 250" aria-hidden="true">
+  <path d="M68 78 C40 110 36 170 44 214" fill="none" stroke="#a3165f" stroke-width="13" stroke-linecap="round"/>
+  <path d="M172 78 C200 110 204 170 196 214" fill="none" stroke="#a3165f" stroke-width="13" stroke-linecap="round"/>
+  <path d="M96 64 C96 28 144 28 144 64" fill="none" stroke="#3b3893" stroke-width="10" stroke-linecap="round"/>
+  <rect x="46" y="58" width="148" height="176" rx="50" fill="#3b3893" fill-opacity=".08"/>
+</svg>`;
+const BAG_FRONT = `<svg class="front" viewBox="0 0 240 250" aria-hidden="true">
+  <rect x="46" y="58" width="148" height="176" rx="50" fill="#ffffff" fill-opacity=".14" stroke="#3b3893" stroke-width="5"/>
+  <path d="M62 94 Q120 74 178 94" fill="none" stroke="#3b3893" stroke-width="2.5" stroke-dasharray="3 5" stroke-linecap="round"/>
+  <circle cx="120" cy="84" r="5" fill="#f3c74a" stroke="#3b3893" stroke-width="2"/>
+  <rect x="48" y="188" width="144" height="16" fill="#f3c74a" fill-opacity=".55"/>
+  <path d="M48 196 H192" stroke="#ffffff" stroke-width="2" stroke-opacity=".9" stroke-dasharray="10 6"/>
+  <path d="M66 116 Q60 150 68 182" fill="none" stroke="#ffffff" stroke-width="7" stroke-linecap="round" stroke-opacity=".75"/>
+  <path d="M150 58 L150 42" stroke="#3b3893" stroke-width="2"/>
+  <rect x="132" y="22" width="40" height="22" rx="6" fill="#a3165f"/>
+  <text x="152" y="38" text-anchor="middle" font-size="12" font-weight="800" fill="#fff" font-family="Pretendard, sans-serif">안전</text>
 </svg>`;
 
 // ---------- 3 꿈나무: 재난가방 ----------
+const pic = (x) => h('img', { class: 'pic', src: `img/bag/${x.id}.png`, alt: '', draggable: 'false' }); // AI로 만든 실사 그림
 function bag(box) {
   const picked = new Map(); // id → 가방 안 그림
   const meter = h('span', { class: 'meter' });
   const note = h('p', { class: 'small muted', role: 'status' }, '물건을 누르면 가방에 쏙 들어가요. 다시 누르면 꺼내요.');
   const pile = h('div', { class: 'pile' });
-  const bagBox = h('div', { class: 'bagbox' }, pile); bagBox.insertAdjacentHTML('beforeend', BACKPACK);
+  const bagBox = h('div', { class: 'bagbox' }, pile); bagBox.insertAdjacentHTML('afterbegin', BAG_BACK); bagBox.insertAdjacentHTML('beforeend', BAG_FRONT);
   const done = h('button', { class: 'btn', type: 'button' }, '가방 닫기');
   const sync = () => { meter.textContent = `${picked.size} / ${BAG.limit}`; done.disabled = picked.size === 0; };
   const bump = (cls) => { bagBox.classList.remove(cls); void bagBox.offsetWidth; bagBox.classList.add(cls); };
   const grid = h('div', { class: 'bag' }, shuffle(BAG.items).map((x) => {
-    const b = h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', 'aria-label': x.name }, h('span', { class: 'ic' }, x.icon), x.name);
+    const b = h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', 'aria-label': x.name }, pic(x), x.name);
     b.addEventListener('click', async () => {
       if (picked.has(x.id)) { // 꺼내기
         const inBag = picked.get(x.id); picked.delete(x.id); b.setAttribute('aria-pressed', 'false'); sync();
         const from = inBag; inBag.style.visibility = 'hidden';
-        await fly(from, b, h('span', {}, x.icon), 380); inBag.remove(); return;
+        await fly(from, b, h('span', {}, pic(x)), 380); inBag.remove(); return;
       }
       if (picked.size >= BAG.limit) { bump('bulge'); note.textContent = `가방이 꽉 찼어요! 하나를 꺼내야 ${x.name}을(를) 넣을 수 있어요.`; return; }
-      const inBag = h('span', { style: `transform:rotate(${Math.round(Math.random() * 30 - 15)}deg);visibility:hidden` }, x.icon);
+      const inBag = h('span', { style: `transform:rotate(${Math.round(Math.random() * 30 - 15)}deg);visibility:hidden` }, pic(x));
       pile.append(inBag); picked.set(x.id, inBag); b.setAttribute('aria-pressed', 'true'); sync();
       note.textContent = `${x.name} 넣었어요.`;
-      await fly(b, inBag, h('span', {}, x.icon));
+      await fly(b, inBag, h('span', {}, pic(x)));
       inBag.style.visibility = ''; bump('bulge');
     });
     return b;
   }));
   done.addEventListener('click', () => {
     const r = bagResult(BAG.items, [...picked.keys()]);
-    box.replaceChildren(...kept('b3', {
+    box.replaceChildren(bagBox, ...kept('b3', { // 다 싼 투명 가방을 결과 위에 그대로 보여 줌
       title: r.odd.length ? `꼭 필요한 것 ${r.good.length}개를 담았어요` : `${r.good.length}개 모두 꼭 필요한 것!`,
-      lines: [`내 가방: ${r.good.concat(r.odd).map((x) => x.icon + ' ' + x.name).join(', ')}`,
+      lines: [`내 가방: ${r.good.concat(r.odd).map((x) => x.name).join(', ')}`,
         ...r.odd.map((x) => `· ${x.name} → ${x.why}`),
         r.missed.length ? `못 넣은 필요한 것: ${r.missed.map((x) => x.name).join(', ')} — 가족과 무엇을 뺄지 정해 보세요.` : '',
         '부스에서 받은 비상연락 카드도 가방에 꼭 넣어 두세요.'].filter(Boolean),
@@ -254,7 +289,7 @@ function article(box) {
     }));
   });
   sync();
-  box.replaceChildren(a.sample ? h('span', { class: 'tag plain', style: 'align-self:flex-start' }, '예문') : null, h('h3', {}, a.title), text, status, fixes, done);
+  box.replaceChildren(...[a.sample && h('span', { class: 'tag plain', style: 'align-self:flex-start' }, '예문'), h('h3', {}, a.title), text, status, fixes, done].filter(Boolean));
 }
 
 // ---------- 5 친절한 페미: 책 뽑기 ----------
@@ -271,18 +306,27 @@ function book(box) {
       [{ transform: 'none' }, { transform: 'translateY(-16px)' }, { transform: 'none' }], { duration: 320, delay: i * 45 }).finished));
     show(b);
   });
+  // 실제 표지(알라딘 검색으로 받은 그림)가 있으면 덮고, 없으면 색 표지 그대로
+  // 알라딘 표지는 행사 당일(한국 시각 12.10)에만, 미리보기는 주소 끝 ?cover
+  const coverDay = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10) === '2026-12-10' || new URLSearchParams(location.search).has('cover');
+  const coverImg = (b) => { if (!coverDay || !b.cover) return null; const i = h('img', { class: 'real', src: b.cover, alt: '' }); i.onerror = () => i.remove(); return i; };
   function show(b) {
+    const m = b.title.match(/^(.+?)\s*[(:]\s*(.*)$/); // 부제는 작게
+    const main = m ? m[1] : b.title, sub = m && m[2];
     const shop = SHOPS.find((x) => x.name === b.shop);
     const shops = [...new Set([b.shop, ...SHOPS.map((x) => x.name), ...BOOKS.map((x) => x.shop)])].slice(0, 5);
     const to = h('p', { class: 'to' });
-    const card = h('div', { class: 'bm', style: `--book:${BOOKC[b.no % BOOKC.length]}` }, h('div', { class: 'bm-in' },
-      h('div', { class: 'bm-face' }, h('p', { class: 'no' }, `성평등 책 100선 · No.${no3(b.no)}`), h('h3', {}, b.title), h('p', { class: 'au' }, b.author),
-        b.line && h('p', { class: 'ln' }, `“${b.line}”`), to, h('p', { class: 'from' }, `${b.shop} 추천`)),
-      h('div', { class: 'bm-face back', 'aria-hidden': 'true' }, h('p', { class: 'no' }, '100권을 고른 책방 5곳'),
+    const card = h('div', { class: `bm m${b.no % 5}` }, h('div', { class: 'bm-in' },
+      h('div', { class: 'bm-face' }, h('p', { class: 'no' }, `성평등 책 · No.${no3(b.no)}`),
+        h('p', { class: 'ln' }, h('span', {}, b.line ? b.line.replace(/^[“"‘']|[”"’']$/g, '') : main)),
+        h('h3', {}, `「${main}」`), h('p', { class: 'au' }, sub ? `${b.author} · ${sub.replace(/\)$/, '')}`.slice(0, 40) : b.author), to,
+        h('p', { class: 'from' }, `${b.shop} 추천`)),
+      h('div', { class: 'bm-face back', 'aria-hidden': 'true' }, h('p', { class: 'no' }, 'SIGNAL · 성평등 책'), h('p', { class: 'back-t' }, '이 책들을 고른 책방 5곳'),
         h('ul', { class: 'shops' }, [...shops].sort().map((x) => h('li', { class: x === b.shop ? 'on' : null }, x, x === b.shop && h('small', {}, '이 책을 고른 곳')))),
         h('p', { class: 'from', style: 'margin-top:auto' }, '책방에서 이 책을 만나 보세요'))));
     const set = h('div', { class: 'bookset', style: `--book:${BOOKC[b.no % BOOKC.length]}` },
-      h('div', { class: 'cover', 'aria-hidden': 'true' }, h('span', { class: 'n' }, no3(b.no)), h('b', {}, b.title), h('small', {}, b.author)), card);
+      h('div', { class: 'cv' }, h('div', { class: 'cover', 'aria-hidden': 'true' }, h('span', { class: 'n' }, no3(b.no)), h('b', {}, main), h('small', {}, b.author.slice(0, 14)), coverImg(b)),
+        h('p', { class: 'credit' }, '표지 이미지 · 알라딘')), card);
     const flip = h('button', { class: 'btn ghost', type: 'button' }, '책갈피 뒤집기 · 책방 5곳 보기');
     flip.addEventListener('click', () => { const on = card.classList.toggle('flip'); flip.textContent = on ? '책갈피 앞면 보기' : '책갈피 뒤집기 · 책방 5곳 보기'; });
     const who = h('input', { type: 'text', maxlength: 20, placeholder: '예: 고3 딸, 같이 일하는 동료' });
@@ -290,10 +334,10 @@ function book(box) {
     const save = h('button', { class: 'btn', type: 'button' }, '책 카드 담기');
     save.addEventListener('click', () => box.replaceChildren((set.classList.add('done'), set), ...kept('b5', {
       title: `${no3(b.no)} ${b.title}`,
-      lines: [b.author, `고른 곳: ${b.shop}`, b.line, who.value.trim() && `건네고 싶은 사람: ${who.value.trim()}`,
+      lines: [`${b.author} · ${b.pub} · ${b.field}`, `고른 곳: ${b.shop}`, b.why, who.value.trim() && `건네고 싶은 사람: ${who.value.trim()}`,
         shop && `${shop.name} · ${shop.where}${shop.hours ? ' · ' + shop.hours : ''}`].filter(Boolean),
     })));
-    box.replaceChildren(BOOKS_SAMPLE ? h('span', { class: 'tag plain', style: 'align-self:flex-start' }, '예시 목록 · 책방 이름은 가짜') : null, set, flip,
+    box.replaceChildren(...[BOOKS_SAMPLE && h('span', { class: 'tag plain', style: 'align-self:flex-start' }, '예시 목록 · 책방 이름은 가짜'), set, flip].filter(Boolean),
       h('label', { class: 'field' }, h('span', {}, '이 책을 누구에게 건네고 싶나요?'), who), save);
   }
   box.replaceChildren(shelf, h('p', { class: 'small muted', style: 'text-align:center' }, '책방 5곳이 고른 책이 꽂혀 있어요'), go);
@@ -360,7 +404,7 @@ function flood(box) {
       lines: todo.length ? ['먼저 챙길 것', ...todo.map((t) => '· ' + t.kit)] : ['잘 준비돼 있어요! 이웃과 이 점검을 나눠 보세요.'],
     }));
   });
-  box.replaceChildren(FLOOD.sample ? h('span', { class: 'tag plain', style: 'align-self:flex-start' }, '예시 문항') : null, ...qs, done);
+  box.replaceChildren(...[FLOOD.sample && h('span', { class: 'tag plain', style: 'align-self:flex-start' }, '예시 문항'), ...qs, done].filter(Boolean));
 }
 
 // ---------- 2 새나가온: 모두의 시그널 마음쌓기 ----------
