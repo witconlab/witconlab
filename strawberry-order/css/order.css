@@ -10,6 +10,8 @@ main { max-width: 480px; margin: 0 auto; padding: 8px 16px 40px; }
 .card h2 { margin: 0 0 10px; font-size: 17px; line-height: 1.4; }
 .note { font-size: 14px; line-height: 1.6; color: var(--mute); margin: 8px 0; }
 .note:empty { display: none; }
+.check { margin: 10px 0; padding: 10px 12px; background: #fff8e6; border-radius: 8px; font-size: 14px; line-height: 1.6; }
+.check ul { margin: 4px 0 0; padding-left: 18px; }
 .note.warn { color: var(--red-d); background: #fff0f0; border-radius: 8px; padding: 8px 10px; }
 .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
 .tab { min-height: 48px; border: 2px solid var(--line); background: #fff; border-radius: 12px; font: inherit; font-weight: 700; color: var(--mute); cursor: pointer; }

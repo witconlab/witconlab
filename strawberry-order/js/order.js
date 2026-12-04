@@ -5,7 +5,7 @@ const LABELS = { P15: '택배 15구 (중상과)', P29: '택배 29구 (중하과)
 const KEYS = { 택배: ['P15', 'P29'], 직거래: ['DL', 'DM', 'DS'] };
 const SIZE_NOTE = '수확 시기마다 크기가 다를 수 있습니다. 불편하신 분은 신청을 고민해 주세요.';
 const PACK_PHOTOS = [['img/berry-trays.jpg', '트레이에 한 알씩 담은 딸기'], ['img/berry-packed.jpg', '상자 안에 트레이 두 개를 넣은 모습'], ['img/berry-box.jpg', 'BERRY MAKERS 딸기 상자']];
-const PARCEL_NOTE = '가격은 택배비 포함이에요. 수확 날 상황에 따라 크기가 달라질 수 있습니다. 날씨와 운송 상황에 따라 눌림이 생길 수 있습니다.';
+const PARCEL_CHECKS = ['가격은 택배비 포함이에요.', '수확 날 상황에 따라 크기가 달라질 수 있어요.', '날씨와 운송 상황에 따라 눌림이 생길 수 있어요.'];
 const PAY_NOTE = '입금자명은 주문자 이름으로 해 주세요.';
 const confirmNote = () => cfg.wedConfirmed ? '이번 주 수요일 직거래는 배달이 확정됐어요.' : `이번 주 수요일 주문이 ${cfg && cfg.minDirect > 0 ? cfg.minDirect : 5}건 이상 모이면 배달이 확정되고 문자로 알려드려요.`;
 const UNIT = { P15: '박스', P29: '박스', DL: 'kg', DM: 'kg', DS: 'kg' };
@@ -179,7 +179,8 @@ function refresh() {
         el('div', { className: 'price', textContent: won(cfg.prices[k]) + (direct ? ' / kg' : ' (택배비 포함)') + (!out && left <= 3 ? ` · ${left}${UNIT[k] === 'kg' ? ' kg' : '박스'} 남음` : '') })),
       out ? el('span', { className: 'soldout', textContent: '마감' }) : el('div', { className: 'qty' }, minus, output, plus)));
   });
-  prods.append(el('p', { className: direct ? 'note warn' : 'note', textContent: direct ? SIZE_NOTE : PARCEL_NOTE }));
+  prods.append(direct ? el('p', { className: 'note warn', textContent: SIZE_NOTE }) : el('div', { className: 'check' },
+    el('strong', { textContent: '주문 전 체크사항' }), el('ul', {}, PARCEL_CHECKS.map((t) => el('li', { textContent: t })))));
   if (!direct) prods.append(el('figure', { className: 'pack' }, // 실제 택배 포장 사진
     el('figcaption', { textContent: '택배는 이렇게 보내 드려요' }),
     el('div', { className: 'pack-row' }, PACK_PHOTOS.map(([src, alt]) => el('img', { src, alt, loading: 'lazy' })))));
