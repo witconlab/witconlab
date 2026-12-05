@@ -35,7 +35,7 @@ function adminLogin_(b) {
   return { ok: true, adminToken: t };
 }
 
-var ADMIN_WRITES = { markPaid: 1, cancel: 1, setTracking: 1, harvest: 1, adjustStock: 1, saveSettings: 1, registerPush: 1 };
+var ADMIN_WRITES = { markPaid: 1, cancel: 1, setTracking: 1, harvest: 1, adjustStock: 1, saveSettings: 1, registerPush: 1, addPhoto: 1, deletePhoto: 1, movePhoto: 1 };
 
 function admin_(b) {
   if (b.action === 'adminLogin') {
@@ -48,7 +48,8 @@ function admin_(b) {
   }
   var fn = { dashboard: dashboard_, settings: settings_, orders: orders_, stats: stats_, lastHarvest: lastHarvest_,
     markPaid: markPaid_, cancel: cancel_, setTracking: setTracking_, harvest: harvest_,
-    adjustStock: adjustStock_, saveSettings: saveSettings_, registerPush: registerPush_ }[b.action];
+    adjustStock: adjustStock_, saveSettings: saveSettings_, registerPush: registerPush_,
+    photos: photos_, addPhoto: addPhoto_, deletePhoto: deletePhoto_, movePhoto: movePhoto_ }[b.action];
   if (!fn) return fail_('BAD_ACTION', '알 수 없는 요청이에요.');
   if (!isAdmin_(b)) return adminAuthFail_();
   var out = ADMIN_WRITES[b.action] ? locked_(function () { return fn(b); }) : fn(b);
@@ -271,3 +272,65 @@ function registerPush_(b) {
   props.setProperty('FCM_TOKENS', JSON.stringify(list));
   return { ok: true };
 }
+
+// ---------- 사진 (드라이브 '딸기 주문 사진' 폴더, 손님 페이지 '농장 소식') ----------
+
+var PHOTO_MAX = 20;
+var PHOTO_MAX_B64 = 3000000; // 관리 앱이 1200px JPEG로 줄여 보낸다 (보통 0.3MB)
+
+function photoUrl_(id) { return 'https://lh3.googleusercontent.com/d/' + id + '=w1200'; }
+
+// [{id, caption, order, row}] 순서대로
+function photoList_() {
+  return sheet_('사진').getDataRange().getValues().map(function (r, i) {
+    return { id: String(r[0]), caption: String(r[1] || ''), order: Number(r[2]) || 0, row: i + 1, url: photoUrl_(r[0]) };
+  }).slice(1).filter(function (p) { return p.id; }).sort(function (a, c) { return a.order - c.order; });
+}
+
+function photoFolder_() {
+  var props = PropertiesService.getScriptProperties(), id = props.getProperty('PHOTO_FOLDER');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) { /* 지워졌으면 새로 만든다 */ } }
+  var f = DriveApp.createFolder('딸기 주문 사진');
+  props.setProperty('PHOTO_FOLDER', f.getId());
+  return f;
+}
+
+function photos_() {
+  return { ok: true, max: PHOTO_MAX, photos: photoList_().map(function (p) { return { id: p.id, caption: p.caption, url: p.url }; }) };
+}
+
+function addPhoto_(b) {
+  var caption = str_(b.caption);
+  if (typeof b.data !== 'string' || !b.data || b.data.length > PHOTO_MAX_B64 || caption.length > 40) return badInput_('사진이나 설명을 확인해 주세요.');
+  var list = photoList_();
+  if (list.length >= PHOTO_MAX) return fail_('FULL', '사진은 ' + PHOTO_MAX + '장까지 올릴 수 있어요. 안 쓰는 사진을 지워 주세요.');
+  var bytes;
+  try { bytes = Utilities.base64Decode(b.data); } catch (e) { return badInput_('사진을 읽지 못했어요.'); }
+  if (bytes[0] !== -1 || bytes[1] !== -40) return badInput_('JPEG 사진만 올릴 수 있어요.'); // FF D8
+  var file = photoFolder_().createFile(Utilities.newBlob(bytes, 'image/jpeg', 'berry-' + Date.now() + '.jpg'));
+  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); // 손님 페이지에 보이려면 공개 보기
+  var order = list.length ? list[list.length - 1].order + 1 : 1;
+  sheet_('사진').appendRow([file.getId(), noFormula_(caption), order, new Date()]);
+  return { ok: true, id: file.getId() };
+}
+
+function deletePhoto_(b) {
+  var p = photoList_().filter(function (x) { return x.id === String(b.id); })[0];
+  if (!p) return fail_('NOT_FOUND', '사진을 찾을 수 없어요.');
+  sheet_('사진').getRange(p.row, 1, 1, 4).setValues([['', '', '', '']]); // 내용만 지운 행은 읽을 때 건너뜀
+  try { DriveApp.getFileById(p.id).setTrashed(true); } catch (e) { console.error(errText_(e)); } // 휴지통(30일 복구 가능)
+  return { ok: true };
+}
+
+function movePhoto_(b) {
+  var list = photoList_(), i = list.map(function (x) { return x.id; }).indexOf(String(b.id)), j = i + b.dir;
+  if (i < 0) return fail_('NOT_FOUND', '사진을 찾을 수 없어요.');
+  if ((b.dir !== -1 && b.dir !== 1) || j < 0 || j >= list.length) return badInput_();
+  var t = list[i]; list[i] = list[j]; list[j] = t;
+  var sh = sheet_('사진');
+  list.forEach(function (p, k) { sh.getRange(p.row, 3).setValue(k + 1); });
+  return { ok: true };
+}
+
+// 편집기에서 한 번 실행: 드라이브 권한을 허용하고 '딸기 주문 사진' 폴더를 만든다.
+function authorizeDrive() { Logger.log('사진 폴더: ' + photoFolder_().getName()); }

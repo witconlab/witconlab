@@ -5,10 +5,11 @@ import { renderDash } from './screens/dash.js';
 import { renderOrders } from './screens/orders.js';
 import { renderStock } from './screens/stock.js';
 import { renderStats } from './screens/stats.js';
+import { renderPhotos } from './screens/photos.js';
 import { openHarvest } from './screens/harvest.js';
 
 const $ = (s) => document.querySelector(s);
-const TABS = [['dash', '이번 주', renderDash], ['orders', '주문', renderOrders], ['stock', '재고·가격', renderStock], ['stats', '통계', renderStats]];
+const TABS = [['dash', '이번 주', renderDash], ['orders', '주문', renderOrders], ['stock', '재고·가격', renderStock], ['stats', '통계', renderStats], ['photos', '사진', renderPhotos]];
 const ctx = { tab: 'dash', filter: 'all', note: '', unit: 'week', go };
 let seq = 0;
 

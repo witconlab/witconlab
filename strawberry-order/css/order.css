@@ -106,3 +106,9 @@ input[readonly] { background: #f7f1ee; }
 .shop .done .total strong { color: var(--ink); }
 .prod .sub { font-size: 13px; color: var(--mute); }
 .prod .sub:empty { display: none; }
+.news { padding: 16px 0 16px 16px; border-bottom: 8px solid var(--gray, #f2f3f6); }
+.news h2 { margin: 0 0 10px; font-size: 18px; }
+.news-row { display: flex; gap: 8px; overflow-x: auto; padding-right: 16px; scroll-snap-type: x mandatory; }
+.news figure { flex: none; width: 150px; margin: 0; scroll-snap-align: start; }
+.news img { display: block; width: 150px; height: 190px; object-fit: cover; border-radius: 8px; background: #f2f3f6; }
+.news figcaption { font-size: 13px; color: var(--mute); margin-top: 4px; line-height: 1.4; word-break: keep-all; }

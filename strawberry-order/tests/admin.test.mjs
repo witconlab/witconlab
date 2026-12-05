@@ -250,3 +250,30 @@ test('a throwing push does not break the lockout response', () => {
   for (let i = 0; i < 4; i++) g.call('adminLogin', { pin: '000000' });
   assert.equal(g.call('adminLogin', { pin: '000000' }).error, 'LOCKED');
 });
+
+test('photos: add (JPEG only, public view), list in order, move, delete, shown in customer config', () => {
+  const { g, a } = boot();
+  const jpg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 1, 2, 3]).toString('base64');
+  assert.equal(a('addPhoto', { data: Buffer.from('GIF89a').toString('base64') }).error, 'BAD_INPUT');
+  assert.equal(a('addPhoto', { data: jpg, caption: 'x'.repeat(41) }).error, 'BAD_INPUT');
+  assert.equal(g.call('addPhoto', { data: jpg }).error, 'AUTH');
+  const p1 = a('addPhoto', { data: jpg, caption: '12월 하우스' }).id, p2 = a('addPhoto', { data: jpg, caption: '=수확' }).id;
+  assert.equal(g.drive.files.get(p1).sharing, 'ANYONE_WITH_LINK:VIEW');
+  assert.equal(g.drive.folders.size, 1); // 폴더는 한 번만 만든다
+  assert.deepEqual(a('photos').photos.map((p) => p.caption), ['12월 하우스', "'=수확"]);
+  assert.equal(a('movePhoto', { id: p2, dir: 1 }).error, 'BAD_INPUT'); // 이미 맨 뒤
+  assert.equal(a('movePhoto', { id: p2, dir: -1 }).ok, true);
+  assert.deepEqual(a('photos').photos.map((p) => p.id), [p2, p1]);
+  assert.equal(a('deletePhoto', { id: p2 }).ok, true);
+  assert.equal(g.drive.files.get(p2).trashed, true);
+  const cfg = g.call('config');
+  assert.deepEqual(j(cfg.photos), [{ url: `https://lh3.googleusercontent.com/d/${p1}=w1200`, caption: '12월 하우스' }]);
+  assert.equal(a('deletePhoto', { id: p2 }).error, 'NOT_FOUND');
+});
+
+test('photos: limit of 20', () => {
+  const { a } = boot();
+  const jpg = Buffer.from([0xff, 0xd8, 0]).toString('base64');
+  for (let i = 0; i < 20; i++) assert.equal(a('addPhoto', { data: jpg }).ok, true);
+  assert.equal(a('addPhoto', { data: jpg }).error, 'FULL');
+});

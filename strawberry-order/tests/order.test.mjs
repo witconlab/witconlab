@@ -240,5 +240,5 @@ test('public config has no customer data (only payment info the farm shows on pu
   g.call('order', { ...base, name: '김비밀', phone: '010-9999-8888', address: '서울 비밀구 1' });
   const json = JSON.stringify(g.call('config'));
   assert.doesNotMatch(json, /김비밀|9999|비밀구/);
-  assert.deepEqual(Object.keys(JSON.parse(json)).sort(), ['account', 'bank', 'deadlineHour', 'holder', 'kakaopayLink', 'minDirect', 'ok', 'prices', 'selling', 'slots', 'stock', 'wed', 'wedConfirmed']);
+  assert.deepEqual(Object.keys(JSON.parse(json)).sort(), ['account', 'bank', 'deadlineHour', 'holder', 'kakaopayLink', 'minDirect', 'ok', 'photos', 'prices', 'selling', 'slots', 'stock', 'wed', 'wedConfirmed']);
 });

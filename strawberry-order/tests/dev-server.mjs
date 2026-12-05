@@ -29,6 +29,7 @@ function boot() {
   for (const k in prices) { upsert('설정', 'price_' + k, prices[k]); upsert('재고', k, stock[k]); }
   upsert('설정', 'bank', '농협'); upsert('설정', 'account', '351-0000-0000-00'); upsert('설정', 'holder', '홍길동');
   g.props.set('ADMIN_PIN', '123456');
+  g.ctx.photoUrl_ = (id) => '/__photo/' + id; // 드라이브 대신 메모리 사진
   g.props.set('SOLAPI_KEY', 'dummy'); g.props.set('SOLAPI_SECRET', 'dummy'); g.props.set('SOLAPI_FROM', '01000000000');
   g.props.set('FCM_PROJECT_ID', 'dummy-project'); g.props.set('FCM_SA_JSON', FAKE_SA); g.props.set('FCM_TOKENS', '["dummy-token"]');
   g.ctx.UrlFetchApp.fetch = (url, opts) => {
@@ -54,6 +55,8 @@ const server = http.createServer((req, res) => {
       if (p === '/__outbox/clear') { outbox = []; return json({ ok: true }); }
       if (p === '/__time') { const iso = JSON.parse(body || '{}').iso; fixedNow = iso ? Date.parse(iso) : null; g.ctx.__now = nowMs(); return json({ ok: true, now: new Date(g.ctx.__now).toISOString() }); }
       if (p === '/__hourly') { g.ctx.__now = nowMs(); g.ctx.hourlyJob(); return json({ ok: true }); }
+      const ph = p.startsWith('/__photo/') && g.drive.files.get(p.slice(9));
+      if (ph) { res.writeHead(200, { 'Content-Type': 'image/jpeg' }); return res.end(Buffer.from(ph.bytes.map((b) => (b + 256) % 256))); }
       if (p === '/__reset') { outbox = []; boot(); return json({ ok: true }); }
       res.writeHead(404); res.end('not found');
     });

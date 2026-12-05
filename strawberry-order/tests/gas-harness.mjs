@@ -92,6 +92,22 @@ export function loadGas(files) {
   ctx.LockService = {
     getScriptLock: () => ({ waitLock() { acquire(); }, releaseLock() {}, tryLock: () => { acquire(); return true; } }),
   };
+  // DriveApp mock: one folder tree in memory. drive.files: id -> {bytes, sharing, trashed}
+  const drive = { folders: new Map(), files: new Map(), n: 0 };
+  ctx.DriveApp = {
+    Access: { ANYONE_WITH_LINK: 'ANYONE_WITH_LINK' }, Permission: { VIEW: 'VIEW' },
+    createFolder(name) {
+      const id = 'fold' + ++drive.n;
+      const f = { getId: () => id, name, createFile(blob) {
+        const fid = 'file' + ++drive.n, rec = { bytes: blob.bytes, type: blob.type, name: blob.name, sharing: null, trashed: false };
+        drive.files.set(fid, rec);
+        return { getId: () => fid, setSharing(a, p) { rec.sharing = a + ':' + p; return this; } };
+      } };
+      drive.folders.set(id, f); return f;
+    },
+    getFolderById(id) { if (!drive.folders.has(id)) throw new Error('no folder'); return drive.folders.get(id); },
+    getFileById(id) { const r = drive.files.get(id); if (!r) throw new Error('no file'); return { setTrashed(t) { r.trashed = t; return this; } }; },
+  };
   ctx.Logger = { log() {} };
   ctx.Utilities = {
     DigestAlgorithm: { SHA_256: 'SHA_256' },
@@ -111,6 +127,7 @@ export function loadGas(files) {
       return buf.toString('base64url') + (buf.length % 3 ? '='.repeat(3 - (buf.length % 3)) : '');
     },
     getUuid: () => crypto.randomUUID(),
+    newBlob: (bytes, type, name) => ({ bytes, type, name }),
     // Only the zone-aware 'HH:mm' / 'yyyy-MM-dd' patterns the code uses.
     formatDate(d, tz, pat) {
       const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(d).map((x) => [x.type, x.value]));
@@ -150,7 +167,7 @@ export function loadGas(files) {
     const out = ctx.doPost({ postData: { contents: JSON.stringify({ action, ...body }) } });
     return JSON.parse(out.getContent());
   }
-  return { ctx, call, book, fetches, props, cache, lockState, triggers };
+  return { ctx, call, book, fetches, props, cache, lockState, triggers, drive };
 }
 
 const dir = new URL('../apps-script/', import.meta.url).pathname;

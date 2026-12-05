@@ -7,7 +7,8 @@ var SHEETS = {
   '재고': ['key', 'qty'],
   '수확': ['date'].concat(KEYS, ['입력시각']),
   '알림로그': ['at', 'orderId', 'kind', 'ok', 'detail'],
-  '재고수정': ['at', 'key', 'before', 'after']
+  '재고수정': ['at', 'key', 'before', 'after'],
+  '사진': ['id', 'caption', 'order', 'at']
 };
 var DEFAULT_SETTINGS = [
   ['selling', true], ['minDirect', 5], ['deadlineHour', 17], ['remindHours', 24], ['retainDays', 180], ['shipWarnDays', 2],
@@ -212,7 +213,8 @@ function config_() {
   return {
     ok: true, prices: s.prices, stock: readStock_(), slots: slotsLeft_(s, wed), wed: wed, selling: s.selling, minDirect: s.minDirect,
     deadlineHour: s.deadlineHour, wedConfirmed: wedConfirmed_(s, wed),
-    bank: s.bank, account: s.account, holder: s.holder, kakaopayLink: s.kakaopayLink
+    bank: s.bank, account: s.account, holder: s.holder, kakaopayLink: s.kakaopayLink,
+    photos: photoList_().map(function (p) { return { url: p.url, caption: p.caption }; })
   };
 }
 

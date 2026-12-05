@@ -109,7 +109,11 @@ function renderForm() {
       <div class="total"><span>합계</span><strong id="total">0원</strong></div>
       <button class="btn" id="submit" type="submit">주문하기</button>
     </div>`;
-  app.replaceChildren(tabs, form);
+  const news = cfg.photos && cfg.photos.length ? el('section', { className: 'news', ariaLabel: '농장 소식' },
+    el('h2', { textContent: '농장 소식' }),
+    el('div', { className: 'news-row' }, cfg.photos.map((p) => el('figure', {},
+      el('img', { src: p.url, alt: p.caption || '농장 사진', loading: 'lazy' }), p.caption ? el('figcaption', { textContent: p.caption }) : '')))) : '';
+  app.replaceChildren(...[news, tabs, form].filter(Boolean));
   const phone = $('#phone');
   phone.addEventListener('input', () => { phone.value = formatPhone(phone.value); $('#phoneErr').hidden = true; });
   $('#addrBtn').onclick = openPostcode;
