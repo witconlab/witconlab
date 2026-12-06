@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마을을 움직이는 힘 · 2강 AI 활용</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;900&display=swap">
+<link rel="stylesheet" href="deck.css">
+<style>
+/* 2강에만 쓰는 것 */
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*3)}
+.stat div{border-top:calc(var(--u)*.15) solid currentColor;padding-top:calc(var(--u)*1)}
+.stat .big{font-family:var(--serif);font-weight:900;font-size:calc(var(--u)*5.4);line-height:1;color:var(--accent)}
+.stat .big small{font-size:.4em;margin-left:.15em;color:var(--ink)}
+.talk{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--u)*1.6)}
+.talk div{background:#FFFDF8;border-top:calc(var(--u)*.4) solid var(--accent);padding:calc(var(--u)*1.4) calc(var(--u)*1.4) calc(var(--u)*1.8);display:flex;flex-direction:column;gap:calc(var(--u)*.6)}
+.talk .q{font-family:var(--serif);font-weight:900;font-size:calc(var(--u)*1.25);color:var(--accent);letter-spacing:.08em}
+.talk h3{font-size:calc(var(--u)*1.8)}
+.flow4{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--u)*1.2)}
+.flow4 div{border:calc(var(--u)*.15) solid currentColor;padding:calc(var(--u)*1.6);display:flex;flex-direction:column;gap:calc(var(--u)*.7);position:relative}
+.flow4 .no{font-family:var(--serif);font-weight:900;font-size:calc(var(--u)*3);line-height:1;color:var(--warm)}
+.flow4 .who{font-size:calc(var(--u)*1.05);font-weight:700;letter-spacing:.1em;color:var(--warm)}
+.tag{display:inline-block;font-size:calc(var(--u)*1.05);font-weight:700;letter-spacing:.08em;padding:calc(var(--u)*.3) calc(var(--u)*.8);border:1px solid currentColor;margin-right:calc(var(--u)*.6)}
+.form{display:grid;gap:0;border-top:calc(var(--u)*.2) solid var(--ink)}
+.form div{display:grid;grid-template-columns:calc(var(--u)*3) 1fr 1.3fr;gap:calc(var(--u)*1.2);align-items:baseline;padding:calc(var(--u)*.9) 0;border-bottom:1px solid var(--line)}
+.form b{font-family:var(--serif);font-weight:900;color:var(--accent);font-size:calc(var(--u)*1.6)}
+.form span{font-weight:700;font-size:calc(var(--u)*1.55)}
+.form em{font-style:normal;color:var(--muted);font-size:calc(var(--u)*1.25)}
+.form .dim{opacity:.45}
+.form.result div{grid-template-columns:calc(var(--u)*8) 1fr}
+.form.result b{font-size:calc(var(--u)*1.4)}
+.form.result span{font-weight:600;font-size:calc(var(--u)*1.6);line-height:1.5}
+.form i{font-style:normal;color:var(--accent);font-weight:700;background:#FBE3DC;padding:0 .3em}
+.words{display:grid;grid-template-columns:1fr 1fr;gap:0 calc(var(--u)*4);border-top:calc(var(--u)*.2) solid var(--ink)}
+.words div{display:grid;grid-template-columns:calc(var(--u)*13) 1fr;gap:calc(var(--u)*1.2);align-items:baseline;padding:calc(var(--u)*1) 0;border-bottom:1px solid var(--line)}
+.words b{font-family:var(--serif);font-weight:900;font-size:calc(var(--u)*1.85);color:var(--accent)}
+.words span{font-size:calc(var(--u)*1.6);font-weight:600}
+.loop{display:flex;gap:calc(var(--u)*.8);align-items:center;font-size:calc(var(--u)*1.2);font-weight:700}
+.loop b{font-family:var(--serif);color:var(--accent);margin-right:calc(var(--u)*.6)}
+.loop span{border:1px solid currentColor;padding:calc(var(--u)*.35) calc(var(--u)*1);opacity:.75}
+.loop span+span::before{content:"→ ";}
+.loop .on{background:var(--ink);color:var(--paper);opacity:1;border-color:var(--ink)}
+@media (max-aspect-ratio:1/1){.words,.words div{grid-template-columns:1fr!important}.stat,.talk,.flow4{grid-template-columns:1fr!important}.form div{grid-template-columns:1fr!important}}
+</style>
+</head>
+<body>
+<main id="deck">
+
+<!-- 01 표지 -->
+<section class="s photo">
+  <img class="bg" src="img/cover.jpg" alt="">
+  <div class="shade"></div>
+  <header class="run"><span><b>2강</b> 2026 주민자치 실전 학습과정 · 마을을 움직이는 힘</span><span>2026. 12. 7.</span></header>
+  <div class="in">
+    <p class="kick">2강 · AI 활용</p>
+    <h1>일을 가볍게 하는 힘<br><span class="hl">말로 쓰는</span> 사업계획서</h1>
+    <p class="lede">휴대폰 하나로, 우리 마을 고민을 사업계획서 한 장으로</p>
+    <p class="small">위서영 · 위트콘텐츠연구소 대표 · 광주여성기업종합지원센터 3층</p>
+  </div>
+  <p class="credit">사진 · 2026 전남광주 통합특별시 시민주권 정책 공론장</p>
+  <aside>인사. 오늘은 휴대폰 하나로 AI에게 일을 맡겨 보고, 특히 제가 실제로 쓰는 방법인 ‘말로 쓰는 사업계획서’를 함께 해 본다고 안내합니다.</aside>
+</section>
+
+<!-- 02 취지 -->
+<section class="s">
+  <header class="run"><span><b>2강</b> 우리의 취지, 다시 한번</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <p class="kick">마을을 움직이는 힘 · 3강</p>
+    <h2>마을은 사람이 모여 이해하고,<br>함께 정해서 움직일 때 바뀝니다</h2>
+    <div class="cols">
+      <div class="col"><p class="no">1</p><p class="small">11. 30 · 김영주 · 마을가치연구소 봄</p><h3>이해 · 마을의 판을 읽는 힘</h3><p class="body">주민자치 생태계와 우리 고민 나누기</p></div>
+      <div class="col"><p class="no">2</p><p class="small">12. 7 · 오늘 · 위서영</p><h3><span class="hl">도구 · 일을 가볍게 하는 힘</span></h3><p class="body">AI로 정리하고, 말로 사업계획서까지</p></div>
+      <div class="col"><p class="no">3</p><p class="small">12. 14 · 김은하 · 마연컨설팅</p><h3>방법 · 함께 정하는 힘</h3><p class="body">모두의 목소리가 담기는 민주적 회의법</p></div>
+    </div>
+  </div>
+  <aside>지난주 1강에서 마을의 판을 읽었다면, 오늘은 그 일을 가볍게 하는 도구를 다룹니다. 다음 주에는 함께 정하는 방법, 회의법으로 이어집니다.</aside>
+</section>
+
+<!-- 03 참여 QR -->
+<section class="s ink">
+  <header class="run"><span><b>2강</b> 여는 마당</span><span>JOIN · <span class="pg"></span></span></header>
+  <div class="in">
+    <p class="kick">여는 마당</p>
+    <div class="join">
+      <div class="qr" data-qr="#q1"></div>
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*2)">
+        <h2>휴대폰을 꺼내<br>QR을 찍어 주세요</h2>
+        <p class="lede">오늘은 포스트잇 대신 이 페이지에 적습니다.<br>적은 내용은 바로 이 화면에 올라와요.</p>
+        <p class="url" data-url=""></p>
+        <p class="small">카메라 앱으로 QR을 비추면 열려요 · 실습에 쓸 말도 여기서 복사합니다</p>
+      </div>
+    </div>
+  </div>
+  <aside>모두 접속할 때까지 잠시 기다립니다. 카메라로 QR 찍는 법을 모르는 분은 옆 분이 도와주도록 부탁합니다. 이 페이지도 AI와 함께 직접 만들었다는 것은 사례에서 이야기합니다.</aside>
+</section>
+
+<!-- 04 LIVE 1 -->
+<section class="s live alt" data-q="q1">
+  <header class="run"><span><b>LIVE</b> 여는 마당</span><span>Q1 · <span class="pg"></span></span></header>
+  <div class="mini"><span>참여 페이지<br><b>01 덜고 싶은 일</b></span><div class="qr" data-qr="#q1"></div></div>
+  <div class="in top">
+    <p class="count">지금까지 <b>0</b> 개의 이야기</p>
+    <h2>마을 활동에서<br>AI에게 덜어 내고 싶은 일은?</h2>
+    <div class="wall"></div>
+  </div>
+  <aside>한 줄씩 적게 합니다. 올라온 글을 읽어 주며 비슷한 것끼리 묶어 말해 줍니다. 부적절한 글은 카드를 클릭하면 이 화면에서만 숨겨집니다. 다음 장의 사전설문 결과와 비교합니다.</aside>
+</section>
+
+<!-- 05 사전설문 -->
+<section class="s">
+  <header class="run"><span><b>2강</b> 사전설문으로 본 우리</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <div class="split" style="grid-template-columns:1fr 1.1fr;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*2.4)">
+        <p class="kick">사전설문 · 15명 응답 · 12.3–12.4</p>
+        <h2>15명 모두<br>AI를 써 봤어요</h2>
+        <div class="stat">
+          <div><p class="big">15<small>명</small></p><p class="body">ChatGPT 앱이 있어요</p></div>
+          <div><p class="big">12<small>명</small></p><p class="body">Gemini 앱도 있어요</p></div>
+          <div><p class="big">12<small>명</small></p><p class="body">“가끔” 써요 · 자주 3명</p></div>
+        </div>
+      </div>
+      <div class="bars">
+        <p class="kick" style="color:var(--ink)">시간이 가장 많이 드는 일 · 여러 개 선택</p>
+        <div class="bar top"><div class="lab"><span>사업계획서·신청서</span><span>9명</span></div><div class="track"><div class="fill" style="width:60%"></div></div></div>
+        <div class="bar"><div class="lab"><span>공문·보고서</span><span>7명</span></div><div class="track"><div class="fill" style="width:46.7%"></div></div></div>
+        <div class="bar"><div class="lab"><span>정산·증빙 서류</span><span>6명</span></div><div class="track"><div class="fill" style="width:40%"></div></div></div>
+        <div class="bar"><div class="lab"><span>주민 의견 정리</span><span>5명</span></div><div class="track"><div class="fill" style="width:33.3%"></div></div></div>
+        <div class="bar"><div class="lab"><span>회의록 정리</span><span>4명</span></div><div class="track"><div class="fill" style="width:26.7%"></div></div></div>
+      </div>
+    </div>
+  </div>
+  <aside>처음 쓰는 분은 한 분도 없었습니다. 그래서 기초 설명은 짧게 하고, 가장 시간이 많이 드는 사업계획서를 바로 만들어 봅니다. 해 보고 싶은 것도 사업계획서가 가장 많았습니다. 방금 올라온 ‘덜고 싶은 일’과 비교해 봅니다.</aside>
+</section>
+
+<!-- NEW LIVE 2 -->
+<section class="s live alt" data-q="q2">
+  <header class="run"><span><b>LIVE</b> 이야기 나누기</span><span>Q2 · <span class="pg"></span></span></header>
+  <div class="mini"><span>참여 페이지<br><b>02 막히는 칸</b></span><div class="qr" data-qr="#q2"></div></div>
+  <div class="in top">
+    <p class="count">지금까지 <b>0</b> 개의 이야기</p>
+    <h2>사업계획서를 쓸 때<br>가장 막히는 칸은 어디예요?</h2>
+    <div class="wall"></div>
+  </div>
+  <aside>사업계획서가 1위였으니 어디서 막히는지 묻습니다. 올라온 글을 읽으며 “목적”, “예산 산출”, “기대효과”처럼 칸 이름으로 묶어 말해 줍니다. 다음 장의 양식에서 그 칸을 짚습니다.</aside>
+</section>
+
+<!-- NEW 양식 -->
+<section class="s">
+  <header class="run"><span><b>2강</b> 오늘 쓸 양식</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <div class="split" style="grid-template-columns:.8fr 1.4fr;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*2)">
+        <p class="kick">2026 광주 서구 주민주도 마을공동체 공모사업 · 서식 7</p>
+        <h2>오늘은 실제<br>공모 양식으로<br>써 봅니다</h2>
+        <p class="body">빈칸이 아홉 개. 막히는 칸은 대부분 <b class="hl">이미 머릿속에 있는데 글로 안 나오는 칸</b>이에요.</p>
+      </div>
+      <div class="form">
+        <div><b>1</b><span>사업목적 및 제안배경</span><em>모이게 된 계기, 사업 뒤 마을의 변화</em></div>
+        <div><b>2</b><span>사업개요</span><em>기간 · 지역 · 내용 · 사업비</em></div>
+        <div><b>3</b><span>사업 추진 경과</span><em>어떻게 의논하고 정했는지</em></div>
+        <div><b>4</b><span>세부추진계획</span><em>단위사업 4개 내외 · 대상·규모·방법</em></div>
+        <div><b>5</b><span>추진일정</span><em>단위사업별 언제</em></div>
+        <div><b>6</b><span>사업예산</span><em>품목 × 수량 × 단가</em></div>
+        <div><b>7</b><span>지역자원 협력 방안</span><em>함께할 단체·기관·전문가</em></div>
+        <div><b>8</b><span>기대효과 및 사후관리</span><em>끝나고도 이어 가려면</em></div>
+        <div class="dim"><b>9</b><span>3년간 사업 실적</span><em>활동 내역 · 사진</em></div>
+      </div>
+    </div>
+  </div>
+  <aside>광주 서구 공모 신청서식의 사업계획서 양식입니다. 다른 공모도 칸 이름만 조금 다르고 뼈대는 같습니다. 앞에서 나온 ‘막히는 칸’을 여기서 짚어 줍니다. 9번 실적은 기존 자료를 붙이면 되니 오늘은 1~8번만 합니다.</aside>
+</section>
+
+<!-- NEW 용어 -->
+<section class="s alt">
+  <header class="run"><span><b>2강</b> 사업계획서 말, 쉽게 풀면</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <p class="kick">어려운 말은 겁먹지 않기 · 뜻은 다 아는 이야기예요</p>
+    <h2>사업계획서 말,<br>쉽게 풀면 이래요</h2>
+    <div class="words">
+      <div><b>제안배경</b><span>왜 이 일을 하자고 했는지</span></div>
+      <div><b>추진 경과</b><span>지금까지 누구와 어떻게 의논했는지</span></div>
+      <div><b>단위사업</b><span>큰 사업 안의 작은 활동 하나하나</span></div>
+      <div><b>추진방법</b><span>그 활동을 어떻게 할지</span></div>
+      <div><b>사업비 · 보조금</b><span>전체 드는 돈 · 그중 지원받는 돈</span></div>
+      <div><b>비목</b><span>돈 쓰는 항목 이름 (강사수당, 소모품 등)</span></div>
+      <div><b>산출기초</b><span>금액 계산식 · 품목 × 수량 × 단가</span></div>
+      <div><b>지역자원</b><span>도와줄 이웃·단체·기관</span></div>
+      <div><b>기대효과</b><span>하고 나면 마을에 좋아지는 것</span></div>
+      <div><b>사후관리</b><span>사업이 끝나도 이어 가는 방법</span></div>
+    </div>
+    <p class="small">모르는 말이 나오면 AI에게 “이 말을 쉬운 말로 풀어 줘”라고 하면 돼요 · 참여 페이지에도 있어요</p>
+  </div>
+  <aside>용어 때문에 막히는 분이 많습니다. 하나씩 읽어 드리며 “이건 다 우리가 회의에서 하는 이야기”라고 짚어 줍니다. 특히 산출기초는 계산식이라는 것만 알면 됩니다.</aside>
+</section>
+
+<!-- 06 1강 고민 -->
+<section class="s alt">
+  <header class="run"><span><b>2강</b> 지난주 돌아보기</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <p class="kick">1강에서 나눈 우리의 고민 · 고민을 적은 10명 기준</p>
+    <h2>오늘 실습 주제는<br>이 고민들에서 고릅니다</h2>
+    <div class="cols">
+      <div class="col"><p class="no">A · 5명</p><h3>주민 참여 끌어내기</h3><p class="body">새 참여자 모집, 자발적 참여, 일회성으로 끝나지 않게</p></div>
+      <div class="col"><p class="no">B · 3명</p><h3>예산·회의·정산</h3><p class="body">예산 짜기, 회의 진행, 정산 서류</p></div>
+      <div class="col"><p class="no">C · 2명</p><h3>활동가와 의제</h3><p class="body">함께할 활동가 찾기, 마을 의제 발굴</p></div>
+    </div>
+  </div>
+  <aside>사전설문에서 고민을 적어 주신 10명 기준입니다. 다음 장에서 오늘 실습 주제를 휴대폰으로 투표합니다. 자기 고민으로 바꿔서 해도 좋다고 미리 말합니다.</aside>
+</section>
+
+<!-- 07 투표 -->
+<section class="s live">
+  <header class="run"><span><b>LIVE</b> 실습 주제 투표</span><span>VOTE · <span class="pg"></span></span></header>
+  <div class="mini"><span>참여 페이지<br><b>03 주제 투표</b></span><div class="qr" data-qr="#vote"></div></div>
+  <div class="in top">
+    <p class="count vote-total">지금까지 <b>0</b> 명 투표</p>
+    <h2>오늘 사업계획서로 바꿔 볼 고민은?</h2>
+    <div class="bars" style="margin-top:calc(var(--u)*2)">
+      <div class="bar" data-v="A"><div class="lab"><span><b>A</b>주민 참여 끌어내기</span><span class="n">0표</span></div><div class="track"><div class="fill"></div></div></div>
+      <div class="bar" data-v="B"><div class="lab"><span><b>B</b>예산·회의·정산을 가볍게</span><span class="n">0표</span></div><div class="track"><div class="fill"></div></div></div>
+      <div class="bar" data-v="C"><div class="lab"><span><b>C</b>함께할 활동가와 마을 의제 찾기</span><span class="n">0표</span></div><div class="track"><div class="fill"></div></div></div>
+    </div>
+  </div>
+  <aside>가장 많이 나온 주제로 강사 시연을 합니다. 참여자는 자기 마을 고민으로 바꿔서 해도 됩니다. 다시 누르면 표를 바꿀 수 있습니다.</aside>
+</section>
+
+<!-- 08 오늘 배울 것 -->
+<section class="s">
+  <header class="run"><span><b>2강</b> 오늘 배울 것</span><span>CONTENTS · <span class="pg"></span></span></header>
+  <div class="in">
+    <p class="kick">준비물 · 휴대폰 하나 · ChatGPT 또는 Gemini 앱</p>
+    <h2>휴대폰 하나로, 세 걸음</h2>
+    <div class="toc">
+      <div><p class="t">하나</p><h3>AI에게 일 시키는 말</h3><p class="body">네 칸만 채우면 원하는 답이 나와요</p></div>
+      <div><p class="t">둘</p><h3>제가 직접 해 본 사례</h3><p class="body">이번 강의 준비와 현장에서 AI와 함께 한 일</p></div>
+      <div><p class="t">셋</p><h3>실습 · 제 방식 보고, 같이 해 보기</h3><p class="body">공모 양식에 맞춰 말하면 AI가 정리, 다른 AI가 검토</p></div>
+    </div>
+  </div>
+  <aside>오늘은 노트북 없이 휴대폰만 씁니다. 타자가 느려도 괜찮습니다. 오늘 실습은 말로 합니다.</aside>
+</section>
+
+<!-- 09 마음가짐 -->
+<section class="s alt">
+  <header class="run"><span><b>2강</b> 오늘의 마음가짐</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <h2>이 네 가지만 기억해요</h2>
+    <div class="cols" style="--n:4">
+      <div class="col"><p class="no">1</p><h3>처음 답은 초안</h3><p class="body">마음에 안 들면 다시 시키면 돼요</p></div>
+      <div class="col"><p class="no">2</p><h3>일단 눌러 보기</h3><p class="body">틀려도 아무것도 망가지지 않아요</p></div>
+      <div class="col"><p class="no">3</p><h3>판단은 내가</h3><p class="body">AI는 도구, 우리 마을은 우리가 잘 알아요</p></div>
+      <div class="col"><p class="no">4</p><h3>막히면 옆 사람에게</h3><p class="body">함께 배우면 더 빨라요</p></div>
+    </div>
+  </div>
+  <aside>잘하려고 하기보다 많이 눌러 보는 시간입니다. AI의 첫 답은 초안일 뿐이고, 고르고 고치는 건 우리 몫입니다.</aside>
+</section>
+
+<!-- 10 네 칸 -->
+<section class="s">
+  <header class="run"><span><b>2강</b> AI에게 일 시키는 말</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <h2>네 칸만 채우면 돼요</h2>
+    <div class="cols" style="--n:4">
+      <div class="col"><p class="no">역할</p><p class="body">“너는 마을 지원사업 컨설턴트야”</p></div>
+      <div class="col"><p class="no hl">상황</p><p class="body">“우리 마을은 늘 같은 사람만 모여”</p><p class="small">가장 중요한 칸 · 우리 마을 이야기</p></div>
+      <div class="col"><p class="no">할 일</p><p class="body">“새 참여자를 모을 사업 아이디어를 줘”</p></div>
+      <div class="col"><p class="no">결과 모양</p><p class="body">“5개를 표로, 예산 적은 순서로”</p></div>
+    </div>
+    <p class="lede">상황 칸은 <b class="hl">손으로 쓰기보다 말로 할 때</b> 훨씬 풍부해져요. → 오늘 실습의 핵심</p>
+  </div>
+  <aside>검색창처럼 단어만 넣지 말고 사람에게 부탁하듯 말하면 됩니다. 네 칸 중 상황이 가장 중요한데, 상황은 글로 쓰면 한두 줄로 끝나고 말로 하면 술술 나옵니다. 그래서 오늘 실습을 말로 합니다.</aside>
+</section>
+
+<!-- 11 사례: 강의 준비 -->
+<section class="s alt">
+  <header class="run"><span><b>CASE</b> 이번 강의도 AI와 준비했어요</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <div class="split" style="grid-template-columns:1.4fr .8fr">
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*2)">
+        <p class="kick">도구 이름보다 중요한 건, 무엇을 어떻게 시켰는지</p>
+        <h2>강의 준비,<br>다섯 가지를 맡겼어요</h2>
+        <div class="cols" style="--n:2;gap:calc(var(--u)*1.6) calc(var(--u)*3)">
+          <div class="col"><h3>01 사전 설문</h3><p class="body">“1분 안에 끝나는 설문, 응답은 구글 시트로” → 이틀 만에 15명</p></div>
+          <div class="col"><h3>02 결과 정리</h3><p class="body">15명 응답을 한 장으로, 실습 후보 6개 → 오늘 실습</p></div>
+          <div class="col"><h3>03 안내 문자·카톡</h3><p class="body">같은 내용, 매체에 맞게 두 가지로</p></div>
+          <div class="col"><h3>04 포스터 · 05 이 발표 화면</h3><p class="body">지금 휴대폰으로 적는 페이지도 함께</p></div>
+        </div>
+      </div>
+      <div class="pics" style="grid-template-rows:calc(var(--u)*36)">
+        <figure><img src="img/poster.png" alt="마을을 움직이는 힘 과정 홍보 포스터" style="object-fit:contain;background:#fff"><figcaption>AI와 함께 만든 과정 포스터</figcaption></figure>
+      </div>
+    </div>
+    <p class="small">공통점 · 말로 시키고, 사람이 확인했어요. 이름·연락처 빼기와 최종 선택은 사람 몫.</p>
+  </div>
+  <aside>저는 Claude를 썼지만 같은 말을 ChatGPT나 Gemini에 넣어도 비슷하게 됩니다. 여러분이 받으신 설문, 지금 휴대폰으로 적고 있는 페이지도 그 결과입니다.</aside>
+</section>
+
+<!-- 12 현장 사례: 공론장 -->
+<section class="s">
+  <header class="run"><span><b>CASE</b> 현장 사례 · 2026. 6. 12</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <div class="split wide">
+      <div class="pics" style="grid-template-columns:1fr 1fr;grid-template-rows:calc(var(--u)*20) calc(var(--u)*17)">
+        <figure style="grid-column:1/3"><img src="img/case1-hall.jpg" alt="공론장 행사장 전경"><figcaption>100인 규모 공론장</figcaption></figure>
+        <figure><img src="img/case1-qr.jpg" alt="테이블 위 QR 안내판"><figcaption>테이블마다 놓인 QR</figcaption></figure>
+        <figure><img src="img/case1-wall.jpg" alt="의견 벽 앞에서 QR을 찍는 참여자"><figcaption>의견 벽과 QR</figcaption></figure>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*1.8)">
+        <p class="kick">공론장 PM · 전남광주 통합특별시</p>
+        <h2>AI 투게더<br>시민주권 정책 공론장</h2>
+        <div class="col"><h3>AI 챗봇으로 먼저 배우기</h3><p class="body">정책 자료를 넣은 챗봇에 궁금한 점을 바로 묻기</p></div>
+        <div class="col"><h3>QR로 휴대폰 참여</h3><p class="body">지금 우리가 하는 방식 그대로</p></div>
+        <div class="col"><h3>논의 결과는 AI로 시각화</h3><p class="body">모인 의견을 바로 한눈에</p></div>
+      </div>
+    </div>
+  </div>
+  <aside>테이블마다 QR 코드를 두고 휴대폰으로 참여했습니다. 오늘 우리가 휴대폰으로 의견을 올리는 것과 같은 방식입니다.</aside>
+</section>
+
+<!-- 13 현장 사례: 마을의제 -->
+<section class="s alt">
+  <header class="run"><span><b>CASE</b> 현장 사례 · 주민자치회</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <div class="split" style="grid-template-columns:.9fr 1.3fr">
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*1.8)">
+        <p class="kick">마을의제 도출 워크숍</p>
+        <h2>AI로<br>마을의제를 찾았어요</h2>
+        <div class="col"><h3>화정3동 주민자치회 · 2026. 5</h3><p class="body">주민들이 AI 도구로 마을 문제를 찾고 해결 의제를 도출</p></div>
+        <div class="col"><h3>농성1동 주민자치회 · 2026. 7</h3><p class="body">같은 방식으로 두 번째 마을에서</p></div>
+        <p class="lede">의제를 찾았다면, 다음은 <b class="hl">사업계획서</b></p>
+      </div>
+      <div class="pics" style="grid-template-columns:1fr 1fr;grid-template-rows:calc(var(--u)*19) calc(var(--u)*19)">
+        <figure style="grid-column:1/3"><img src="img/case2-workshop.jpg" alt="주민자치회 의제 도출 워크숍"><figcaption>마을의제 도출 워크숍</figcaption></figure>
+        <figure><img src="img/case2-hwajeong.jpg" alt="화정3동 AI 의제 발굴"><figcaption>화정3동</figcaption></figure>
+        <figure><img src="img/case2-board.jpg" alt="워크숍 의견 보드"><figcaption>모인 의견</figcaption></figure>
+      </div>
+    </div>
+  </div>
+  <aside>의제를 찾은 다음에는 결국 사업계획서가 필요합니다. 그래서 오늘 실습으로 이어집니다.</aside>
+</section>
+
+<!-- 14 제안: 말로 쓴다 -->
+<section class="s ink">
+  <header class="run"><span><b>PROPOSAL</b> 제가 사업계획서를 쓰는 방법</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <p class="kick">제안 · 말로 쓰는 사업계획서</p>
+    <p class="quote">저는 사업계획서를<br><span class="hl">손이 아니라 말로</span> 씁니다.</p>
+    <div class="cols">
+      <div class="col"><h3>쓰려면 막히는데</h3><p class="body">빈 한글 파일 앞에서는 첫 줄이 안 나와요</p></div>
+      <div class="col"><h3>말은 술술 나와요</h3><p class="body">회의에서 하던 이야기, 주민에게 들은 말이 그대로</p></div>
+      <div class="col"><h3>정리는 AI가</h3><p class="body">두서없이 말해도 사업계획서 칸에 맞춰 줘요</p></div>
+    </div>
+  </div>
+  <aside>제 실제 방법입니다. 이동 중이나 산책하면서 휴대폰에 대고 사업 이야기를 5분쯤 합니다. 그걸 AI에게 사업계획서 양식에 맞춰 정리하게 하고, 빈칸은 AI가 질문하게 합니다. 글쓰기가 부담스러운 주민자치위원께 가장 권하고 싶은 방법입니다.</aside>
+</section>
+
+<!-- 15 일하는 방식 -->
+<section class="s ink">
+  <header class="run"><span><b>SHOW</b> 제가 일하는 방식</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <p class="kick">보여 드리기 · 위서영의 사업계획서 쓰는 순서</p>
+    <h2>말하고, 정리시키고,<br>검토받고, 제가 고쳐요</h2>
+    <div class="flow4" style="grid-template-columns:repeat(5,1fr)">
+      <div><p class="no">1</p><p class="who">양식 먼저</p><h3>AI에게 양식 주기</h3><p class="body">공모 양식 칸을 그대로 붙여 넣어요</p></div>
+      <div><p class="no">2</p><p class="who">나 · 말로</p><h3>휴대폰에 말하기</h3><p class="body">생각나는 대로, 회의하듯 이야기</p></div>
+      <div><p class="no">3</p><p class="who">AI · 정리</p><h3>양식 순서로 정리</h3><p class="body">모르는 칸은 [ ]로, 저에게 되물어요</p></div>
+      <div><p class="no">4</p><p class="who">다른 AI · 검토</p><h3>심사위원 눈으로</h3><p class="body">약점과 고칠 점 받기</p></div>
+      <div><p class="no">5</p><p class="who">나 · 마무리</p><h3>한글 파일로 옮기며 확인</h3><p class="body">숫자·사실은 제가 직접</p></div>
+    </div>
+    <p class="small">오늘은 이 순서를 제가 먼저 보여 드리고, 한 단계씩 같이 해 봅니다</p>
+  </div>
+  <aside>제가 실제로 사업계획서를 쓰는 순서입니다. 빈 한글 파일부터 열지 않고, 양식을 AI에게 주고 말로 먼저 풉니다. 마지막에 한글 파일로 옮기면서 숫자와 사실을 직접 확인합니다. (본인 방식에 맞게 문구 조정)</aside>
+</section>
+
+<!-- NEW 매핑 -->
+<section class="s">
+  <header class="run"><span><b>PRACTICE</b> 양식 칸을 질문으로</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <p class="kick">말하기 카드 · 순서는 뒤죽박죽이어도 괜찮아요</p>
+    <h2>양식 칸을 질문으로 바꾸면,<br>답은 말로 나와요</h2>
+    <div class="talk" style="grid-template-columns:repeat(4,1fr)">
+      <div><p class="q">1 사업목적</p><h3>왜 모였어요?</h3><p class="body">끝나면 마을이 어떻게 달라지면 좋겠어요?</p></div>
+      <div><p class="q">2·5 개요·일정</p><h3>언제, 어디서?</h3><p class="body">몇 월부터 몇 월까지, 몇 번?</p></div>
+      <div><p class="q">3 추진 경과</p><h3>누구랑 정했어요?</h3><p class="body">회의, 주민 의견 듣기, 총회</p></div>
+      <div><p class="q">4 세부추진계획</p><h3>뭘 해 볼까요?</h3><p class="body">활동 서너 가지, 누구 몇 명과</p></div>
+      <div><p class="q">6 사업예산</p><h3>뭘 사고, 누굴 부를까요?</h3><p class="body">몇 개, 얼마쯤</p></div>
+      <div><p class="q">7 협력</p><h3>누가 도와줘요?</h3><p class="body">단체, 기관, 행정복지센터</p></div>
+      <div><p class="q">8 기대효과</p><h3>끝나고도 이어 가려면?</h3><p class="body">남는 것, 다음 해 계획</p></div>
+      <div style="background:var(--ink);color:var(--paper)"><p class="q" style="color:var(--warm)">TIP</p><h3>생각 안 나는 칸은</h3><p class="body" style="color:#D9D3C7">말하지 않아도 돼요. AI가 나중에 물어봐요.</p></div>
+    </div>
+  </div>
+  <aside>양식을 보면 막히지만, 같은 내용을 질문으로 받으면 다들 술술 말합니다. 회의에서 늘 하던 이야기이기 때문입니다. 이 카드는 참여 페이지에도 있습니다.</aside>
+</section>
+
+<!-- NEW 시연: 말 -->
+<section class="s ink">
+  <header class="run"><span><b>DEMO</b> 시연 · 이렇게 말했어요</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <p class="kick">강사 시연 · 투표로 정한 주제로 휴대폰에 3분 말하기</p>
+    <p class="quote" style="font-size:calc(var(--u)*3.1);line-height:1.5;font-weight:600">“우리 동네는 늘 오시는 분만 와요. 젊은 엄마들은 얼굴도 잘 모르고…<br>한 달에 한 번 공터에서 <span class="hl">장터 겸 밥 나눠 먹는 걸</span> 해 보면 어떨까 싶어요.<br>부녀회랑 경로당이랑 같이 하면 될 것 같고, 음… 천막이랑 식재료 정도 돈이 들겠죠?”</p>
+    <p class="small">예시 · 실제 시연은 그 자리에서 투표 결과로 말합니다 · 군말, 머뭇거림도 그대로 괜찮아요</p>
+  </div>
+  <aside>이 장은 예시입니다. 실제로는 투표 1위 주제로 강사가 휴대폰을 들고 그 자리에서 말하고, 화면 미러링이나 캡처로 결과를 보여 줍니다. 참여자에게 “이 정도로만 말해도 됩니다”를 보여 주는 게 목적입니다.</aside>
+</section>
+
+<!-- NEW 시연: 결과 -->
+<section class="s">
+  <header class="run"><span><b>DEMO</b> 시연 · 양식으로 정리됐어요</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <div class="split" style="grid-template-columns:1.35fr .85fr;align-items:start">
+      <div class="form result">
+        <div><b>사업명</b><span>공터에서 한 끼, 이웃 장터</span></div>
+        <div><b>1 목적</b><span>늘 오는 사람만 오는 마을 활동에 새 이웃(젊은 부모 세대)이 들어오게</span></div>
+        <div><b>4 세부</b><span>① 월 1회 공터 이웃 장터 ② 함께 밥 나누기 ③ <i>[ ]</i></span></div>
+        <div><b>5 일정</b><span><i>[ ]</i> 월 ~ <i>[ ]</i> 월, 월 1회</span></div>
+        <div><b>6 예산</b><span>천막 임차 <i>[ ]</i> · 식재료 <i>[ ]</i> 명분 × <i>[ ]</i> 원</span></div>
+        <div><b>7 협력</b><span>부녀회, 경로당</span></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*1.6)">
+        <p class="kick">AI가 되묻는 질문</p>
+        <div class="col"><h3>“한 번에 몇 분쯤 오실까요?”</h3></div>
+        <div class="col"><h3>“몇 월부터 몇 번 하실 건가요?”</h3></div>
+        <div class="col"><h3>“세 번째 활동이 있다면요?”</h3></div>
+        <p class="body">말하지 않은 건 <b class="hl">[ ] 빈칸</b>으로 남기고 물어봐요.<br>지어내지 않게 시키는 게 핵심!</p>
+      </div>
+    </div>
+  </div>
+  <aside>AI가 말에 없는 숫자를 지어내지 않고 빈칸으로 남긴 것을 보여 줍니다. 질문에 답하면 칸이 채워집니다. 이제 각자 해 봅니다.</aside>
+</section>
+
+<!-- NEW 같이 -->
+<section class="s ink">
+  <header class="run"><span><b>TOGETHER</b> 같이 해 보는 방법</span><span><span class="pg"></span></span></header>
+  <div class="mini" style="color:#F6F2EA"><span>복사하기<br><b>04 실습할 말</b></span><div class="qr" data-qr="#practice"></div></div>
+  <div class="in">
+    <p class="kick">한 단계씩 · 아무도 뒤처지지 않게</p>
+    <h2>제가 먼저 하고,<br>같이 따라 하고, 손 들어 확인해요</h2>
+    <div class="cols" style="--n:3">
+      <div class="col"><p class="no">보기</p><h3>제 휴대폰 화면을 먼저</h3><p class="body">한 단계를 화면으로 보여 드려요</p></div>
+      <div class="col"><p class="no">같이</p><h3>다 같이 같은 단계</h3><p class="body">짝꿍과 화면을 같이 봐도 좋아요</p></div>
+      <div class="col"><p class="no">✋</p><h3>다 되면 손 들기</h3><p class="body">모두 손 들면 다음 단계로</p></div>
+    </div>
+    <p class="lede">단계 ① 양식 붙여 넣기 → ② 말하기 → ③ 빈칸 답하기 → ④ Gemini 검토</p>
+  </div>
+  <aside>여기서부터는 강의가 아니라 같이 하기입니다. 단계마다 제가 먼저 휴대폰 화면(미러링)으로 보여 주고, 모두 같은 단계를 한 뒤 손을 들게 합니다. 손을 안 든 분은 옆 분이나 보조 강사가 돕습니다.</aside>
+</section>
+
+<!-- NEW 실습 ① -->
+<section class="s">
+  <header class="run"><span><b>PRACTICE</b> 실습 ① · 양식 넣고 말하기</span><span><span class="pg"></span></span></header>
+  <div class="mini"><span>복사하기<br><b>04 실습할 말</b></span><div class="qr" data-qr="#practice"></div></div>
+  <div class="in">
+    <div class="split" style="grid-template-columns:.7fr 1.5fr">
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*1.8)">
+        <h2>양식 주고,<br>그다음 마이크</h2>
+        <div class="col"><h3><span class="tag">1</span>붙여 넣기</h3><p class="body">참여 페이지에서 복사 → ChatGPT 새 대화</p></div>
+        <div class="col"><h3><span class="tag">2</span>“말씀하세요”가 나오면</h3><p class="body">마이크를 누르고 3분 · 다 말하고 보내기</p></div>
+      </div>
+      <div class="pbox" style="font-size:calc(var(--u)*1.25);line-height:1.6;margin-top:calc(var(--u)*7)">너는 마을공동체 공모사업 사업계획서 작성을 돕는 컨설턴트야.
+아래 양식에 맞춰 정리할 거야.
+1. 사업목적 및 제안배경 (모이게 된 계기, 사업 뒤 마을의 변화)
+2. 사업개요 (추진기간, 사업지역, 사업내용, 사업비)
+3. 사업 추진 경과 (어떻게 의논하고 정했는지)
+4. 세부추진계획 (단위사업 3~4개: 주제, 기간, 장소, 대상·규모, 추진방법)
+5. 추진일정 (단위사업별 월)
+6. 사업예산 (단위사업별 품목 × 수량 × 단가)
+7. 지역자원 협력 방안 (함께할 단체·기관·전문가)
+8. 기대효과 및 사후관리
+지금부터 내가 우리 마을 사업 이야기를 말로 편하게 할게. 순서가 뒤죽박죽이어도 괜찮아.
+다 들으면 양식 순서대로 정리하고, 내 말에 없는 칸은 지어내지 말고 [ ]로 비워 둔 뒤 채울 질문을 하나씩 해 줘.
+준비되면 “말씀하세요”라고만 답해 줘.</div>
+    </div>
+    <p class="loop"><b>STEP 1·2</b><span class="on">보기 · 제가 먼저</span><span>같이 하기</span><span>✋ 다 되면 손 들기</span></p>
+  </div>
+  <aside>ChatGPT 앱 새 대화에 붙여 넣습니다. 입력창 오른쪽 마이크(받아쓰기)를 누르고 말합니다. 음성 대화 모드보다 받아쓰기가 글로 남아 편합니다. 약 10분.</aside>
+</section>
+
+<!-- NEW 실습 ② -->
+<section class="s alt">
+  <header class="run"><span><b>PRACTICE</b> 실습 ② · 빈칸 채우기</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <h2>AI가 묻는 말에,<br>이번에도 말로 답해요</h2>
+    <div class="cols">
+      <div class="col"><p class="no">1</p><h3>질문 하나에 한 번씩</h3><p class="body">“스무 명쯤”, “7월부터 다섯 번”처럼 짧게</p></div>
+      <div class="col"><p class="no">2</p><h3>예산은 산출기초로</h3><p class="body">“식재료는 한 번에 30명, 1인 5천 원” → AI가 품목 × 수량 × 단가 표로</p></div>
+      <div class="col"><p class="no">3</p><h3>다 채우면 한 번 더</h3><p class="body">“양식 순서대로 전체를 다시 보여 줘”</p></div>
+    </div>
+    <p class="small">모르는 건 “모르겠어, 비워 둬”라고 말해도 돼요 · 금액 기준은 공고문에서 꼭 다시 확인</p>
+    <p class="loop"><b>STEP 3</b><span class="on">보기 · 제가 먼저</span><span>같이 하기</span><span>✋ 다 되면 손 들기</span></p>
+  </div>
+  <aside>공모 작성요령에도 예산 산출내역은 품목, 수량, 단가를 구체적으로 쓰라고 되어 있습니다. 말로 숫자만 불러 주면 AI가 표로 만들어 줍니다. 단가·비율 기준은 공고마다 다르니 사람이 확인합니다. 약 10분.</aside>
+</section>
+<!-- 실습 ③ -->
+<section class="s">
+  <header class="run"><span><b>PRACTICE</b> 실습 ③ · Gemini 심사위원</span><span><span class="pg"></span></span></header>
+  <div class="mini"><span>복사하기<br><b>04 실습할 말</b></span><div class="qr" data-qr="#practice"></div></div>
+  <div class="in">
+    <div class="split" style="grid-template-columns:.7fr 1.5fr">
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*1.8)">
+        <h2>작성요령으로<br>검토받기</h2>
+        <div class="col"><h3>붙여 넣고, 줄 바꿔서</h3><p class="body">ChatGPT 결과를 길게 눌러 복사해 이어 붙이기</p></div>
+        <div class="col"><h3>앱이 하나라면</h3><p class="body">같은 앱에서 새 대화를 열어도 돼요</p></div>
+      </div>
+      <div class="pbox" style="font-size:calc(var(--u)*1.38);line-height:1.65;margin-top:calc(var(--u)*7)">너는 마을공동체 공모사업 심사위원이야.
+아래 사업계획서를 공모 작성요령에 비춰 검토해 줘.
+· 사업목적에 모임이 생긴 과정과 사업 전후 마을의 변화가 구체적인가
+· 세부사업은 4개 내외이고 일정·방법·필요 자원·기대효과가 있는가
+· 예산 산출내역에 품목·수량·단가가 구체적인가
+· 1회용 현수막·배너 같은 일회성 홍보를 줄였는가
+약점 3가지와 고칠 점을 알려 주고, 고친 사업계획서를 다시 써 줘.
+사업계획서는 바로 아래에 붙일게.</div>
+    </div>
+    <p class="loop"><b>STEP 4</b><span class="on">보기 · 제가 먼저</span><span>같이 하기</span><span>✋ 다 되면 손 들기</span></p>
+  </div>
+  <aside>검토 기준은 실제 공모 작성요령에서 가져왔습니다. 한 AI가 쓴 글을 다른 AI가 심사위원 눈으로 보면 빈 곳이 잘 보입니다. 어떤 지적을 받아들일지는 우리가 정합니다. 약 10분.</aside>
+</section>
+
+<!-- 19 LIVE 3 -->
+<section class="s live" data-q="q3">
+  <header class="run"><span><b>LIVE</b> 실습 결과</span><span>Q3 · <span class="pg"></span></span></header>
+  <div class="mini"><span>참여 페이지<br><b>05 내 사업 한 줄</b></span><div class="qr" data-qr="#q3"></div></div>
+  <div class="in top">
+    <p class="count">지금까지 <b>0</b> 개의 사업</p>
+    <h2>말로 만든 우리 마을 사업,<br>사업명과 심사위원에게 들은 한마디</h2>
+    <div class="wall"></div>
+  </div>
+  <aside>올라온 사업 중 한두 개를 골라 어떻게 말했고 AI가 어떻게 정리했는지 발표를 부탁합니다. Gemini가 짚은 약점 중 받아들인 것과 아닌 것을 물어봅니다.</aside>
+</section>
+
+<!-- 20 약속 -->
+<section class="s">
+  <header class="run"><span><b>2강</b> AI 쓸 때 약속</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <h2>세 가지만 지켜요</h2>
+    <div class="cols">
+      <div class="col"><p class="no">1</p><h3>개인정보는 말하지 않기</h3><p class="body">말로 할 때 특히 조심 · 주민 이름, 연락처는 빼고</p></div>
+      <div class="col"><p class="no">2</p><h3>숫자·사실은 확인하기</h3><p class="body">AI도 틀려요. 금액·법·날짜는 다시 보기</p></div>
+      <div class="col"><p class="no">3</p><h3>마지막 판단은 사람이</h3><p class="body">우리 마을은 우리가 제일 잘 알아요</p></div>
+    </div>
+  </div>
+  <aside>말로 하다 보면 주민 이름이 자연스럽게 나옵니다. 말하기 전에 ‘그분’, ‘한 주민’처럼 바꿔 말하도록 당부합니다. 오늘 만든 계획서도 그대로 내지 말고 숫자와 사실을 꼭 확인합니다.</aside>
+</section>
+
+<!-- 21 LIVE 4 -->
+<section class="s live alt" data-q="q4">
+  <header class="run"><span><b>LIVE</b> 마무리</span><span>Q4 · <span class="pg"></span></span></header>
+  <div class="mini"><span>참여 페이지<br><b>06 한 줄 나눔</b></span><div class="qr" data-qr="#q4"></div></div>
+  <div class="in top">
+    <p class="count">지금까지 <b>0</b> 개의 한 줄</p>
+    <h2>나는 언제, 어떤 AI를 쓸까요?</h2>
+    <div class="wall"></div>
+  </div>
+  <aside>오늘 써 본 방법 중 돌아가서 바로 쓸 것을 한 줄씩 적습니다. 몇 개를 읽어 주며 마무리합니다.</aside>
+</section>
+
+<!-- 22 마무리 -->
+<section class="s photo">
+  <img class="bg" src="img/end.jpg" alt="">
+  <div class="shade"></div>
+  <header class="run"><span><b>2강</b> 마무리</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <p class="quote">쓰기 막막할 땐,<br><span class="hl">말로 먼저</span>.</p>
+    <p class="lede">다음 주 3강 · 12. 14(월) · 민주적 회의법 · 김은하 대표 (마연컨설팅)</p>
+    <p class="small">위서영 · 위트콘텐츠연구소</p>
+  </div>
+  <p class="credit">사진 · 2026 전남광주 통합특별시 시민주권 정책 공론장</p>
+  <aside>수고하셨습니다. 다음 주에는 김은하 대표님의 민주적 회의법으로 이어집니다. 오늘 만든 사업계획서는 회의에서 함께 다듬을 재료가 됩니다.</aside>
+</section>
+
+</main>
+<div id="start" hidden><div><p class="kick">2강 · AI 활용 · 마을을 움직이는 힘</p><p class="go">화면을 클릭하면<br>전체 화면으로 시작합니다</p><p class="small">← → 로 넘기기 · N 발표 메모 · Esc 전체 화면 끝내기</p></div></div>
+<button id="fsbtn" type="button" title="전체 화면 (F)">전체 화면</button>
+<div id="bar"></div><div id="pg"></div><div id="mode"></div><div id="notes"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>
