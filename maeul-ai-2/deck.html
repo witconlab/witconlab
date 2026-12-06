@@ -13,6 +13,12 @@
 .stat div{border-top:calc(var(--u)*.15) solid currentColor;padding-top:calc(var(--u)*1)}
 .stat .big{font-family:var(--serif);font-weight:900;font-size:calc(var(--u)*5.4);line-height:1;color:var(--accent)}
 .stat .big small{font-size:.4em;margin-left:.15em;color:var(--ink)}
+.voice{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--u)*1.6)}
+.voice div{background:#FFFDF8;border-left:calc(var(--u)*.35) solid var(--accent);padding:calc(var(--u)*1.3) calc(var(--u)*1.5);display:flex;flex-direction:column;gap:calc(var(--u)*.7)}
+.voice q{font-family:var(--serif);font-weight:900;font-size:calc(var(--u)*1.55);line-height:1.4;quotes:"“" "”"}
+.voice .vn{align-self:flex-start;font-size:calc(var(--u)*1);font-weight:700;letter-spacing:.06em;color:#fff;background:var(--accent);padding:calc(var(--u)*.2) calc(var(--u)*.7)}
+.voice p{font-size:calc(var(--u)*1.2);line-height:1.5;color:#4A453E}
+.voice p b{color:var(--accent)}
 .talk{display:grid;grid-template-columns:repeat(5,1fr);gap:calc(var(--u)*1.6)}
 .talk div{background:#FFFDF8;border-top:calc(var(--u)*.4) solid var(--accent);padding:calc(var(--u)*1.4) calc(var(--u)*1.4) calc(var(--u)*1.8);display:flex;flex-direction:column;gap:calc(var(--u)*.6)}
 .talk .q{font-family:var(--serif);font-weight:900;font-size:calc(var(--u)*1.25);color:var(--accent);letter-spacing:.08em}
@@ -41,7 +47,7 @@
 .loop span{border:1px solid currentColor;padding:calc(var(--u)*.35) calc(var(--u)*1);opacity:.75}
 .loop span+span::before{content:"→ ";}
 .loop .on{background:var(--ink);color:var(--paper);opacity:1;border-color:var(--ink)}
-@media (max-aspect-ratio:1/1){.words,.words div{grid-template-columns:1fr!important}.stat,.talk,.flow4{grid-template-columns:1fr!important}.form div{grid-template-columns:1fr!important}}
+@media (max-aspect-ratio:1/1){.voice{grid-template-columns:1fr!important}.words,.words div{grid-template-columns:1fr!important}.stat,.talk,.flow4{grid-template-columns:1fr!important}.form div{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body>
@@ -555,6 +561,40 @@
   <aside>오늘 써 본 방법 중 돌아가서 바로 쓸 것을 한 줄씩 적습니다. 몇 개를 읽어 주며 마무리합니다.</aside>
 </section>
 
+<!-- NEW 설문 의견: 배우고 싶은 것 -->
+<section class="s">
+  <header class="run"><span><b>2강</b> 남겨 주신 말 ①</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <p class="kick">사전설문 · 배워 보고 싶은 것</p>
+    <h2>이걸 해 보고 싶다고<br>하셨어요</h2>
+    <div class="voice">
+      <div><span class="vn">같은 바람 6명</span><q>지원사업 계획서를 짜 보고 싶어요</q><p>→ <b>오늘 실습</b> ①~③. 양식 주고 말하기, 빈칸 채우기, 검토받기</p></div>
+      <div><q>전년도 계획을 넣어 내년도 초안을</q><p>→ 작년 계획서를 양식과 함께 주고, <b>바뀐 점만 말로</b> 보태요</p></div>
+      <div><q>상황에 맞는 AI 찾기</q><p>→ 정리는 ChatGPT, 검토는 Gemini. <b>한 AI에 한 역할</b>부터</p></div>
+      <div><q>주민 설문을 만들고 통계까지</q><p>→ 이번 사전설문도 그렇게 만들었어요. <b>질문 초안·결과 요약</b>을 AI에게</p></div>
+      <div><q>창의적인 사업 아이디어 발굴</q><p>→ 말로 쓴 뒤 “<b>비슷한 마을 사례 세 가지</b>만 더 알려 줘”</p></div>
+      <div><q>업무 자동화 · AI 활용 사례</q><p>→ 매달 반복하는 <b>일 하나</b>부터. 오늘 본 공론장·마을의제 사례처럼</p></div>
+    </div>
+  </div>
+  <aside>사전설문 ‘해 보고 싶은 것’ 칸을 묶었습니다. 오늘 다룬 것과 이어서 해 볼 것을 짚습니다. 이름은 말하지 않습니다.</aside>
+</section>
+<!-- NEW 설문 의견: 답답한 것 -->
+<section class="s alt">
+  <header class="run"><span><b>2강</b> 남겨 주신 말 ②</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <p class="kick">사전설문 · 1강에서 남긴 고민</p>
+    <h2>답답하다고 남긴 말,<br>AI가 덜 수 있는 만큼</h2>
+    <div class="voice">
+      <div><span class="vn">비슷한 고민 5명</span><q>새 참여자 모집이 어려워요</q><p>→ 모집 글·공지문 초안은 AI가, <b>찾아가 만나는 일</b>은 사람이</p></div>
+      <div><q>의제가 일회성으로 끝나지 않게</q><p>→ 계획서의 <b>기대효과·사후관리</b> 칸을 말로 채우는 게 첫걸음</p></div>
+      <div><q>정산 서류를 빨리 정리하고 싶어요</q><p>→ 영수증 사진을 주고 <b>품목·금액 표</b>로. 금액은 꼭 다시 확인</p></div>
+      <div><q>함께할 활동가를 어떻게 모을까</q><p>→ AI가 답하기 어려운 고민. <b>1강의 질문</b>을 이어 가요</p></div>
+      <div><q>예산이 줄면 어떻게 하나</q><p>→ 공고문·편성기준 <b>비교 정리</b>는 AI, 무엇을 줄일지는 우리가</p></div>
+      <div><q>회의에서 끝까지 듣고 말하기</q><p>→ 다음 주 <b>3강 민주적 회의법</b>(12.14)에서 이어 갑니다</p></div>
+    </div>
+  </div>
+  <aside>AI가 다 풀어 주지는 못한다는 점을 솔직하게 말합니다. 글로 덜어 낼 수 있는 부분과 사람이 해야 할 부분을 나눠 보여 주고, 3강으로 넘깁니다.</aside>
+</section>
 <!-- 22 마무리 -->
 <section class="s photo">
   <img class="bg" src="img/end.jpg" alt="">
