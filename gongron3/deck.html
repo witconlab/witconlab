@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI·공론장 기획자 과정 3차시 · 생성형 AI 활용 공론장 실전 기획</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;900&display=swap">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<main id="deck">
+
+<!-- 01 표지 -->
+<section class="s photo">
+  <img class="bg" src="img/cover.jpg" alt="">
+  <div class="shade"></div>
+  <header class="run"><span><b>3차시</b> AI·공론장 기획자 과정</span><span>2026. 12. 9.(수) · 역전 커뮤니티센터</span></header>
+  <div class="in">
+    <p class="kick">생성형 AI 활용 · 공론장 실전 기획</p>
+    <h1>AI와 함께<br>공론장을 <span class="hl">기획하는 사람</span></h1>
+    <p class="lede">기획자의 마음가짐 · 공론장의 종류 · 원페이퍼 · 나만의 도구 · 대시보드</p>
+    <p class="small">위서영 · 위트콘텐츠연구소 대표</p>
+  </div>
+  <p class="credit">사진 · 2026 전남광주 통합특별시 시민주권 정책 공론장</p>
+  <aside>인사. 1차시(마을의제 분석과 공론장의 이해), 2차시(송정1동·죽곡면 현장 사례)를 이어 오늘은 직접 기획해 보는 날이라고 엽니다. 오늘 3시간 내내 휴대폰으로 참여하고, 그 결과가 마지막에 '대시보드'로 모인다고 예고합니다.</aside>
+</section>
+
+<!-- 02 강사 소개 -->
+<section class="s">
+  <header class="run"><span><b>3차시</b> 강사 소개</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <div class="split" style="grid-template-columns:1fr 1.15fr">
+      <div class="pics" style="grid-template-rows:calc(var(--u)*36)">
+        <figure><img src="img/profile.jpg" alt="AI 정책 공론장에서 발표하는 위서영 강사"><figcaption>전남광주 통합특별시 시민주권 정책 공론장</figcaption></figure>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*1.5)">
+        <p class="kick">ABOUT · 위트콘텐츠연구소</p>
+        <h2>위서영</h2>
+        <p class="lede">위트콘텐츠연구소 대표 · AI 교육 기획자 · 로컬 임팩트 디자이너</p>
+        <p class="body">마을의 이야기를 기술로 잇고, 경험의 가치를 콘텐츠로 다듬습니다.</p>
+        <div class="cols" style="--n:2;gap:calc(var(--u)*1.4) calc(var(--u)*2.4)">
+          <div class="col"><h3>공론장 PM</h3><p class="body">전남광주 시민주권 정책 공론장(100인), 2026 광산자치아고라</p></div>
+          <div class="col"><h3>마을의제 워크숍</h3><p class="body">화정3동·유덕동·농성1동 AI 마을의제, 평동 기획자학교</p></div>
+          <div class="col"><h3>2018 ~ 2022</h3><p class="body">광주광역시도시재생공동체센터 · 주민참여 플랫폼 ‘마을e척척’</p></div>
+          <div class="col"><h3>직접 만드는 도구</h3><p class="body">공론장 대시보드·투표·주민 웹진을 클로드 코드로 제작</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <aside>오늘 보여 드리는 화면과 휴대폰 참여 페이지도 직접 만든 도구라는 점을 살짝 언급합니다.</aside>
+</section>
+
+<!-- 03 흐름 -->
+<section class="s">
+  <header class="run"><span><b>3차시</b> 오늘의 흐름</span><span>CONTENTS · <span class="pg"></span></span></header>
+  <div class="in">
+    <p class="kick">CONTENTS · 3시간</p>
+    <h2>오늘, 이렇게 흘러갑니다</h2>
+    <div class="toc">
+      <div><p class="t">01 · 15분</p><h3>여는 마당</h3><p class="body">휴대폰으로 적고 바로 보기</p></div>
+      <div><p class="t">02 · 25분</p><h3>기획자의 마인드셋</h3><p class="body">7개 동 조사지에서 본 현실</p></div>
+      <div><p class="t">03 · 20분</p><h3>공론장은 하나가 아니다</h3><p class="body">종류와 대상별 다른 시각</p></div>
+      <div><p class="t">04 · 15분</p><h3>AI는 어디에서 돕나</h3><p class="body">준비부터 실행 점검까지</p></div>
+      <div><p class="t">05 · 70분</p><h3>실습 ① 원페이퍼 ② 나만의 도구</h3><p class="body">제미나이 · ChatGPT · 클로드 · 피클</p></div>
+      <div><p class="t">06 · 25분</p><h3>대시보드, 그리고 마무리</h3><p class="body">오늘 우리가 남긴 데이터를 한 화면에</p></div>
+    </div>
+  </div>
+  <aside>실무자반(09:00~12:00)과 마을활동가반(13:00~16:00) 모두 같은 흐름입니다. 중간 휴식 10분. 실무자반은 실습 ①(운영계획·설계)에, 활동가반은 실습 ②(진행안·홍보물 도구)에 시간을 더 씁니다.</aside>
+</section>
+
+<!-- 04 참여 QR -->
+<section class="s ink">
+  <header class="run"><span><b>3차시</b> 여는 마당</span><span>JOIN · <span class="pg"></span></span></header>
+  <div class="in">
+    <p class="kick">여는 마당</p>
+    <div class="join">
+      <div class="qr" data-qr="#q1"></div>
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*2)">
+        <h2>휴대폰을 꺼내<br>QR을 찍어 주세요</h2>
+        <p class="lede">오늘은 포스트잇 대신 이 페이지에 적습니다.<br>적은 내용은 바로 이 화면에 올라오고,<br>마지막에 <span class="hl">오늘의 대시보드</span>로 모입니다.</p>
+        <p class="url" data-url=""></p>
+        <p class="small">휴대폰 하나면 충분해요 · 실습 프롬프트도 이 페이지에서 복사합니다</p>
+      </div>
+    </div>
+  </div>
+  <aside>모두 접속할 때까지 기다립니다. 이름 칸을 먼저 채우도록 안내합니다(기관명이나 별칭도 괜찮음). 오전·오후 반을 나눠 보이려면 오후 시작 전에 R 키를 눌러 화면을 새로 시작합니다.</aside>
+</section>
+
+<!-- 05 LIVE q1 -->
+<section class="s live alt" data-q="q1">
+  <header class="run"><span><b>LIVE</b> 여는 마당</span><span>Q1 · <span class="pg"></span></span></header>
+  <div class="mini"><span>참여 페이지<br><b>01 아쉬웠던 순간</b></span><div class="qr" data-qr="#q1"></div></div>
+  <div class="in top">
+    <p class="count">지금까지 <b>0</b> 개의 이야기</p>
+    <h2>내가 겪은 공론장·주민총회,<br>가장 아쉬웠던 순간은?</h2>
+    <div class="wall"></div>
+  </div>
+  <aside>“늘 오는 사람만 왔다”, “결론이 미리 정해져 있었다”, “말한 뒤 소식이 없었다” 같은 답이 나오면 다음 장의 마인드셋과 바로 연결합니다. 카드가 많아지면 화면이 저절로 작아져 모두 담깁니다. 부적절한 글은 클릭하면 이 화면에서만 숨겨집니다.</aside>
+</section>
+
+<!-- 06 마인드셋 표지 -->
+<section class="s photo">
+  <img class="bg" src="img/mind.jpg" alt="">
+  <div class="shade"></div>
+  <header class="run"><span><b>PART 1</b> 기획자의 마인드셋</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <p class="kick">공론장 기획자의 마인드셋</p>
+    <p class="quote">공론장은 행사가 아니라<br><span class="hl">질문을 설계하는 일</span></p>
+    <p class="lede">좋은 공론장은 결론을 미리 정하지 않습니다.<br>누가 말할 수 있는지, 무엇을 물을지, 말한 것이 어디로 가는지를 먼저 설계합니다.</p>
+  </div>
+  <p class="credit">사진 · 2026 전남광주 통합특별시 시민주권 정책 공론장</p>
+  <aside>방금 올라온 '아쉬웠던 순간'을 두세 개 읽으며, 그 아쉬움이 대부분 당일 진행이 아니라 '기획 단계'에서 생긴다는 점을 짚습니다.</aside>
+</section>
+
+<!-- 07 마인드셋 5 -->
+<section class="s">
+  <header class="run"><span><b>PART 1</b> 기획자의 마인드셋</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <h2>공론장을 기획하는 사람이<br>먼저 붙잡는 다섯 가지</h2>
+    <div class="cols" style="--n:5;gap:calc(var(--u)*2.4)">
+      <div class="col"><p class="no">01</p><h3>답보다 질문</h3><p class="body">“무엇을 할까”보다 “누가, 언제, 무엇이 불편한가”부터 묻습니다.</p></div>
+      <div class="col"><p class="no">02</p><h3>오지 않은 사람</h3><p class="body">늘 오는 분 말고, 오지 못한 사람의 자리를 먼저 떠올립니다.</p></div>
+      <div class="col"><p class="no">03</p><h3>말할 수 있는 판</h3><p class="body">큰 목소리보다 작은 목소리가 남도록 순서·도구·자리를 짭니다.</p></div>
+      <div class="col"><p class="no">04</p><h3>기록이 다음을 만든다</h3><p class="body">포스트잇은 버려집니다. 남은 기록만 다음 공론장으로 이어집니다.</p></div>
+      <div class="col"><p class="no">05</p><h3>실행까지가 공론</h3><p class="body">말한 것이 예산·행정·다음 의제로 어떻게 가는지 미리 그립니다.</p></div>
+    </div>
+  </div>
+  <aside>이 다섯 가지가 오늘 원페이퍼의 칸이 됩니다. 01은 문제상황, 02는 대상자·이해관계자, 03은 진행 방식, 04는 기록 방법, 05는 실행 연결입니다.</aside>
+</section>
+
+<!-- 08 조사지 현실 -->
+<section class="s alt">
+  <header class="run"><span><b>PART 1</b> 7개 동 조사지에서 본 현실</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <p class="kick">자치마을 마을의제 현황 조사지 · 7개 동</p>
+    <h2>“무엇이 어려웠나요?”에<br>동마다 이렇게 답했습니다</h2>
+    <div class="quotes">
+      <p>주민참여를 유도하는 것, 참여를 꾸준히 이어 가게 하는 것이 어렵다<span>광산구 송정1동 · 3GO 골목혁신단</span></p>
+      <p>장기적인 불통으로 대화의 장벽이 높았고, 관심에서 제외된 소외감이 커졌다<span>남구 방림1동 · 어린이공원 문화행사</span></p>
+      <p>참여 주민 연령대가 60대 이상으로 편중되어 창의적인 아이디어를 끌어내기 어려웠다<span>동구 학운동 · 아파트공동체 공헌활동</span></p>
+      <p>계도와 홍보만으로는 한계, 행정의 점검·단속과 정보를 주고받는 체계가 필요하다<span>서구 상무2동 · 담배연기 없는 놀이터</span></p>
+      <p>동 단위 주민자치만으로는 대규모 부지·예산에 구조적 한계가 있다<span>광산구 수완동 · 노인복지회관·파크골프장</span></p>
+      <p>청소년 100명의 의견은 모았지만 공간과 예산을 찾지 못했다<span>서구 풍암동 · 청소년 안전 여가 쉼터</span></p>
+    </div>
+  </div>
+  <aside>조사지 원문을 줄여 옮겼습니다. 어려움은 크게 세 갈래입니다. ① 누가 오는가(참여 편중·지속), ② 어떻게 대화하는가(갈등·불통), ③ 어디로 가는가(행정·예산 연결). 기획자의 마인드셋 02·03·05와 정확히 겹칩니다.</aside>
+</section>
+
+<!-- 09 숫자 -->
+<section class="s">
+  <header class="run"><span><b>PART 1</b> 같은 주민총회, 다른 판</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <div class="split" style="grid-template-columns:1.2fr 1fr">
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*1.6)">
+        <p class="kick">인구수 · 2025. 12. 31. 기준</p>
+        <div class="hbars">
+          <div class="hb hl"><span>광산구 수완동</span><i style="width:100%"></i><em>73,598명</em></div>
+          <div class="hb"><span>서구 풍암동</span><i style="width:46.7%"></i><em>34,379명</em></div>
+          <div class="hb"><span>동구 지원2동</span><i style="width:24.5%"></i><em>18,059명</em></div>
+          <div class="hb"><span>서구 상무2동</span><i style="width:16.8%"></i><em>12,391명</em></div>
+          <div class="hb"><span>동구 학운동</span><i style="width:13.9%"></i><em>10,218명</em></div>
+          <div class="hb"><span>광산구 송정1동</span><i style="width:13.3%"></i><em>9,781명</em></div>
+          <div class="hb hl"><span>남구 방림1동</span><i style="width:8.5%"></i><em>6,249명</em></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*2)">
+        <h2>12배 차이,<br>같은 방식일 수 없다</h2>
+        <p class="body">수완동은 8만 대동의 아파트 단지, 방림1동은 0.55㎢의 주택가, 지원2동은 27㎢에 자연마을이 흩어진 동입니다.</p>
+        <p class="body">조사지에 적힌 의제 중 <b class="hl">미추진·보류 21건</b>. 방림1동은 2024~25년 의제 대부분이 미추진이었습니다.</p>
+        <p class="small">출처 · 자치마을 마을의제 현황 조사지(7개 동) 재구성</p>
+      </div>
+    </div>
+  </div>
+  <aside>미추진·보류 수는 조사지 표의 '추진 현황' 칸을 센 값입니다(송정1동 4, 수완동 1, 방림1동 10, 상무2동 5, 풍암동 1). 지원2동은 의제 목록은 있지만 '의제발굴·실행 경험' 칸이 비어 있습니다. 기록이 비면 다음 사람이 배울 수 없다는 점을 짚고 넘어갑니다.</aside>
+</section>
+
+<!-- 10 종류 표지 -->
+<section class="s photo">
+  <img class="bg" src="img/types.jpg" alt="">
+  <div class="shade up"></div>
+  <header class="run"><span><b>PART 2</b> 공론장의 종류</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <p class="kick">공론장은 하나가 아니다</p>
+    <p class="quote">무엇을 결정하고,<br><span class="hl">누구의 말을 들을 것인가</span>에 따라<br>판이 달라집니다</p>
+  </div>
+  <p class="credit">사진 · 2026 전남광주 통합특별시 시민주권 정책 공론장</p>
+  <aside>주민총회 = 공론장이 아니라, 주민총회 앞뒤로 여러 종류의 작은 공론장이 필요하다는 이야기로 넘어갑니다.</aside>
+</section>
+
+<!-- 11 종류 6 -->
+<section class="s">
+  <header class="run"><span><b>PART 2</b> 공론장의 여섯 가지 얼굴</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <h2>목적에 따라 고르는 공론장</h2>
+    <div class="cols" style="--n:3;row-gap:calc(var(--u)*2.2)">
+      <div class="col"><p class="kick">A · 발굴형</p><h3>마을의제 발굴 워크숍</h3><p class="body">주민총회 전, 테이블별로 불편과 바람을 모읍니다.<br><span class="small">예) 화정3동 7개 테이블 → AI 정리 → 액션플랜</span></p></div>
+      <div class="col"><p class="kick">B · 조정형</p><h3>이해관계 간담회</h3><p class="body">서로 다른 입장을 마주 앉혀 조건을 찾습니다.<br><span class="small">예) 방림1동 어린이공원 행사 ↔ 아파트 입대협</span></p></div>
+      <div class="col"><p class="kick">C · 대상형</p><h3>세대·대상 맞춤 공론장</h3><p class="body">청소년·어르신·상인처럼 따로 들어야 들리는 목소리.<br><span class="small">예) 풍암동 학교총회 · 청소년 100명</span></p></div>
+      <div class="col"><p class="kick">D · 현장형</p><h3>걷고 찍는 모니터링</h3><p class="body">현장에서 사진·시간·장소를 함께 기록합니다.<br><span class="small">예) 상무2동 흡연 다발 시간·장소 파악</span></p></div>
+      <div class="col"><p class="kick">E · 숙의형</p><h3>정책 숙의 공론장</h3><p class="body">자료를 학습하고 PMI로 따져 보완점을 냅니다.<br><span class="small">예) 시민주권 정책 공론장 100인 · AI 정책 챗봇</span></p></div>
+      <div class="col"><p class="kick">F · 점검형</p><h3>실행 점검·성과 공유</h3><p class="body">미추진 의제를 다시 꺼내 이유와 다음 걸음을 묻습니다.<br><span class="small">예) 수완동 민·관·정 협의체 제안</span></p></div>
+    </div>
+  </div>
+  <aside>A~F는 정답 분류가 아니라 기획의 출발점입니다. 한 의제에 여러 종류가 이어질 수 있습니다(예: 발굴형 → 현장형 → 조정형 → 점검형). 뒤의 투표는 A·B·C 중 하나를 고르게 합니다.</aside>
+</section>
+
+<!-- 12 대상별 시각 -->
+<section class="s alt">
+  <header class="run"><span><b>PART 2</b> 대상별 다른 시각</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <div class="split" style="grid-template-columns:.9fr 1.5fr">
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*1.6)">
+        <p class="kick">같은 의제, 다른 자리</p>
+        <h2>누구의 눈으로<br>기획하느냐</h2>
+        <div class="pics" style="grid-template-rows:calc(var(--u)*22)">
+          <figure><img src="img/table.jpg" alt="테이블에서 의견을 나누는 참여자들"><figcaption>테이블마다 다른 목소리</figcaption></figure>
+        </div>
+      </div>
+      <div class="cols" style="--n:2;gap:calc(var(--u)*1.6) calc(var(--u)*2.6)">
+        <div class="col"><h3>어르신</h3><p class="body">긴 글·작은 글씨는 벽. <b>말로 참여</b>하고 큰 글씨로 돌려받기.</p><p class="small">AI 도구 · 피클 음성 부탁, 사진으로 읽기</p></div>
+        <div class="col"><h3>청소년</h3><p class="body">학교 시간표가 먼저. <b>휴대폰·익명·투표</b>가 편합니다.</p><p class="small">AI 도구 · QR 참여 페이지, 결과 카드뉴스</p></div>
+        <div class="col"><h3>아파트 주민·입대협</h3><p class="body">소음·주차처럼 <b>내 생활의 손해</b>부터 듣고 싶어 합니다.</p><p class="small">AI 도구 · 쟁점 정리표, 입장별 요약</p></div>
+        <div class="col"><h3>상인</h3><p class="body">자리를 비울 수 없어요. <b>찾아가는 10분</b> 공론장.</p><p class="small">AI 도구 · 현장 녹음 → 요약</p></div>
+        <div class="col"><h3>행정·관계부서</h3><p class="body">근거와 숫자를 원합니다. <b>한 장짜리 정리</b>가 문을 엽니다.</p><p class="small">AI 도구 · 원페이퍼·제안서 초안</p></div>
+        <div class="col"><h3>오지 못한 사람</h3><p class="body">맞벌이·장애인·이주민… <b>언제 어디서</b>라면 올 수 있을까?</p><p class="small">AI 도구 · 비대면 설문, 다국어 안내문</p></div>
+      </div>
+    </div>
+  </div>
+  <aside>학운동 조사지의 과제 “성별, 연령, 장애 여부, 경험 등 다양한 주민이 활동할 수 있는 환경”을 읽어 주며 시작합니다. AI는 이 '다른 시각'을 대신 갖는 것이 아니라, 대상마다 다른 형식으로 바꿔 주는 데 강하다는 점을 강조합니다.</aside>
+</section>
+
+<!-- 13 VOTE -->
+<section class="s live">
+  <header class="run"><span><b>LIVE</b> 투표</span><span>VOTE · <span class="pg"></span></span></header>
+  <div class="mini"><span>참여 페이지<br><b>02 투표</b></span><div class="qr" data-qr="#vote"></div></div>
+  <div class="in top">
+    <p class="count vote-total">지금까지 <b>0</b> 명 투표</p>
+    <h2>우리 동·기관에 지금 가장 필요한 공론장은?</h2>
+    <div class="bars" style="margin-top:calc(var(--u)*2)">
+      <div class="bar" data-v="A"><div class="lab"><span><b>A</b>발굴형 · 주민총회 전 마을의제 발굴 워크숍</span><span class="n">0표</span></div><div class="track"><div class="fill"></div></div></div>
+      <div class="bar" data-v="B"><div class="lab"><span><b>B</b>조정형 · 입장이 다른 주민·기관 간담회</span><span class="n">0표</span></div><div class="track"><div class="fill"></div></div></div>
+      <div class="bar" data-v="C"><div class="lab"><span><b>C</b>대상형 · 청소년·어르신 등 맞춤 공론장</span><span class="n">0표</span></div><div class="track"><div class="fill"></div></div></div>
+    </div>
+  </div>
+  <aside>가장 많이 나온 유형으로 실습 ①에서 함께 시연합니다. 다시 누르면 표를 바꿀 수 있고, 기기마다 마지막 한 표만 셉니다.</aside>
+</section>
+
+<!-- 14 AI는 어디서 -->
+<section class="s photo">
+  <img class="bg" src="img/ai.jpg" alt="">
+  <div class="shade"></div>
+  <header class="run"><span><b>PART 3</b> AI는 어디에서 돕나</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <p class="kick">도구로서의 AI</p>
+    <h2>AI는 결정하지 않습니다.<br><span class="hl">듣고, 묶고, 바꿔 줍니다</span></h2>
+    <div class="cols" style="--n:5;gap:calc(var(--u)*2)">
+      <div class="col"><p class="no">1</p><h3>준비</h3><p class="body">조례·계획·조사지를 학습시켜 주민 요구 분석</p></div>
+      <div class="col"><p class="no">2</p><h3>설계</h3><p class="body">대상별 질문, 진행안, 큐시트 초안</p></div>
+      <div class="col"><p class="no">3</p><h3>진행</h3><p class="body">QR 의견 수집, 테이블 기록 실시간 정리</p></div>
+      <div class="col"><p class="no">4</p><h3>정리</h3><p class="body">결과 보고서, 카드뉴스, 다국어·큰 글씨 안내</p></div>
+      <div class="col"><p class="no">5</p><h3>점검</h3><p class="body">대시보드로 실행 현황을 함께 보기</p></div>
+    </div>
+  </div>
+  <p class="credit">사진 · 2026 전남광주 통합특별시 시민주권 정책 공론장</p>
+  <aside>다섯 단계 중 오늘은 1·2를 원페이퍼로, 3·5를 나만의 도구와 대시보드로 직접 해 봅니다. 주민 이름·연락처 같은 개인정보는 AI에 넣지 않는다는 약속을 여기서 한 번 짚습니다.</aside>
+</section>
+
+<!-- 15 현장 사례 -->
+<section class="s">
+  <header class="run"><span><b>CASE</b> AI를 쓴 공론장 현장</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <div class="split wide">
+      <div class="pics" style="grid-template-columns:1fr 1fr;grid-template-rows:calc(var(--u)*20) calc(var(--u)*17)">
+        <figure style="grid-column:1/3"><img src="img/case1-hall.jpg" alt="100인 규모 정책 공론장 전경"><figcaption>시민주권 정책 공론장 · 100인</figcaption></figure>
+        <figure><img src="img/case2-hwajeong.jpg" style="object-position:55% 35%" alt="휴대폰 AI 답을 보며 의제를 적는 주민"><figcaption>화정3동 · AI 의제 발굴</figcaption></figure>
+        <figure><img src="img/tool-venue.jpg" alt="광산자치아고라 현장"><figcaption>2026 광산자치아고라</figcaption></figure>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*1.6)">
+        <p class="kick">세 현장, 세 가지 쓰임</p>
+        <div class="col"><h3>정책 숙의 · 100인</h3><p class="body">자료를 학습한 정책 챗봇 + 테이블 QR 설문 + PMI 숙의</p></div>
+        <div class="col"><h3>마을의제 발굴 · 7개 테이블</h3><p class="body">테이블 기록을 AI로 묶어 ‘누가·언제·무엇을’ 액션플랜으로</p></div>
+        <div class="col"><h3>광산자치아고라 · 21개 동</h3><p class="body">12개 테이블 기록이 대형 화면에 실시간으로 → AI 요약 → 우선순위 투표</p></div>
+      </div>
+    </div>
+  </div>
+  <aside>규모와 목적이 달라도 공통점은 '기록이 바로 데이터가 된다'는 것입니다. 아고라 대시보드는 뒤에서 자세히 봅니다.</aside>
+</section>
+
+<!-- 16 LIVE q2 -->
+<section class="s live alt" data-q="q2">
+  <header class="run"><span><b>LIVE</b> AI에게 맡길 일</span><span>Q2 · <span class="pg"></span></span></header>
+  <div class="mini"><span>참여 페이지<br><b>03 AI에게 맡길 일</b></span><div class="qr" data-qr="#q2"></div></div>
+  <div class="in top">
+    <p class="count">지금까지 <b>0</b> 개의 일</p>
+    <h2>공론장 준비에서 가장 손이 많이 가는 일,<br>AI에게 하나만 맡긴다면?</h2>
+    <div class="wall"></div>
+  </div>
+  <aside>“회의록 정리”, “홍보 문구”, “어르신 안내문” 같은 답을 단계(준비·설계·진행·정리·점검)별로 짚어 주고, 실습 ②에서 그 일을 맡을 도구를 직접 만든다고 연결합니다. 여기서 휴식 10분.</aside>
+</section>
+
+<!-- 17 실습1 표지 -->
+<section class="s photo">
+  <img class="bg" src="img/onepager.jpg" alt="">
+  <div class="shade up"></div>
+  <header class="run"><span><b>PRACTICE 1</b> 공론장 기획 원페이퍼 · 35분</span><span><span class="pg"></span></span></header>
+  <div class="mini" style="color:#F6F2EA"><span>사례·프롬프트<br><b>04 원페이퍼</b></span><div class="qr" data-qr="#op"></div></div>
+  <div class="in">
+    <p class="kick">7개 동 조사지로 · 한 장에 담기</p>
+    <h2>조사지 한 장을<br>공론장 기획서 한 장으로</h2>
+    <div class="cols" style="--n:4">
+      <div class="col"><p class="no">1</p><h3>사례 고르기</h3><p class="body">테이블마다 동 하나 (5분)</p></div>
+      <div class="col"><p class="no">2</p><h3>AI로 분석</h3><p class="body">조사지 내용을 붙여 주민 요구·이해관계자 정리 (10분)</p></div>
+      <div class="col"><p class="no">3</p><h3>원페이퍼 초안</h3><p class="body">유형·대상·질문·진행·기록·실행 (15분)</p></div>
+      <div class="col"><p class="no">4</p><h3>한 줄 올리기</h3><p class="body">우리 공론장의 핵심 질문을 화면에 (5분)</p></div>
+    </div>
+  </div>
+  <p class="credit">사진 · 2026 전남광주 통합특별시 시민주권 정책 공론장</p>
+  <aside>참여 페이지 ‘04 원페이퍼’에 7개 동 사례 요약과 프롬프트가 있습니다. 노트북이 있으면 제미나이·ChatGPT·클로드 중 아무거나, 없으면 휴대폰 앱으로 합니다. 인쇄용 원페이퍼 양식(onepager.html)을 테이블에 놓아 둡니다.</aside>
+</section>
+
+<!-- 18 원페이퍼 틀 -->
+<section class="s">
+  <header class="run"><span><b>PRACTICE 1</b> 원페이퍼의 칸</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <div class="split" style="grid-template-columns:.7fr 1.5fr">
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*1.6)">
+        <h2>한 장에<br>여덟 칸</h2>
+        <p class="body">조사지의 <b>문제상황·대상자·어려움</b>을 그대로 가져와, 공론장의 <b>질문·진행·기록·실행</b>으로 바꿉니다.</p>
+        <p class="small">인쇄용 양식 · 기본 onepager.pdf / 쉬운 버전 onepager-v2.pdf</p>
+      </div>
+      <div class="op">
+        <div class="ttl w4">공론장 이름 · 한 줄로 부르기 좋게</div>
+        <div class="w2"><b>① 문제상황</b>○○(대상)은 ○○할 때 ○○가 불편하다. 왜냐하면…</div>
+        <div class="w2"><b>② 공론장 유형</b>발굴 · 조정 · 대상 · 현장 · 숙의 · 점검 중 무엇, 왜?</div>
+        <div class="w2"><b>③ 대상자와 이해관계자</b>직접 겪는 사람 / 결정에 영향 주는 사람 / 오지 못할 사람</div>
+        <div class="w2"><b>④ 핵심 질문 3개</b>여는 질문 · 깊이 묻는 질문 · 실행을 묻는 질문</div>
+        <div class="w2"><b>⑤ 진행 흐름</b>언제·어디서·몇 명·몇 분, 테이블 구성</div>
+        <div class="w2"><b>⑥ 기록과 AI</b>무엇으로 모으고, AI는 어디서 돕나</div>
+        <div class="w4"><b>⑦ 실행 연결</b>결과가 가는 곳 · 주민총회 / 행정 부서 / 다음 공론장 &nbsp;&nbsp; <b style="display:inline">⑧ 성공의 모습</b> 끝났을 때 무엇이 남으면 성공인가</div>
+      </div>
+    </div>
+  </div>
+  <aside>앞에서 본 마인드셋 다섯 가지가 칸마다 들어 있습니다. ①은 조사지 서식의 예시 문장 구조를 그대로 썼습니다.</aside>
+</section>
+
+<!-- 19 7개 동 사례 -->
+<section class="s alt">
+  <header class="run"><span><b>PRACTICE 1</b> 테이블별 사례 고르기</span><span><span class="pg"></span></span></header>
+  <div class="in top">
+    <p class="kick">7개 동 마을의제 현황 조사지</p>
+    <h2 style="font-size:calc(var(--u)*3)">우리 테이블은 어느 동의 공론장을 기획할까요?</h2>
+    <div class="cases">
+      <div class="case"><p class="d">광산구 송정1동 · 9,781명</p><h3>3GO 골목 · 어두운 밤길</h3><p>원도심 노후 주택가 가로조명 부족 → 태양광 LED 요구</p><p><b>어려움</b> 참여 유도, 참여를 꾸준히 잇기</p></div>
+      <div class="case"><p class="d">광산구 수완동 · 73,598명</p><h3>노인복지회관·파크골프장</h3><p>8만 대동에 문화·체육·복지 시설 전무</p><p><b>어려움</b> 예산·부지 용도·주민 간 이견, 동 단위 한계</p></div>
+      <div class="case"><p class="d">남구 방림1동 · 6,249명</p><h3>어린이공원 문화행사</h3><p>인근 아파트 소음 민원, 입대협 반대</p><p><b>어려움</b> 오랜 불통으로 높은 대화 장벽</p></div>
+      <div class="case"><p class="d">서구 상무2동 · 12,391명</p><h3>담배연기 없는 놀이터</h3><p>어린이공원 6곳·5·18역사공원 금연구역 흡연·꽁초</p><p><b>어려움</b> 계도만으로 한계, 행정 단속과 연결</p></div>
+      <div class="case"><p class="d">서구 풍암동 · 34,379명</p><h3>청소년 안전 여가 쉼터</h3><p>학교총회 · 청소년 100명 의견, 2027 의제 선정</p><p><b>어려움</b> 유휴공간·예산 확보</p></div>
+      <div class="case"><p class="d">동구 학운동 · 10,218명</p><h3>아파트 고립 주민 잇기</h3><p>7개 아파트 소규모 공헌활동</p><p><b>어려움</b> 60대 이상 편중, 아이디어 부족, 짧은 사업 기간</p></div>
+      <div class="case empty"><p class="d">동구 지원2동 · 18,059명</p><h3>소원길 · 빗물유입구 · 정지선</h3><p>2025~26 공론장으로 정한 의제 다수</p><p><b>빈칸</b> 경험 기록이 비어 있음 → 우리가 채워 보기</p></div>
+      <div class="case" style="background:var(--ink);color:var(--paper);border-top-color:var(--warm)"><p class="d" style="color:var(--warm)">우리 동 · 우리 기관</p><h3>내가 맡은 현장</h3><p style="color:#D9D3C7">실무자·활동가 본인의 현장 의제로 해도 좋습니다</p></div>
+    </div>
+  </div>
+  <aside>테이블이 7개보다 적으면 투표에서 많이 나온 유형과 맞는 사례를 고릅니다. A 발굴형 → 송정1동·지원2동, B 조정형 → 방림1동·상무2동, C 대상형 → 풍암동·학운동, F 점검형 → 수완동. 학운동·상무2동 조사지에 있던 개인 이름은 옮기지 않았습니다.</aside>
+</section>
+
+<!-- 20 프롬프트 -->
+<section class="s">
+  <header class="run"><span><b>PRACTICE 1</b> AI에게 이렇게 부탁하기</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <div class="split" style="grid-template-columns:.75fr 1.45fr">
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*1.8)">
+        <h2>조사지를 붙이고,<br>두 번 묻기</h2>
+        <p class="body"><b>역할 → 자료 → 할 일 → 조건</b> 순서로 쓰면 결과가 좋아집니다.</p>
+        <p class="body">AI의 답은 <b>초안</b>입니다. 우리 동을 아는 사람의 눈으로 고칩니다.</p>
+        <div style="display:flex;gap:calc(var(--u)*1.4);align-items:center"><div class="qr" data-qr="#op" style="width:calc(var(--u)*10);height:calc(var(--u)*10);padding:calc(var(--u)*.6)"></div><p class="small">참여 페이지에서<br>사례와 함께 복사</p></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*1.2)">
+        <div class="pbox" style="font-size:calc(var(--u)*1.35)"><b>① 주민 요구 분석</b>
+너는 광주 자치마을의 공론장 기획을 돕는 조력자야.
+아래는 [○○동] 마을의제 현황 조사지 내용이야.
+① 주민이 실제로 원하는 것 ② 직접 겪는 사람과 이해관계자
+③ 지금까지 막힌 이유를 표로 정리해 줘. 조사지에 없는 사실은 지어내지 마.</div>
+        <div class="pbox" style="font-size:calc(var(--u)*1.35)"><b>② 원페이퍼 초안</b>
+이 분석으로 [유형] 공론장 원페이퍼를 만들어 줘.
+문제상황 · 유형 · 대상자 · 핵심 질문 3개 · 진행 흐름 · 기록과 AI · 실행 연결 · 성공의 모습,
+여덟 칸으로 A4 한 장 분량. [대상]이 쉽게 답할 수 있는 말로.</div>
+      </div>
+    </div>
+  </div>
+  <aside>참여 페이지에서 사례 요약과 프롬프트가 한 번에 복사됩니다. 강사 화면으로 투표 1위 유형을 먼저 시연합니다. 잘 안 나오면 “질문을 어르신이 이해할 말로 다시”, “행정 부서에 낼 한 문단으로” 같이 한 마디씩 더 부탁하게 합니다.</aside>
+</section>
+
+<!-- 21 LIVE pj -->
+<section class="s live alt" data-q="pj">
+  <header class="run"><span><b>LIVE</b> 원페이퍼 결과</span><span>Q3 · <span class="pg"></span></span></header>
+  <div class="mini"><span>참여 페이지<br><b>05 원페이퍼 한 줄</b></span><div class="qr" data-qr="#pj"></div></div>
+  <div class="in top">
+    <p class="count">지금까지 <b>0</b> 개의 공론장</p>
+    <h2>우리 테이블이 기획한 공론장,<br>이름과 핵심 질문 하나</h2>
+    <div class="wall"></div>
+  </div>
+  <aside>올라온 공론장 이름과 질문을 읽으며 유형·대상이 잘 드러나는지 함께 봅니다. 두세 테이블은 원페이퍼를 들고 1분 발표.</aside>
+</section>
+
+<!-- 22 실습2 표지 -->
+<section class="s photo">
+  <img class="bg" src="img/tool-venue.jpg" alt="" style="object-position:50% 40%">
+  <div class="shade"></div>
+  <header class="run"><span><b>PRACTICE 2</b> 나만의 도구 만들기 · 35분</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <p class="kick">BUILD · 공론장 운영을 위한 나만의 도구</p>
+    <p class="quote">플랫폼을 고르는 대신,<br>필요한 도구를<br><span class="hl">직접 만듭니다</span></p>
+    <p class="lede">지침 한 장이면, 매번 설명하지 않아도 되는 ‘나만의 AI 조수’가 생깁니다.</p>
+  </div>
+  <p class="credit">사진 · 2026 광산자치아고라 운영 현장</p>
+  <aside>방금 쓴 프롬프트를 매번 다시 붙이지 않도록, 지침을 저장해 둔 도구로 바꾸는 것이 '나만의 도구'의 첫걸음이라고 설명합니다. 지금 보는 발표 화면과 참여 페이지도 클로드로 만든 도구입니다.</aside>
+</section>
+
+<!-- 23 도구 4 -->
+<section class="s">
+  <header class="run"><span><b>PRACTICE 2</b> 네 가지 AI, 네 가지 쓰임</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <h2>어떤 AI로 만들까</h2>
+    <div class="cols tools" style="--n:4;gap:calc(var(--u)*2.4)">
+      <div class="col"><h3><span class="dot" style="background:#4C8BF5"></span>제미나이</h3>
+        <ul><li>구글 문서·시트·드라이브·지메일과 연결</li><li>Gem: 지침을 저장한 맞춤 조수</li><li>긴 자료·영상 요약, 이미지 만들기</li></ul>
+        <p class="use"><b>공론장에선</b> 구글폼 응답 시트 분석, 사전자료 요약</p></div>
+      <div class="col"><h3><span class="dot" style="background:#10A37F"></span>ChatGPT</h3>
+        <ul><li>프로젝트: 자료+지침+대화를 한 방에</li><li>GPTs로 남과 나누는 조수</li><li>음성 대화, 이미지, 표 분석</li></ul>
+        <p class="use"><b>공론장에선</b> 회차별 기록을 한 프로젝트에 쌓기, 진행안 다듬기</p></div>
+      <div class="col"><h3><span class="dot" style="background:#D97757"></span>클로드</h3>
+        <ul><li>긴 문서를 꼼꼼히 읽고 정리·글쓰기</li><li>아티팩트: 말로 화면·도구를 바로 만듦</li><li>프로젝트, 클로드 코드로 웹앱까지</li></ul>
+        <p class="use"><b>공론장에선</b> QR 의견판·투표·대시보드 같은 우리 도구</p></div>
+      <div class="col"><h3><span class="dot" style="background:#F2B705"></span>피클</h3>
+        <ul><li>휴대폰 AI 비서, 타자 없이 말로 부탁</li><li>사진을 찍어 보내면 읽고 정리</li><li>알림 맡기기, 둘러보기 카드로 시작</li></ul>
+        <p class="use"><b>공론장에선</b> 어르신 참여자 의견 듣기, 현장 사진 기록, 일정 알림</p></div>
+    </div>
+  </div>
+  <aside>도구는 계속 바뀌니 '무엇이 최고'보다 '우리 현장에 무엇이 맞나'로 고르게 합니다. 구글 계정 중심 기관은 제미나이, 기록을 쌓아 가는 일은 ChatGPT 프로젝트, 화면이 필요한 도구는 클로드, 디지털이 낯선 주민과는 피클. 기능 이름과 메뉴는 앱 업데이트로 바뀔 수 있습니다.</aside>
+</section>
+
+<!-- 24 도구 예시 -->
+<section class="s alt">
+  <header class="run"><span><b>PRACTICE 2</b> 이런 도구를 만들어 봐요</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <div class="split" style="grid-template-columns:1.35fr 1fr">
+      <div class="cols" style="--n:2;gap:calc(var(--u)*2) calc(var(--u)*2.6)">
+        <div class="col"><p class="kick">제미나이 Gem</p><h3>질문 설계 조수</h3><p class="body">의제와 대상을 말하면 여는·깊이·실행 질문 3개와 진행 시간을 짜 주는 Gem</p></div>
+        <div class="col"><p class="kick">ChatGPT 프로젝트</p><h3>테이블 기록 정리함</h3><p class="body">녹취·포스트잇 사진을 넣으면 경험·불편·아이디어로 묶어 결과표로</p></div>
+        <div class="col"><p class="kick">클로드 아티팩트</p><h3>QR 의견판 · 투표판</h3><p class="body">“주민이 휴대폰으로 의견을 쓰면 큰 화면에 뜨는 페이지 만들어 줘”</p></div>
+        <div class="col"><p class="kick">피클</p><h3>어르신 말벗 기록</h3><p class="body">전화 버튼으로 마을 이야기를 듣고 큰 글씨 세 줄 요약 + 다음 모임 알림</p></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*1.4)">
+        <h2>지침 한 장의<br>네 문장</h2>
+        <div class="pbox" style="font-size:calc(var(--u)*1.4)">역할 · 너는 [○○동] 공론장 [진행 보조]야.
+상황 · 참여자는 [대상], [인원]명, [시간]분이야.
+할 일 · [모은 의견]을 받으면 [이렇게] 정리해 줘.
+조건 · 개인정보는 다루지 않고, [쉬운 말]로.</div>
+        <div style="display:flex;gap:calc(var(--u)*1.4);align-items:center"><div class="qr" data-qr="#tool" style="width:calc(var(--u)*9);height:calc(var(--u)*9);padding:calc(var(--u)*.6)"></div><p class="small">도구별 지침 복사<br>참여 페이지 06</p></div>
+      </div>
+    </div>
+  </div>
+  <aside>각자 원페이퍼에서 정한 공론장에 필요한 도구 하나를 고릅니다. 실무자반은 질문 설계·기록 정리, 활동가반은 홍보물·QR 의견판 쪽을 권합니다. 만든 도구는 이름과 함께 다음 장에 올립니다.</aside>
+</section>
+
+<!-- 25 LIVE q3 -->
+<section class="s live" data-q="q3">
+  <header class="run"><span><b>LIVE</b> 나만의 도구</span><span>Q4 · <span class="pg"></span></span></header>
+  <div class="mini"><span>참여 페이지<br><b>07 내가 만든 도구</b></span><div class="qr" data-qr="#q3"></div></div>
+  <div class="in top">
+    <p class="count">지금까지 <b>0</b> 개의 도구</p>
+    <h2>내가 만든 도구의 이름과<br>그 도구가 하는 일</h2>
+    <div class="wall"></div>
+  </div>
+  <aside>두세 명은 화면을 공유해 실제로 써 봅니다. 이 응답들이 바로 다음 장 '오늘의 대시보드'의 재료가 됩니다.</aside>
+</section>
+
+<!-- 26 대시보드란 -->
+<section class="s">
+  <header class="run"><span><b>PART 4</b> 대시보드의 개념</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <div class="split" style="grid-template-columns:1fr 1.3fr">
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*1.8)">
+        <p class="kick">DASHBOARD</p>
+        <h2>흩어진 목소리를<br><span class="hl">한 화면</span>에</h2>
+        <p class="body">자동차 계기판처럼, 지금 상황을 한눈에 보고 다음 행동을 정하게 돕는 화면입니다. 표를 다 읽지 않아도 무엇이 중요한지 보입니다.</p>
+        <div class="cols" style="--n:3;gap:calc(var(--u)*1.6)">
+          <div class="col"><h3>한눈에</h3><p class="body">숫자·막대·키워드로 줄여서</p></div>
+          <div class="col"><h3>지금</h3><p class="body">모이는 대로 바로 갱신</p></div>
+          <div class="col"><h3>결정으로</h3><p class="body">투표·실행까지</p></div>
+        </div>
+      </div>
+      <div class="pics" style="grid-template-rows:calc(var(--u)*38)">
+        <figure style="background:#14181E"><img src="img/tool-board.jpg" alt="광산자치아고라 실시간 대시보드" style="object-fit:contain"><figcaption>광산자치아고라 · 12개 테이블 기록이 실시간으로 모이는 대시보드</figcaption></figure>
+      </div>
+    </div>
+  </div>
+  <aside>대시보드는 엑셀 보고서의 '요약 장'이 살아 움직이는 것이라고 설명합니다. 공론장에서는 참여자가 자기 말이 어디에 반영됐는지 보는 '신뢰의 화면'이기도 합니다.</aside>
+</section>
+
+<!-- 27 아고라 사례 -->
+<section class="s ink">
+  <header class="run"><span><b>PART 4</b> 2026 광산자치아고라</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <div class="split" style="grid-template-columns:.8fr 1.6fr">
+      <div style="display:flex;flex-direction:column;gap:calc(var(--u)*1.5)">
+        <p class="kick">CASE · 21개 동 · 12개 테이블</p>
+        <h2>기록 → AI 요약 →<br>투표 → 결과</h2>
+        <div class="col"><h3>기록자</h3><p class="body">테이블마다 구글 문서에 한 줄씩 · [경험][불편][아이디어] 태그</p></div>
+        <div class="col"><h3>대형 화면</h3><p class="body">발언 카드가 분야별로 실시간으로 올라옴</p></div>
+        <div class="col"><h3>참가자 휴대폰</h3><p class="body">QR로 우선 실천과제 투표 · 공감 누르기</p></div>
+      </div>
+      <div class="pics" style="grid-template-columns:1fr;grid-template-rows:calc(var(--u)*17) calc(var(--u)*17)">
+        <figure style="background:#14181E"><img src="img/agora-vote.jpg" alt="참가자 휴대폰 투표·공감 화면 흐름" style="object-fit:contain"><figcaption>참가자 휴대폰 · 테이블 투표와 공감</figcaption></figure>
+        <figure style="background:#14181E"><img src="img/agora-result.jpg" alt="테이블별 결과 확인 화면" style="object-fit:contain"><figcaption>발표 화면 · 테이블별 결과 확인</figcaption></figure>
+      </div>
+    </div>
+  </div>
+  <aside>2026. 11. 19. 광산구청 윤상원홀. 기록자·관제·진행자 가이드까지 함께 만들어 운영했습니다. 도구보다 '누가 무엇을 기록하나'의 약속이 먼저였다는 점을 강조합니다.</aside>
+</section>
+
+<!-- 28 오늘의 대시보드 -->
+<section class="s live alt" data-dash>
+  <header class="run"><span><b>LIVE</b> 오늘의 대시보드</span><span>DASHBOARD · <span class="pg"></span></span></header>
+  <div class="in top" style="gap:calc(var(--u)*1.4)">
+    <h2 style="font-size:calc(var(--u)*3)">오늘 우리가 남긴 것</h2>
+    <div class="dash">
+      <div class="kpis">
+        <div class="kpi"><b data-k="people">0</b><span>참여한 기기</span></div>
+        <div class="kpi"><b data-k="all">0</b><span>모인 글</span></div>
+        <div class="kpi"><b data-k="q1">0</b><span>아쉬웠던 순간</span></div>
+        <div class="kpi"><b data-k="q2">0</b><span>AI에게 맡길 일</span></div>
+        <div class="kpi"><b data-k="pj">0</b><span>기획한 공론장</span></div>
+        <div class="kpi"><b data-k="q3">0</b><span>만든 도구</span></div>
+      </div>
+      <div class="panel"><h3>가장 필요한 공론장 · <span class="vote-total"><b>0</b>명</span></h3>
+        <div class="bars">
+          <div class="bar" data-v="A"><div class="lab"><span><b>A</b>발굴형</span><span class="n">0표</span></div><div class="track"><div class="fill"></div></div></div>
+          <div class="bar" data-v="B"><div class="lab"><span><b>B</b>조정형</span><span class="n">0표</span></div><div class="track"><div class="fill"></div></div></div>
+          <div class="bar" data-v="C"><div class="lab"><span><b>C</b>대상형</span><span class="n">0표</span></div><div class="track"><div class="fill"></div></div></div>
+        </div>
+      </div>
+      <div class="panel"><h3>많이 나온 말</h3><div class="words"></div></div>
+      <div class="panel"><h3>방금 올라온 이야기</h3><div class="feed"></div></div>
+    </div>
+  </div>
+  <aside>오늘 휴대폰으로 적은 모든 응답이 이 한 화면에 모였습니다. 이것이 대시보드입니다. 많이 나온 말을 보며 오늘의 공통 관심사를 짚고, “여러분의 공론장에서는 이 화면에 무엇이 떠야 할까요?”라고 묻고 마무리로 넘어갑니다. 응답은 구글 시트에 그대로 남아 결과보고에 쓸 수 있습니다.</aside>
+</section>
+
+<!-- 29 마무리 -->
+<section class="s photo">
+  <img class="bg" src="img/end.jpg" alt="">
+  <div class="shade"></div>
+  <header class="run"><span><b>3차시</b> 마무리</span><span><span class="pg"></span></span></header>
+  <div class="in">
+    <p class="quote">AI는 도구,<br>공론장은 <span class="hl">듣는 사람의 설계</span>에서.</p>
+    <p class="lede">2027 주민공론장·정책공론장에서 다시 만나요.</p>
+    <p class="small">위서영 · 위트콘텐츠연구소 · witconlab.github.io/witconlab</p>
+  </div>
+  <p class="credit">사진 · 2026 전남광주 통합특별시 시민주권 정책 공론장</p>
+  <aside>수료 기준(80% 출석·과제물 제출)을 안내합니다. 과제물은 오늘 만든 원페이퍼와 도구 한 가지입니다. 참여 페이지의 프롬프트는 계속 열려 있어 현장에서 다시 쓸 수 있다고 알립니다.</aside>
+</section>
+
+</main>
+<div id="start" hidden><div><p class="kick">AI·공론장 기획자 과정 · 3차시</p><p class="go">화면을 클릭하면<br>전체 화면으로 시작합니다</p><p class="small">← → 넘기기 · N 발표 메모 · F 전체 화면 · R 응답 새로 시작 · Esc 끝내기</p></div></div>
+<button id="fsbtn" type="button" title="전체 화면 (F)">전체 화면</button>
+<div id="bar"></div><div id="pg"></div><div id="mode"></div><div id="notes"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>

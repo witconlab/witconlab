@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>우리 공론장 한 장 기획서 (쉬운 버전) · AI·공론장 기획자 과정 3차시</title>
+<style>
+@font-face{font-family:P;src:url(fonts/Pretendard-Regular.woff2);font-weight:400}
+@font-face{font-family:P;src:url(fonts/Pretendard-Bold.woff2);font-weight:700}
+@page{size:A4 portrait;margin:0}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:P,"Apple SD Gothic Neo",sans-serif;color:#141414;background:#ddd;word-break:keep-all;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{width:210mm;height:297mm;margin:10mm auto;background:#fff;padding:12mm 13mm 10mm;display:flex;flex-direction:column;gap:3mm;break-after:page}
+.page:last-child{break-after:auto}
+@media print{body{background:#fff}.page{margin:0}}
+.mast{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1mm solid #141414;padding-bottom:2mm}
+.mast h1{font-size:19pt;line-height:1.2}
+.mast h1 small{display:block;font-size:9pt;color:#E04E1F;letter-spacing:.06em;margin-bottom:1mm}
+.mast p{font-size:9.5pt;text-align:right;line-height:1.7}
+.step{display:grid;grid-template-columns:11mm 1fr;gap:3mm;border-bottom:.3mm solid #CFC7B6;padding-bottom:2.6mm}
+.n{width:11mm;height:11mm;border-radius:50%;background:#E04E1F;color:#fff;font-weight:700;font-size:15pt;display:flex;align-items:center;justify-content:center}
+.q{font-size:12.5pt;font-weight:700;line-height:1.35;margin:1mm 0 1.6mm}
+.q span{font-size:9pt;font-weight:400;color:#6B665E;margin-left:2mm}
+.fill{font-size:11.5pt;line-height:2.25}
+.blank{display:inline-block;border-bottom:.35mm solid #141414;min-width:30mm;text-align:center;line-height:1.5}
+.blank.l{min-width:60mm}.blank.s{min-width:16mm}
+.line{border-bottom:.35mm solid #141414;height:8.5mm;font-size:11pt;display:flex;align-items:flex-end;padding-bottom:1mm}
+.line b{color:#6B665E;font-weight:400;font-size:10pt;margin-right:2mm;flex:none}
+.opts{display:flex;flex-wrap:wrap;gap:1.6mm 4.5mm;font-size:11pt;line-height:1.5}
+.opts i{font-style:normal;display:inline-flex;align-items:center;gap:1.4mm}
+.opts i:before{content:'';width:4.2mm;height:4.2mm;border:.4mm solid #141414;border-radius:1mm;flex:none}
+.opts i.on:before{background:#E04E1F;border-color:#E04E1F}
+.kind{display:grid;grid-template-columns:repeat(4,1fr);gap:2mm}
+.kind div{border:.35mm solid #141414;border-radius:2mm;padding:2mm 2.4mm;font-size:9.5pt;line-height:1.4}
+.kind div b{display:flex;align-items:center;gap:1.4mm;font-size:11pt;margin-bottom:.6mm}
+.kind div b:before{content:'';width:4.2mm;height:4.2mm;border:.4mm solid #141414;border-radius:1mm;flex:none}
+.kind div.on{border-color:#E04E1F;background:#FFF1EA}
+.kind div.on b:before{background:#E04E1F;border-color:#E04E1F}
+.ask{background:#F3EFE6;border-left:2mm solid #E04E1F;padding:2.6mm 4mm;font-size:10.5pt;line-height:1.6}
+.ask b{display:block;font-size:9pt;color:#E04E1F;letter-spacing:.04em}
+.foot{font-size:8pt;color:#6B665E;display:flex;justify-content:space-between;margin-top:auto}
+/* 작성 예시: 손글씨 느낌 색 */
+.ex .w{color:#1F4FB8;font-weight:700}
+.ex .blank{color:#1F4FB8;font-weight:700}
+</style>
+</head>
+<body>
+
+<!-- 1쪽: 빈 양식 -->
+<div class="page">
+  <div class="mast"><h1><small>쉬운 버전 · 빈칸 채우기</small>우리 공론장 한 장 기획서</h1><p>AI·공론장 기획자 과정 3차시<br>테이블 ______ · 우리 동 __________</p></div>
+
+  <div class="step"><div class="n">1</div><div>
+    <p class="q">어떤 문제인가요?<span>조사지에서 한 가지만 골라요</span></p>
+    <p class="fill"><span class="blank l"></span> (누가)은/는<br><span class="blank l"></span> (언제·어디서) <span class="blank l"></span> 때문에 불편해요.</p>
+  </div></div>
+
+  <div class="step"><div class="n">2</div><div>
+    <p class="q">누구를 모을까요?<span>모두 골라요</span></p>
+    <div class="opts"><i>어르신</i><i>청소년</i><i>아이 보호자</i><i>아파트 주민</i><i>상인</i><i>행정·기관</i><i>주민자치회</i><i>기타 ________</i></div>
+    <div class="line" style="margin-top:1.5mm"><b>꼭 와야 하는데 오기 어려운 사람은?</b></div>
+  </div></div>
+
+  <div class="step"><div class="n">3</div><div>
+    <p class="q">어떤 자리를 만들까요?<span>하나만 골라요</span></p>
+    <div class="kind">
+      <div><b>모여서 찾기</b>여럿이 모여 불편과 바람을 꺼내요</div>
+      <div><b>마주 앉기</b>생각이 다른 사람이 함께 방법을 찾아요</div>
+      <div><b>따로 듣기</b>청소년·어르신 등 그분들 자리로 가요</div>
+      <div><b>같이 걷기</b>현장을 걸으며 사진 찍고 기록해요</div>
+    </div>
+  </div></div>
+
+  <div class="step"><div class="n">4</div><div>
+    <p class="q">무엇을 물어볼까요?<span>앞말을 이어서 써 보세요</span></p>
+    <div class="line"><b>① 경험</b>“가장 ___________ 때는 언제였나요?”</div>
+    <div class="line"><b>② 이유</b>“왜 그럴까요? / </div>
+    <div class="line"><b>③ 실행</b>“누가 무엇부터 </div>
+  </div></div>
+
+  <div class="step"><div class="n">5</div><div>
+    <p class="q">언제, 어디서, 몇 명이 모일까요?</p>
+    <p class="fill">날짜 <span class="blank"></span> 시간 <span class="blank s"></span> 장소 <span class="blank"></span> 인원 <span class="blank s"></span>명 · <span class="blank s"></span>분</p>
+  </div></div>
+
+  <div class="step"><div class="n">6</div><div>
+    <p class="q">AI에게 무엇을 부탁할까요?<span>하나만 골라요</span></p>
+    <div class="opts"><i>의견 묶어 정리하기</i><i>질문을 쉬운 말로</i><i>안내문·홍보물 만들기</i><i>결과 보고서 초안</i></div>
+    <div class="opts" style="margin-top:1.6mm"><b style="font-size:10pt;color:#6B665E">쓸 AI</b><i>제미나이</i><i>ChatGPT</i><i>클로드</i><i>피클</i></div>
+  </div></div>
+
+  <div class="step" style="border:0"><div class="n">7</div><div>
+    <p class="q">끝났을 때 무엇이 남으면 성공일까요?</p>
+    <div class="line"></div>
+  </div></div>
+
+  <div class="ask"><b>AI에게 이렇게 말해 보세요</b>“이 기획서를 보고, [어르신/청소년]이 쉽게 답할 수 있게 질문 3개를 다시 써 주고, 동네 게시판에 붙일 안내문도 만들어 줘.”</div>
+  <div class="foot"><span>※ 주민 이름·전화번호는 AI에 넣지 않아요 · AI의 답은 초안이에요</span><span>위트콘텐츠연구소</span></div>
+</div>
+
+<!-- 2쪽: 작성 예시 -->
+<div class="page ex">
+  <div class="mast"><h1><small>쉬운 버전 · 작성 예시</small>우리 공론장 한 장 기획서</h1><p>서구 상무2동 조사지로 만든 예시입니다<br>파란 글씨가 채운 부분</p></div>
+
+  <div class="step"><div class="n">1</div><div>
+    <p class="q">어떤 문제인가요?</p>
+    <p class="fill"><span class="blank l">아이와 보호자</span> (누가)은/는<br><span class="blank l">저녁에 어린이공원 놀이터</span> (언제·어디서) <span class="blank l">어른들이 피우는 담배 연기</span> 때문에 불편해요.</p>
+  </div></div>
+
+  <div class="step"><div class="n">2</div><div>
+    <p class="q">누구를 모을까요?</p>
+    <div class="opts"><i>어르신</i><i>청소년</i><i class="on">아이 보호자</i><i class="on">아파트 주민</i><i>상인</i><i class="on">행정·기관</i><i class="on">주민자치회</i><i>기타 ________</i></div>
+    <div class="line" style="margin-top:1.5mm"><b>꼭 와야 하는데 오기 어려운 사람은?</b><span class="w">맞벌이 보호자 → 미리 QR 설문으로 받기</span></div>
+  </div></div>
+
+  <div class="step"><div class="n">3</div><div>
+    <p class="q">어떤 자리를 만들까요?</p>
+    <div class="kind">
+      <div><b>모여서 찾기</b>여럿이 모여 불편과 바람을 꺼내요</div>
+      <div><b>마주 앉기</b>생각이 다른 사람이 함께 방법을 찾아요</div>
+      <div><b>따로 듣기</b>청소년·어르신 등 그분들 자리로 가요</div>
+      <div class="on"><b>같이 걷기</b>현장을 걸으며 사진 찍고 기록해요</div>
+    </div>
+  </div></div>
+
+  <div class="step"><div class="n">4</div><div>
+    <p class="q">무엇을 물어볼까요?</p>
+    <div class="line"><b>① 경험</b>“가장 <span class="w">&nbsp;담배 연기가 심했던&nbsp;</span> 때는 언제였나요?”</div>
+    <div class="line"><b>② 이유</b>“왜 그럴까요? / <span class="w">어느 자리에서 주로 피우나요?”</span></div>
+    <div class="line"><b>③ 실행</b>“누가 무엇부터 <span class="w">할까요? 주민은 시간·장소 기록, 구청은 그 시간에 점검”</span></div>
+  </div></div>
+
+  <div class="step"><div class="n">5</div><div>
+    <p class="q">언제, 어디서, 몇 명이 모일까요?</p>
+    <p class="fill">날짜 <span class="blank">수요일 저녁</span> 시간 <span class="blank s">7시</span> 장소 <span class="blank">쌍학어린이공원</span> 인원 <span class="blank s">15</span>명 · <span class="blank s">60</span>분</p>
+  </div></div>
+
+  <div class="step"><div class="n">6</div><div>
+    <p class="q">AI에게 무엇을 부탁할까요?</p>
+    <div class="opts"><i class="on">의견 묶어 정리하기</i><i>질문을 쉬운 말로</i><i>안내문·홍보물 만들기</i><i>결과 보고서 초안</i></div>
+    <div class="opts" style="margin-top:1.6mm"><b style="font-size:10pt;color:#6B665E">쓸 AI</b><i class="on">제미나이</i><i>ChatGPT</i><i>클로드</i><i>피클</i></div>
+  </div></div>
+
+  <div class="step" style="border:0"><div class="n">7</div><div>
+    <p class="q">끝났을 때 무엇이 남으면 성공일까요?</p>
+    <div class="line"><span class="w">흡연이 많은 시간·장소 지도 한 장 → 구청에 전달, 한 달 뒤 다시 걷기</span></div>
+  </div></div>
+
+  <div class="ask"><b>AI에게 이렇게 말해 보세요</b>“같이 걸으며 찍은 사진과 메모를 줄게. 담배 연기가 심한 시간과 장소를 표로 묶고, 구청에 보낼 세 문장 요약도 써 줘.”</div>
+  <div class="foot"><span>출처 · 자치마을 마을의제 현황 조사지(서구 상무2동)를 바탕으로 만든 교육용 예시</span><span>위트콘텐츠연구소</span></div>
+</div>
+
+</body>
+</html>
