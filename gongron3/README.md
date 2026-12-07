@@ -5,6 +5,7 @@
 | `deck.html` | 강사 발표 화면 | https://witconlab.github.io/witconlab/gongron3/deck.html |
 | `index.html` | 참여자 휴대폰 (QR) | https://witconlab.github.io/witconlab/gongron3/ |
 | `results.html` | 공유용 · 쌓인 워크시트 모아보기(오전/오후 거르기, 인쇄) | https://witconlab.github.io/witconlab/gongron3/results.html |
+| `report.html` | 결과 자료집 인쇄 화면 · 표지(통계) + 기획서마다 A4 한 쪽, `?f=am`·`?f=pm`으로 반 나누기 | https://witconlab.github.io/witconlab/gongron3/report.html |
 | `onepager.html` / `onepager.pdf` | 테이블 인쇄용 원페이퍼(8칸) + 방림1동 작성 예시 | |
 | `onepager-v2.html` / `onepager-v2.pdf` | 쉬운 버전(빈칸 채우기·고르기 7단계) + 상무2동 작성 예시 | |
 

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공론장 한 장 기획서 결과 자료집 · AI·공론장 기획자 과정 3차시</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;900&display=swap">
+<style>
+@font-face{font-family:P;src:url(fonts/Pretendard-Regular.woff2);font-weight:400}
+@font-face{font-family:P;src:url(fonts/Pretendard-Bold.woff2);font-weight:700}
+@page{size:A4 portrait;margin:0}
+:root{--ink:#141414;--accent:#E04E1F;--muted:#6B665E;--line:#CFC7B6;--paper:#F3EFE6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:P,"Apple SD Gothic Neo",sans-serif;color:var(--ink);background:#ddd;word-break:keep-all;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.tools{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 16px;font-size:14px}
+.tools button{font:inherit;font-weight:700;padding:7px 14px;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer}
+.tools button.on,.tools .print{background:#fff;color:var(--ink)}
+.tools span{margin-left:auto;opacity:.75}
+.page{width:210mm;height:297mm;margin:10mm auto;background:#fff;padding:14mm 14mm 11mm;display:flex;flex-direction:column;gap:3.4mm;break-after:page;overflow:hidden}
+.page:last-child{break-after:auto}
+@media print{body{background:#fff}.tools{display:none}.page{margin:0}}
+.serif{font-family:"Noto Serif KR",serif;font-weight:900}
+/* 표지 */
+.cover{background:#fff;color:var(--ink);padding:22mm 18mm 16mm;border-top:6mm solid var(--accent)}
+.cover .k{color:var(--accent);font-weight:700;letter-spacing:.1em;font-size:10pt}
+.cover h1{font-size:34pt;line-height:1.2;margin:6mm 0 4mm}
+.cover .sub{font-size:12pt;color:var(--muted);line-height:1.7}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-top:12mm}
+.stat{border-top:.6mm solid var(--ink);padding-top:2.5mm}
+.stat b{display:block;font-size:30pt;line-height:1.1;color:var(--accent)}
+.stat span{font-size:9.5pt;color:var(--muted)}
+.dist{margin-top:9mm;display:grid;grid-template-columns:1fr 1fr;gap:8mm}
+.dist h3{font-size:10.5pt;margin-bottom:2.5mm;color:var(--accent)}
+.hb{display:grid;grid-template-columns:24mm 1fr 9mm;gap:2mm;align-items:center;font-size:9.5pt;margin-bottom:1.8mm}
+.hb i{display:block;height:3.4mm;background:var(--ink)}
+.hb em{font-style:normal;text-align:right;font-weight:700}
+.toc{margin-top:auto;font-size:9.5pt;color:var(--muted);border-top:.3mm solid var(--line);padding-top:3mm;columns:2;column-gap:8mm;line-height:1.8}
+.toc b{color:var(--ink)}
+.cover .foot{color:var(--muted);font-size:8.5pt;margin-top:6mm;display:flex;justify-content:space-between}
+/* 테이블별 쪽 */
+.mast{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1mm solid var(--ink);padding-bottom:2.4mm}
+.mast .k{font-size:9pt;font-weight:700;color:var(--accent);letter-spacing:.06em}
+.mast h2{font-size:21pt;line-height:1.25;margin-top:1mm}
+.mast p{font-size:9.5pt;color:var(--muted);text-align:right;line-height:1.6}
+.tag{display:inline-block;background:var(--accent);color:#fff;font-size:10pt;font-weight:700;padding:.6mm 3mm;border-radius:9mm;margin-left:2mm;vertical-align:middle}
+.step{display:grid;grid-template-columns:10mm 1fr;gap:3mm;border-bottom:.3mm solid var(--line);padding-bottom:3mm}
+.n{width:10mm;height:10mm;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:13pt;display:flex;align-items:center;justify-content:center}
+.q{font-size:10pt;font-weight:700;color:var(--muted);margin:.6mm 0 1.2mm}
+.a{font-size:12.5pt;line-height:1.6}
+.a.none{color:#B5AEA2;font-size:10.5pt}
+.a ol{padding-left:5mm}
+.a ol li{margin-bottom:.8mm}
+.chips{display:flex;flex-wrap:wrap;gap:1.6mm}
+.chips i{font-style:normal;font-size:11pt;border:.35mm solid var(--ink);border-radius:9mm;padding:.4mm 3mm}
+.memo{flex:1;border:.35mm dashed var(--line);border-radius:2mm;padding:2.6mm 3.6mm;font-size:9.5pt;color:var(--muted);min-height:22mm;background:repeating-linear-gradient(transparent 0 7.6mm,#E6E0D3 7.6mm 7.9mm)}
+.pf{font-size:8pt;color:var(--muted);display:flex;justify-content:space-between}
+.empty{padding:40px;text-align:center;font-size:16px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="tools">
+  <b>결과 자료집</b>
+  <button data-f="all" class="on">전체</button><button data-f="am">오전 실무자반</button><button data-f="pm">오후 활동가반</button>
+  <button class="print" onclick="print()">인쇄 · PDF로 저장</button>
+  <span id="state">불러오는 중…</span>
+</div>
+<div id="book"><p class="empty">불러오는 중…</p></div>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  var DAY = +new Date(2026, 11, 9); // 강의 당일 0시부터
+  var KINDS = ['모여서 찾기', '마주 앉기', '따로 듣기', '같이 걷기'];
+  var AIS = ['제미나이', 'ChatGPT', '클로드', '피클'];
+  var NAMES = { all: '오전·오후 전체', am: '오전 · 중간지원조직 실무자반', pm: '오후 · 마을활동가반' };
+  var filter = (location.search.match(/[?&]f=(am|pm)/) || [, 'all'])[1], rows = [];
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+  // 휴대폰 워크시트 글(첫 줄 "동 · 자리", 나머지 "칸: 내용")을 칸별로 나누기
+  function parse(r) {
+    var lines = String(r.text).split('\n'), head = lines[0].split(' · ');
+    var o = { dong: head[0], kind: KINDS.indexOf(head[1]) >= 0 ? head[1] : '', name: r.name, t: r.t };
+    lines.slice(1).forEach(function (l) {
+      var i = l.indexOf(': '); if (i < 0) return;
+      o[l.slice(0, i)] = l.slice(i + 2);
+    });
+    return o;
+  }
+  function ans(v) { return v ? '<p class="a">' + esc(v) + '</p>' : '<p class="a none">— 비어 있음</p>'; }
+  function qs(v) {
+    if (!v) return ans('');
+    var parts = v.split(/[①②③]/).map(function (x) { return x.trim(); }).filter(Boolean);
+    return '<div class="a"><ol>' + parts.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ol></div>';
+  }
+  function chips(v) { return v ? '<div class="chips">' + v.split(', ').map(function (x) { return '<i>' + esc(x) + '</i>'; }).join('') + '</div>' : ans(''); }
+  function time(t) { return new Date(t).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }); }
+
+  function page(o, i, n) {
+    var who = o['모을 사람'] || '', hard = '';
+    var m = who.match(/(?:, )?오기 어려운 사람: (.*)$/); if (m) { hard = m[1]; who = who.slice(0, m.index); }
+    return '<section class="page">' +
+      '<div class="mast"><div><p class="k">공론장 한 장 기획서 · ' + (i + 1) + ' / ' + n + '</p><h2 class="serif">' + esc(o.dong) + (o.kind ? '<span class="tag">' + esc(o.kind) + '</span>' : '') + '</h2></div>' +
+      '<p>' + esc(o.name || '') + '<br>' + time(o.t) + ' 작성</p></div>' +
+      '<div class="step"><div class="n">1</div><div><p class="q">어떤 문제인가요?</p>' + ans(o['문제']) + '</div></div>' +
+      '<div class="step"><div class="n">2</div><div><p class="q">누구를 모을까요?</p>' + chips(who) + (hard ? '<p class="a" style="margin-top:1.4mm">오기 어려운 사람 · ' + esc(hard) + '</p>' : '') + '</div></div>' +
+      '<div class="step"><div class="n">3</div><div><p class="q">어떤 자리를 만들까요?</p>' + ans(o.kind) + '</div></div>' +
+      '<div class="step"><div class="n">4</div><div><p class="q">무엇을 물어볼까요?</p>' + qs(o['질문']) + '</div></div>' +
+      '<div class="step"><div class="n">5</div><div><p class="q">언제, 어디서, 몇 명?</p>' + ans(o['언제']) + '</div></div>' +
+      '<div class="step"><div class="n">6</div><div><p class="q">AI에게 부탁할 일 · 쓸 AI</p>' + ans(o.AI) + '</div></div>' +
+      '<div class="step" style="border:0"><div class="n">7</div><div><p class="q">끝났을 때 무엇이 남으면 성공일까요?</p>' + ans(o['성공']) + '</div></div>' +
+      '<div class="memo">강사·동료 의견, 보완할 점</div>' +
+      '<div class="pf"><span>AI·공론장 기획자 과정 3차시 · 생성형 AI 활용 공론장 실전 기획 · 2026. 12. 9.</span><span>광주도시재생공동체센터 · 위트콘텐츠연구소</span></div>' +
+      '</section>';
+  }
+
+  function bars(list, keys, pick) {
+    var c = {}; keys.forEach(function (k) { c[k] = 0; });
+    list.forEach(function (o) { keys.forEach(function (k) { if (pick(o).indexOf(k) >= 0) c[k]++; }); });
+    var max = Math.max.apply(null, keys.map(function (k) { return c[k]; }).concat(1));
+    return keys.map(function (k) { return '<div class="hb"><span>' + k + '</span><i style="width:' + (c[k] / max * 100) + '%"></i><em>' + c[k] + '</em></div>'; }).join('');
+  }
+
+  function cover(list) {
+    var dongs = {}; list.forEach(function (o) { dongs[o.dong] = 1; });
+    var people = {}; list.forEach(function (o) { people[o.name] = 1; });
+    return '<section class="page cover">' +
+      '<p class="k">AI·공론장 기획자 과정 · 3차시 결과 자료집</p>' +
+      '<h1 class="serif">공론장<br>한 장 기획서</h1>' +
+      '<p class="sub">생성형 AI 활용 공론장 실전 기획 · 2026. 12. 9.(수)<br>역전 커뮤니티센터 2층 다목적 강당 · ' + NAMES[filter] + '</p>' +
+      '<div class="stats"><div class="stat"><b>' + list.length + '</b><span>기획서</span></div><div class="stat"><b>' + Object.keys(dongs).length + '</b><span>다룬 동</span></div><div class="stat"><b>' + Object.keys(people).length + '</b><span>작성 테이블·사람</span></div></div>' +
+      '<div class="dist"><div><h3>어떤 자리를 만들까</h3>' + bars(list, KINDS, function (o) { return o.kind; }) + '</div>' +
+      '<div><h3>어떤 AI를 쓸까</h3>' + bars(list, AIS, function (o) { return o.AI || ''; }) + '</div></div>' +
+      '<div class="toc">' + list.map(function (o, i) { return '<div><b>' + (i + 2) + '쪽</b> · ' + esc(o.dong) + (o.kind ? ' · ' + esc(o.kind) : '') + '</div>'; }).join('') + '</div>' +
+      '<div class="foot"><span>참여자가 휴대폰 워크시트로 작성한 내용을 그대로 옮겼습니다</span><span>주최 광주도시재생공동체센터 · 진행 위트콘텐츠연구소</span></div>' +
+      '</section>';
+  }
+
+  function draw() {
+    var list = rows.filter(function (r) {
+      if (r.q !== 'pj' || r.t < DAY || String(r.text).indexOf('\n') < 0) return false;
+      var h = new Date(r.t).getHours();
+      return filter === 'all' || (filter === 'am' ? h < 12 : h >= 12);
+    }).map(parse);
+    document.getElementById('state').textContent = '기획서 ' + list.length + '장 · 표지 포함 A4 ' + (list.length + 1) + '쪽';
+    document.getElementById('book').innerHTML = list.length
+      ? cover(list) + list.map(function (o, i) { return page(o, i, list.length); }).join('')
+      : '<p class="empty">아직 올라온 기획서가 없어요.</p>';
+  }
+  document.querySelectorAll('[data-f]').forEach(function (b) {
+    b.classList.toggle('on', b.dataset.f === filter);
+    b.addEventListener('click', function () {
+      filter = b.dataset.f;
+      document.querySelectorAll('[data-f]').forEach(function (x) { x.classList.toggle('on', x === b); });
+      draw();
+    });
+  });
+  SJ.list().then(function (r) { rows = r; draw(); }).catch(function () {
+    document.getElementById('book').innerHTML = '<p class="empty">응답을 불러오지 못했어요. 인터넷 연결을 확인하고 새로고침해 주세요.</p>';
+    document.getElementById('state').textContent = '불러오기 실패';
+  });
+})();
+</script>
+</body>
+</html>
