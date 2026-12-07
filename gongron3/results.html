@@ -62,7 +62,7 @@ h1{font-family:"Noto Serif KR",serif;font-weight:900;font-size:clamp(26px,4vw,40
     document.querySelectorAll('[data-f]').forEach(function (x) { x.classList.toggle('on', x === b); });
     draw();
   });
-  async function load() { try { rows = await SJ.list(); draw(); } catch (e) {} }
+  async function load() { try { rows = await SJ.list(); draw(); } catch (e) { if (!rows.length) document.getElementById('grid').innerHTML = '<p class="empty">응답을 불러오지 못했어요. 인터넷 연결을 확인하고 잠시 뒤 새로고침해 주세요.</p>'; } }
   load(); setInterval(load, 30000);
 })();
 </script>
