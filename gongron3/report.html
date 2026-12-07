@@ -141,7 +141,7 @@ body{font-family:P,"Apple SD Gothic Neo",sans-serif;color:var(--ink);background:
       var h = new Date(r.t).getHours();
       return filter === 'all' || (filter === 'am' ? h < 12 : h >= 12);
     }).map(parse);
-    document.getElementById('state').textContent = '기획서 ' + list.length + '장 · 표지 포함 A4 ' + (list.length + 1) + '쪽';
+    document.getElementById('state').textContent = '기획서 ' + list.length + '장' + (list.length ? ' · 표지 포함 A4 ' + (list.length + 1) + '쪽' : '');
     document.getElementById('book').innerHTML = list.length
       ? cover(list) + list.map(function (o, i) { return page(o, i, list.length); }).join('')
       : '<p class="empty">아직 올라온 기획서가 없어요.</p>';
