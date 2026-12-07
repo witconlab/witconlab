@@ -49,6 +49,19 @@ button.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--in
 .tabs button{margin:0;padding:8px 14px;font-size:14px;background:#FFFDF8;color:var(--ink);border:1.5px solid var(--ink)}
 .tabs button.on{background:var(--ink);color:var(--paper)}
 .tool[hidden]{display:none}
+.ws{display:flex;flex-direction:column;gap:18px}
+.wq{display:flex;flex-direction:column;gap:8px}
+.wq>b{font-size:17px;display:flex;align-items:center;gap:8px}
+.wq>b i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+.wq small{font-weight:400;color:var(--muted);font-size:13px}
+.chk{display:flex;flex-wrap:wrap;gap:8px}
+.chk label{display:inline-flex;align-items:center;gap:6px;border:1.5px solid var(--ink);background:#FFFDF8;padding:8px 12px;font-size:15px;cursor:pointer}
+.chk input{width:auto;accent-color:var(--accent)}
+.chk label:has(input:checked){background:var(--ink);color:var(--paper)}
+.preview{background:var(--ink);color:#EEE8DC;padding:14px 16px}
+.preview .top{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.preview .top span.over{color:#FFB199;font-weight:700}
+.preview pre{white-space:pre-wrap;font:inherit;font-size:14.5px;line-height:1.6}
 footer{font-size:13px;color:var(--muted);padding-top:28px}
 body.single h1,body.single .lede,body.single nav,body.single section:not(.on),body.single footer{display:none}
 body.single section.on{border-bottom:0;padding-top:22px}
@@ -63,7 +76,7 @@ body.single section.on{border-bottom:0;padding-top:22px}
   <label class="who">이름<input id="name" maxlength="20" required autocomplete="name" placeholder="이름이나 기관명을 적어 주세요"></label>
 
   <nav>
-    <a href="#q1">01 아쉬웠던 순간</a><a href="#vote">02 투표</a><a href="#q2">03 AI에게 맡길 일</a><a href="#op">04 원페이퍼</a><a href="#pj">05 한 줄 올리기</a><a href="#tool">06 도구 지침</a><a href="#q3">07 내가 만든 도구</a>
+    <a href="#q1">01 아쉬웠던 순간</a><a href="#vote">02 투표</a><a href="#q2">03 AI에게 맡길 일</a><a href="#op">04 원페이퍼</a><a href="#pj">05 워크시트</a><a href="#tool">06 도구 지침</a><a href="#q3">07 내가 만든 도구</a>
   </nav>
 
   <section id="q1">
@@ -131,12 +144,49 @@ body.single section.on{border-bottom:0;padding-top:22px}
   </section>
 
   <section id="pj">
-    <p class="no">05 · 원페이퍼 한 줄</p>
-    <h2>우리 테이블이 기획한 공론장, 이름과 핵심 질문 하나</h2>
-    <p class="hint">“공론장 이름 — 핵심 질문” 형태로 올려 주세요. AI 답을 그대로 옮기기보다 우리 말로.</p>
-    <textarea data-q="pj" maxlength="300" placeholder="예) 방림1동 소리 좋은 공원 간담회 — 아이도 이웃도 편한 공원 행사는 어떤 모습일까요?"></textarea>
-    <button data-send="pj">화면에 올리기</button>
-    <p class="msg" data-msg="pj"></p>
+    <p class="no">05 · 쉬운 워크시트</p>
+    <h2>우리 공론장 한 장 기획서</h2>
+    <p class="hint">테이블에서 한 사람이 대표로 채워 올려 주세요. 빈칸을 채우고 고르면 끝! 올린 기획서는 앞 화면에 뜨고 시트에 차곡차곡 쌓입니다.</p>
+    <div class="ws">
+      <label class="wq"><b>우리 동</b><input id="w-dong" list="dongs" maxlength="20" placeholder="예) 서구 상무2동"></label>
+      <datalist id="dongs"><option>광산구 송정1동</option><option>광산구 수완동</option><option>남구 방림1동</option><option>서구 상무2동</option><option>서구 풍암동</option><option>동구 학운동</option><option>동구 지원2동</option></datalist>
+
+      <div class="wq"><b><i>1</i>어떤 문제인가요?</b>
+        <input id="w-who" maxlength="25" placeholder="누가 — 예) 아이와 보호자">
+        <input id="w-where" maxlength="30" placeholder="언제·어디서 — 예) 저녁에 어린이공원 놀이터">
+        <input id="w-what" maxlength="30" placeholder="무엇 때문에 불편해요? — 예) 담배 연기">
+      </div>
+
+      <div class="wq"><b><i>2</i>누구를 모을까요? <small>모두 골라요</small></b>
+        <div class="chk" data-name="who"><label><input type="checkbox" value="어르신">어르신</label><label><input type="checkbox" value="청소년">청소년</label><label><input type="checkbox" value="아이 보호자">아이 보호자</label><label><input type="checkbox" value="아파트 주민">아파트 주민</label><label><input type="checkbox" value="상인">상인</label><label><input type="checkbox" value="행정·기관">행정·기관</label><label><input type="checkbox" value="주민자치회">주민자치회</label></div>
+        <input id="w-hard" maxlength="30" placeholder="꼭 와야 하는데 오기 어려운 사람은? (선택)">
+      </div>
+
+      <div class="wq"><b><i>3</i>어떤 자리를 만들까요? <small>하나만</small></b>
+        <div class="chk" data-name="kind"><label><input type="radio" name="kind" value="모여서 찾기">모여서 찾기</label><label><input type="radio" name="kind" value="마주 앉기">마주 앉기</label><label><input type="radio" name="kind" value="따로 듣기">따로 듣기</label><label><input type="radio" name="kind" value="같이 걷기">같이 걷기</label></div>
+      </div>
+
+      <div class="wq"><b><i>4</i>무엇을 물어볼까요?</b>
+        <input id="w-q1" maxlength="35" placeholder="① 경험 — 가장 ○○했던 때는 언제였나요?">
+        <input id="w-q2" maxlength="35" placeholder="② 이유 — 왜 그럴까요?">
+        <input id="w-q3" maxlength="35" placeholder="③ 실행 — 누가 무엇부터 할까요?">
+      </div>
+
+      <label class="wq"><b><i>5</i>언제, 어디서, 몇 명?</b><input id="w-when" maxlength="35" placeholder="예) 수요일 저녁 7시 · 쌍학어린이공원 · 15명"></label>
+
+      <div class="wq"><b><i>6</i>AI에게 무엇을 부탁할까요?</b>
+        <div class="chk" data-name="task"><label><input type="radio" name="task" value="의견 정리">의견 묶어 정리</label><label><input type="radio" name="task" value="쉬운 질문">질문을 쉬운 말로</label><label><input type="radio" name="task" value="안내문·홍보물">안내문·홍보물</label><label><input type="radio" name="task" value="결과 보고서">결과 보고서 초안</label></div>
+        <div class="chk" data-name="ai"><label><input type="radio" name="ai" value="제미나이">제미나이</label><label><input type="radio" name="ai" value="ChatGPT">ChatGPT</label><label><input type="radio" name="ai" value="클로드">클로드</label><label><input type="radio" name="ai" value="피클">피클</label></div>
+      </div>
+
+      <label class="wq"><b><i>7</i>끝났을 때 무엇이 남으면 성공일까요?</b><input id="w-goal" maxlength="40" placeholder="예) 흡연 많은 시간·장소 지도 한 장"></label>
+
+      <div class="preview"><div class="top"><b>미리 보기</b><span id="w-count"></span></div><pre id="w-out"></pre></div>
+      <button id="w-send">화면에 올리기</button>
+      <button class="ghost" id="w-copy" style="margin-left:6px">AI에게 다듬어 달라고 복사</button>
+      <p class="msg" data-msg="pj"></p>
+      <p class="hint"><a href="results.html" style="color:var(--accent);font-weight:700">모든 테이블 기획서 모아보기 →</a></p>
+    </div>
   </section>
 
   <section id="tool">
@@ -182,10 +232,11 @@ body.single section.on{border-bottom:0;padding-top:22px}
     </div>
 
     <div class="tool" data-tool="pickle" hidden>
-      <div class="prompt"><p class="for">피클 → 입력칸을 비운 채 오른쪽 전화 버튼을 누르고 말로 부탁하거나, 아래를 붙여 넣기</p><div class="top"><h3>어르신 말벗 기록 부탁</h3><button class="ghost" data-copy="t4">복사</button></div>
-<pre id="t4">지금부터 우리 동네 이야기를 말로 할게.
-다 들으면 내가 말한 불편한 점과 바라는 점을 큰 글씨 세 줄로 정리해 줘.
-어려운 말은 쓰지 말고, 내가 쓴 말을 최대한 그대로 써 줘.
+      <div class="prompt"><p class="for">피클 → ① 맨 위 비서 그림에서 이름·말투 정하기 ② 아래를 붙여 넣거나 전화 버튼을 누르고 말로 부탁 ③ 그다음부터는 + 로 사진만 보내도 이 틀대로 정리해요</p><div class="top"><h3>우리 동 공론장 조수 세팅</h3><button class="ghost" data-copy="t4">복사</button></div>
+<pre id="t4">앞으로 너는 [○○동] 공론장 조수야.
+내가 주민 이야기를 말하거나 포스트잇·현장 사진을 보내면
+불편한 점과 바라는 점을 큰 글씨 세 줄로 정리해 줘.
+어려운 말은 쓰지 말고 주민이 한 말을 최대한 그대로 쓰고, 사람 이름은 빼 줘.
 그리고 [12월 ○○일 ○시] [○○ 경로당] 마을 모임을 하루 전에 알려 줘.</pre></div>
       <p class="hint">현장에서는 참여자 동의를 받고, 돈이 나가거나 남에게 연락하는 부탁은 하지 않습니다.</p>
     </div>
@@ -254,6 +305,46 @@ var CASES = [
   }
   function msg(q, t) { document.querySelector('[data-msg="' + q + '"]').textContent = t; }
 
+
+  // ── 쉬운 워크시트: 칸을 모아 한 장(300자 이내)으로 묶어 pj로 올림. 첫 줄은 발표 화면 카드 제목.
+  function v(id) { return document.getElementById(id).value.trim(); }
+  function picked(n) { return Array.prototype.map.call(document.querySelectorAll('[data-name="' + n + '"] input:checked'), function (i) { return i.value; }); }
+  function sheet() {
+    var L = [];
+    L.push([v('w-dong') || '우리 동', picked('kind')[0]].filter(Boolean).join(' · '));
+    if (v('w-who') || v('w-where') || v('w-what')) L.push('문제: ' + [v('w-who') && v('w-who') + '은/는', v('w-where'), v('w-what') && v('w-what') + ' 때문에 불편'].filter(Boolean).join(' '));
+    var who = picked('who'); if (v('w-hard')) who.push('오기 어려운 사람: ' + v('w-hard'));
+    if (who.length) L.push('모을 사람: ' + who.join(', '));
+    var qs = [v('w-q1'), v('w-q2'), v('w-q3')].map(function (q, i) { return q && '①②③'[i] + ' ' + q; }).filter(Boolean);
+    if (qs.length) L.push('질문: ' + qs.join(' '));
+    if (v('w-when')) L.push('언제: ' + v('w-when'));
+    var ai = picked('task').concat(picked('ai')); if (ai.length) L.push('AI: ' + ai.join(' · '));
+    if (v('w-goal')) L.push('성공: ' + v('w-goal'));
+    return L.join('\n');
+  }
+  var out = document.getElementById('w-out'), cnt = document.getElementById('w-count');
+  function preview() {
+    var t = sheet(); out.textContent = t;
+    cnt.textContent = t.length + ' / 300자'; cnt.className = t.length > 300 ? 'over' : '';
+  }
+  document.querySelector('#pj .ws').addEventListener('input', preview);
+  document.querySelector('#pj .ws').addEventListener('change', preview);
+  preview();
+  document.getElementById('w-send').addEventListener('click', async function () {
+    var btn = this, t = sheet();
+    if (needName('pj')) return;
+    if (t.split('\n').length < 3) { msg('pj', '1번 문제와 다른 칸을 조금 더 채워 주세요.'); return; }
+    if (t.length > 300) { msg('pj', '300자가 넘어요. 몇 칸을 조금 줄여 주세요.'); return; }
+    btn.disabled = true; msg('pj', '올리는 중…');
+    try { await SJ.add('pj', t, nameEl.value); msg('pj', '화면에 올라갔어요! 고쳐서 다시 올려도 됩니다.'); }
+    catch (e) { msg('pj', '올리지 못했어요. 잠시 뒤 다시 눌러 주세요.'); }
+    btn.disabled = false;
+  });
+  document.getElementById('w-copy').addEventListener('click', async function () {
+    var text = '아래는 우리 테이블이 쓴 공론장 기획서야. 빈 곳은 채우고, 질문 3개는 참여자가 쉽게 답할 말로 다시 써 주고, 동네 게시판에 붙일 안내문(5줄)도 만들어 줘. 주민 이름 같은 개인정보는 넣지 마.\n\n' + sheet();
+    try { await navigator.clipboard.writeText(text); } catch (e) {}
+    this.textContent = '복사됨'; var b = this; setTimeout(function () { b.textContent = 'AI에게 다듬어 달라고 복사'; }, 1500);
+  });
   document.querySelectorAll('[data-send]').forEach(function (btn) {
     btn.addEventListener('click', async function () {
       var q = btn.dataset.send;

@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | `deck.html` | 강사 발표 화면 | https://witconlab.github.io/witconlab/gongron3/deck.html |
 | `index.html` | 참여자 휴대폰 (QR) | https://witconlab.github.io/witconlab/gongron3/ |
+| `results.html` | 공유용 · 쌓인 워크시트 모아보기(오전/오후 거르기, 인쇄) | https://witconlab.github.io/witconlab/gongron3/results.html |
 | `onepager.html` / `onepager.pdf` | 테이블 인쇄용 원페이퍼(8칸) + 방림1동 작성 예시 | |
 | `onepager-v2.html` / `onepager-v2.pdf` | 쉬운 버전(빈칸 채우기·고르기 7단계) + 상무2동 작성 예시 | |
 
@@ -14,3 +15,4 @@
 - 응답은 송정다누리 워크숍 때 배포한 Apps Script(`../songjeong/apps-script/Code.gs`)의 같은 시트에 쌓이고, 발표 화면은 오늘 0시 이후 응답만 보여 줌.
 - 리허설: 주소 끝에 `?demo` (예: `deck.html?demo`, `index.html?demo`) → 시트에 쓰지 않고 이 브라우저 안에서만 동작.
 - 사례 7개 동은 자치마을 마을의제 현황 조사지를 줄여 옮김(개인 이름 제외).
+- 휴대폰 ‘05 워크시트’는 칸을 모아 한 장(300자 이내)으로 시트에 저장(질문 키 pj). 발표 화면 LIVE 카드와 results.html에 나옴.

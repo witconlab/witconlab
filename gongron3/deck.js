@@ -93,8 +93,11 @@
   // 댓글이 많아지면 단 수를 늘리고 글자를 줄여 한 화면에 다 담기
   function fit(wall) {
     var n = wall.querySelectorAll('.card:not(.hide)').length;
-    wall.closest('.s').classList.toggle('busy', n > 9);
+    var isPj = !!wall.closest('[data-q=pj]');
+    wall.closest('.s').classList.toggle('busy', n > (isPj ? 3 : 9));
     var wide = wall.clientWidth / wall.clientHeight > 1.6;
+    // 워크시트는 긴 카드라 단을 더 많이
+    if (isPj) wall.style.columnCount = n <= 2 ? 2 : n <= 4 ? n : n <= 8 ? (wide ? 4 : 3) : (wide ? 5 : 4); else
     wall.style.columnCount = n <= 3 ? Math.max(n, 2) : n <= 8 ? 3 : n <= 18 ? (wide ? 4 : 3) : n <= 30 ? (wide ? 5 : 4) : (wide ? 6 : 5);
     var k = n <= 6 ? 1.2 : 1;
     wall.style.setProperty('--k', k);
@@ -109,7 +112,7 @@
   if (document.fonts) document.fonts.ready.then(fitAll);
 
   var LABEL = { q1: '아쉬웠던 순간', q2: 'AI에게 맡길 일', pj: '원페이퍼', q3: '나만의 도구' };
-  var STOP = /^(그리고|그래서|하지만|너무|정말|진짜|조금|좀|더|잘|안|못|것|거|수|때|등|및|또|저|제|우리|내가|저는|나는|있는|없는|있어요|없어요|해요|했어요|같아요|합니다|있다|없다|하는|하고|해서|위한|위해|대한|통해|이런|그런|어떤|많이|많은|가장|함께|같이|어떻게|무엇|하기|하면|좋겠다|좋겠어요|싶어요|싶다|싶은)$/;
+  var STOP = /^(문제|모을|질문|언제|성공|오기|어려운|그리고|그래서|하지만|너무|정말|진짜|조금|좀|더|잘|안|못|것|거|수|때|등|및|또|저|제|우리|내가|저는|나는|있는|없는|있어요|없어요|해요|했어요|같아요|합니다|있다|없다|하는|하고|해서|위한|위해|대한|통해|이런|그런|어떤|많이|많은|가장|함께|같이|어떻게|무엇|하기|하면|좋겠다|좋겠어요|싶어요|싶다|싶은)$/;
   function words(rows) {
     var c = {};
     rows.forEach(function (r) {
@@ -137,7 +140,7 @@
       var html = mine.slice().reverse().map(function (r) {
         var key = keyOf(r);
         var isNew = !seen[key]; seen[key] = 1;
-        return '<div class="card' + (isNew ? ' new' : '') + '" data-k="' + esc(key) + '" title="클릭하면 화면에서 숨깁니다"><p>' + esc(r.text) + '</p>' + (r.name ? '<span>' + esc(r.name) + '</span>' : '') + '</div>';
+        return '<div class="card' + (isNew ? ' new' : '') + '" data-k="' + esc(key) + '" title="클릭하면 크게 보기"><p>' + esc(r.text) + '</p>' + (r.name ? '<span>' + esc(r.name) + '</span>' : '') + '</div>';
       }).join('');
       if (wall.dataset.h !== html.replace(/ new/g, '')) { wall.innerHTML = html; wall.dataset.h = html.replace(/ new/g, ''); fit(wall); }
     });
@@ -169,12 +172,23 @@
       return '<p><i>' + LABEL[r.q] + '</i>' + esc(r.text) + '</p>';
     }).join('') || '<p class="empty">응답이 올라오면 여기에 흐릅니다</p>';
   }
-  // 부적절한 글은 클릭해서 이 화면에서만 숨기기
+  // 카드를 클릭하면 크게 보기 → 거기서 '숨기기'(부적절한 글은 이 화면에서만 숨김)
+  var spot = document.getElementById('spot'), spotKey = null;
   deck.addEventListener('click', function (e) {
     var card = e.target.closest('.card[data-k]'); if (!card) return;
-    hidden[card.dataset.k] = 1; card.classList.add('hide'); fit(card.parentNode);
+    spotKey = card.dataset.k;
+    document.getElementById('spot-t').textContent = card.querySelector('p').textContent;
+    var nm = card.querySelector('span'); document.getElementById('spot-n').textContent = nm ? nm.textContent : '';
+    spot.hidden = false;
+  });
+  function closeSpot() { spot.hidden = true; spotKey = null; }
+  document.getElementById('spot-close').addEventListener('click', closeSpot);
+  spot.addEventListener('click', function (e) { if (e.target === spot) closeSpot(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !spot.hidden) closeSpot(); });
+  document.getElementById('spot-hide').addEventListener('click', function () {
+    hidden[spotKey] = 1;
     try { localStorage.setItem('sj-hidden', JSON.stringify(hidden)); } catch (e2) {}
-    poll();
+    closeSpot(); poll();
   });
 
   var busy = false;

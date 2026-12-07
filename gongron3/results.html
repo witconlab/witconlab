@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공론장 한 장 기획서 모아보기 · AI·공론장 기획자 과정 3차시</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;900&display=swap">
+<style>
+@font-face{font-family:P;src:url(fonts/Pretendard-Regular.woff2);font-weight:400}
+@font-face{font-family:P;src:url(fonts/Pretendard-Bold.woff2);font-weight:700}
+:root{--ink:#141414;--paper:#F3EFE6;--line:#D8D1C3;--accent:#E04E1F;--muted:#6B665E}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:P,"Apple SD Gothic Neo",sans-serif;background:var(--paper);color:var(--ink);word-break:keep-all;line-height:1.6}
+.wrap{max-width:1200px;margin:0 auto;padding:24px 20px 60px}
+.mast{border-bottom:3px solid var(--ink);padding-bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+h1{font-family:"Noto Serif KR",serif;font-weight:900;font-size:clamp(26px,4vw,40px);line-height:1.2}
+.mast p{font-size:14px;color:var(--muted)}
+.mast b{color:var(--accent)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.bar button{font:inherit;font-size:14px;font-weight:700;padding:8px 14px;border:1.5px solid var(--ink);background:#FFFDF8;cursor:pointer}
+.bar button.on{background:var(--ink);color:var(--paper)}
+.grid{columns:3 320px;column-gap:16px}
+.card{break-inside:avoid;background:#FFFDF8;border-top:4px solid var(--ink);padding:14px 16px;margin-bottom:16px}
+.card h2{font-family:"Noto Serif KR",serif;font-size:19px;color:var(--accent);line-height:1.35;margin-bottom:6px}
+.card p{white-space:pre-line;font-size:15px}
+.card .meta{font-size:12px;color:var(--muted);margin-top:8px}
+.empty{color:var(--muted);padding:30px 0}
+@media print{.bar{display:none}body{background:#fff}.card{border:1px solid #ccc;border-top:4px solid #141414}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="mast">
+    <div><p><b>AI·공론장 기획자 과정 3차시</b> · 2026. 12. 9.</p><h1>공론장 한 장 기획서 모아보기</h1></div>
+    <p>모두 <b id="n">0</b>장 · 구글 시트에 쌓인 그대로 · 30초마다 새로고침</p>
+  </div>
+  <div class="bar" id="bar"><button data-f="all" class="on">전체</button><button data-f="am">오전 실무자반</button><button data-f="pm">오후 활동가반</button><button onclick="print()">인쇄·PDF</button></div>
+  <div class="grid" id="grid"><p class="empty">불러오는 중…</p></div>
+</div>
+<script src="config.js"></script>
+<script src="common.js"></script>
+<script>
+(function () {
+  var DAY = +new Date(2026, 11, 9); // 강의 당일 0시부터
+  var filter = 'all', rows = [];
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function draw() {
+    var list = rows.filter(function (r) {
+      if (r.q !== 'pj' || r.t < DAY || String(r.text).indexOf('\n') < 0) return false; // 워크시트(여러 줄)만
+      var h = new Date(r.t).getHours();
+      return filter === 'all' || (filter === 'am' ? h < 12 : h >= 12);
+    }).reverse();
+    document.getElementById('n').textContent = list.length;
+    document.getElementById('grid').innerHTML = list.length ? list.map(function (r) {
+      var lines = String(r.text).split('\n');
+      return '<div class="card"><h2>' + esc(lines[0]) + '</h2><p>' + esc(lines.slice(1).join('\n')) + '</p><p class="meta">' + esc(r.name || '') + ' · ' + new Date(r.t).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' }) + '</p></div>';
+    }).join('') : '<p class="empty">아직 올라온 기획서가 없어요.</p>';
+  }
+  document.getElementById('bar').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-f]'); if (!b) return;
+    filter = b.dataset.f;
+    document.querySelectorAll('[data-f]').forEach(function (x) { x.classList.toggle('on', x === b); });
+    draw();
+  });
+  async function load() { try { rows = await SJ.list(); draw(); } catch (e) {} }
+  load(); setInterval(load, 30000);
+})();
+</script>
+</body>
+</html>
