@@ -100,7 +100,6 @@
       <span class="hint">행사 안내 문자를 보내 드려요.</span></label>
 
     <fieldset class="field opts" id="members"><legend class="t" style="font-weight:700">젠더포럼 회원 여부<span class="req">*</span></legend><label><input type="radio" name="member" value="회원"><span>회원</span></label><label><input type="radio" name="member" value="비회원"><span>비회원</span></label></fieldset>
-    <fieldset class="field opts" id="kinds"><legend class="t" style="font-weight:700">참석 구분<span class="req">*</span></legend><label><input type="radio" name="kind" value="일반 참석"><span>일반 참석</span></label><label><input type="radio" name="kind" value="내빈·관계기관"><span>내빈·관계기관</span></label></fieldset>
     <fieldset class="field opts" id="groups"><legend class="t" style="font-weight:700">소속 분과<span class="req">*</span>
       <span class="hint" style="display:block;font-weight:400">네트워킹 자리를 분과별로 배정해요. 회원이 아니면 “해당 없음”.</span></legend><label><input type="radio" name="group" value="가족돌봄"><span>가족돌봄</span></label><label><input type="radio" name="group" value="기후정의"><span>기후정의</span></label><label><input type="radio" name="group" value="문화다양성"><span>문화다양성</span></label><label><input type="radio" name="group" value="성주류화"><span>성주류화</span></label><label><input type="radio" name="group" value="여성인권"><span>여성인권</span></label><label><input type="radio" name="group" value="여성일자리"><span>여성일자리</span></label><label><input type="radio" name="group" value="여성친화"><span>여성친화</span></label><label><input type="radio" name="group" value="NGO"><span>NGO</span></label><label><input type="radio" name="group" value="해당 없음"><span>해당 없음</span></label></fieldset>
 
@@ -112,7 +111,7 @@
     <div class="card">
       <label class="check"><input type="checkbox" id="f-agree"><span><b>(필수)</b> 개인정보 수집·이용에 동의합니다.</span></label>
       <details><summary>자세히 보기</summary>
-        <p>· 수집 항목: 성함, 소속, 휴대폰 번호, 회원 여부, 참석 구분, 소속 분과, 식사 여부</p>
+        <p>· 수집 항목: 성함, 소속, 휴대폰 번호, 회원 여부, 소속 분과, 식사 여부</p>
         <p>· 이용 목적: 참석 확인, 명찰 제작, 행사 안내 문자, 좌석 배정, 식사 준비</p>
         <p>· 보유 기간: 행사 종료 후 3개월 이내 파기</p>
         <p>· 동의하지 않을 수 있으며, 이 경우 사전 신청을 할 수 없어요.</p>
@@ -139,7 +138,7 @@ const picked = (name) => (document.querySelector(`input[name="${name}"]:checked`
 $('form').addEventListener('submit', async (e) => {
   e.preventDefault();
   const v = (id) => $(id).value.trim();
-  const a = { name: v('f-name'), org: v('f-org'), phone: v('f-phone'), member: picked('member'), kind: picked('kind'), group: picked('group'),
+  const a = { name: v('f-name'), org: v('f-org'), phone: v('f-phone'), member: picked('member'), group: picked('group'),
     meal: picked('meal'), question: v('f-question'), help: v('f-help'), agreePrivacy: $('f-agree').checked, agreePhoto: $('f-photo').checked };
   const msg = validateApplication(a);
   $('err').textContent = msg;

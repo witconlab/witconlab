@@ -5,10 +5,9 @@
  * 같은 휴대폰 번호로 다시 신청하면 그 줄을 새 내용으로 바꿈(마지막 신청서 기준).
  */
 var MEMBERS = ['회원', '비회원'];
-var KINDS = ['일반 참석', '내빈·관계기관'];
 var MEALS = ['식사함', '식사 안 함'];
 var GROUPS = ['가족돌봄', '기후정의', '문화다양성', '성주류화', '여성인권', '여성일자리', '여성친화', 'NGO', '해당 없음'];
-var HEAD = ['신청시각', '성함', '소속', '휴대폰', '회원 여부', '참석 구분', '소속 분과', '식사 여부', '토크쇼 사전 질문', '필요한 도움', '사진 동의'];
+var HEAD = ['신청시각', '성함', '소속', '휴대폰', '회원 여부', '소속 분과', '식사 여부', '토크쇼 사전 질문', '필요한 도움', '사진 동의'];
 
 function setup() {
   var props = PropertiesService.getScriptProperties();
@@ -42,19 +41,18 @@ function cell_(s) { return /^[=+\-@]/.test(s) ? "'" + s : s; }
 function apply_(a) {
   a = a || {};
   var name = str_(a.name, 20), org = str_(a.org, 40);
-  var phone = str_(a.phone, 13), kind = str_(a.kind, 20), group = str_(a.group, 20);
+  var phone = str_(a.phone, 13), group = str_(a.group, 20);
   var member = str_(a.member, 10), meal = str_(a.meal, 10);
   if (!name) throw new Error('성함을 적어 주세요.');
   if (!org) throw new Error('소속을 적어 주세요.');
   if (!/^01[016789]-?\d{3,4}-?\d{4}$/.test(phone)) throw new Error('휴대폰 번호를 확인해 주세요.');
   if (MEMBERS.indexOf(member) < 0) throw new Error('젠더포럼 회원 여부를 골라 주세요.');
-  if (KINDS.indexOf(kind) < 0) throw new Error('참석 구분을 골라 주세요.');
   if (GROUPS.indexOf(group) < 0) throw new Error('소속 분과를 골라 주세요.');
   if (MEALS.indexOf(meal) < 0) throw new Error('식사 여부를 골라 주세요.');
   if (a.agreePrivacy !== true) throw new Error('개인정보 수집·이용에 동의해 주세요.');
   phone = phone.replace(/\D/g, '').replace(/^(\d{3})(\d{3,4})(\d{4})$/, '$1-$2-$3');
 
-  var row = [new Date(), cell_(name), cell_(org), phone, member, kind, group, meal,
+  var row = [new Date(), cell_(name), cell_(org), phone, member, group, meal,
     cell_(str_(a.question, 300)), cell_(str_(a.help, 200)), a.agreePhoto === true ? 'O' : ''];
   var sh = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID')).getSheetByName('신청');
   var n = sh.getLastRow() - 1;
