@@ -19,6 +19,22 @@
   .pile { position: absolute; left: 22%; right: 22%; top: 37%; bottom: 11%; z-index: 1; display: flex; flex-wrap: wrap-reverse; align-content: flex-start; justify-content: center; font-size: 1.875rem; line-height: var(--lh-title); }
   .pile span { margin: -3px -2px; display: inline-block; } /* 살짝 겹쳐 쌓인 느낌 */
   .fly { position: fixed; z-index: 50; pointer-events: none; font-size: 1.875rem; line-height: 1; }
+   /* 신안동: 재난방송 화면 */
+  .tv { position: relative; aspect-ratio: 16 / 9; border-radius: 10px; overflow: hidden; background: #111; box-shadow: 0 6px 16px rgba(0,0,0,.3); }
+  .tv img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tv-top { position: absolute; left: 8px; top: 8px; right: 8px; display: flex; gap: 5px; align-items: center; font-weight: 800; font-size: 0.75rem; }
+  .tv-alert { background: #d6001c; color: #fff; padding: 3px 8px; border-radius: 3px; animation: blink 1.2s steps(2) infinite; }
+  .tv-live { background: #fff; color: #d6001c; padding: 3px 6px; border-radius: 3px; }
+  .tv-clock { margin-left: auto; color: #fff; background: rgba(0,0,0,.45); padding: 3px 6px; border-radius: 3px; font-variant-numeric: tabular-nums; }
+  .tv-sub { position: absolute; left: 0; right: 0; bottom: 22px; background: linear-gradient(90deg, rgba(10,25,70,.92), rgba(10,25,70,.75)); color: #fff; display: flex; gap: 8px; align-items: center; padding: 7px 10px; border-left: 5px solid #ffcc00; }
+  .tv-sub p { margin: 0; font-weight: 800; font-size: 0.9375rem; line-height: 1.35; word-break: keep-all; }
+  .tv-q { background: #ffcc00; color: #0a1946; font-weight: 900; font-size: 0.75rem; padding: 2px 6px; border-radius: 3px; flex: none; }
+  .tv-ticker { position: absolute; left: 0; right: 0; bottom: 0; height: 22px; background: #ffcc00; color: #0a1946; font-size: 0.75rem; font-weight: 700; overflow: hidden; white-space: nowrap; display: flex; align-items: center; }
+  .tv-ticker span { display: inline-block; padding-left: 100%; animation: ticker 14s linear infinite; }
+  @keyframes ticker { to { transform: translateX(-100%); } }
+  @keyframes blink { 50% { opacity: .55; } }
+  .yn.big { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .yn.big .btn { font-size: 1.125rem; padding: 14px; }
   .pop { animation: pop .35s ease-out; }
   @keyframes pop { 0% { transform: scale(.6); } 60% { transform: scale(1.12); } 100% { transform: scale(1); } }
   .bulge { animation: bulge .3s ease-out; }
@@ -129,7 +145,7 @@
   @keyframes glow { to { box-shadow: 0 0 22px 6px rgba(255,214,90,.9); } }
   .confetti { position: fixed; top: -12px; width: 9px; height: 14px; border-radius: 2px; z-index: 60; pointer-events: none; animation: fall linear forwards; }
   @keyframes fall { to { transform: translateY(105vh) rotate(720deg); } }
-  @media (prefers-reduced-motion: reduce) { .pop, .bulge, .sc.top, .confetti, .sc.bad, .cover, .bm { animation: none; } .bm-in { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .tv-alert, .tv-ticker span, .pop, .bulge, .sc.top, .confetti, .sc.bad, .cover, .bm { animation: none; } .bm-in { transition: none; } }
   .hand { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
   .shake { animation: miss .3s; }
 </style>
@@ -145,7 +161,7 @@
 <script type="module">
 import { BOOTHS } from './js/data.js?v=20261209a';
 import { call, getMe } from './js/api.js?v=20261209a';
-import { TASTES, ready, BAG, BOOKS, BOOKS_SAMPLE, SHOPS, ARTICLES, PUZZLES, WALK, FLOOD, SIGNAL_CARDS } from './js/taste-data.js?v=20261209c';
+import { TASTES, ready, BAG, BOOKS, BOOKS_SAMPLE, SHOPS, ARTICLES, PUZZLES, WALK, FLOOD, SIGNAL_CARDS } from './js/taste-data.js?v=20261209f';
 import { bagResult, parseArticle, solved, swap, scrambled, shuffle, ROWS, canPlace, newDeck, dealHand, legalMoves, botMove } from './js/taste.js?v=20261209a';
 
 const view = document.getElementById('view');
@@ -400,24 +416,32 @@ function walk(box) {
 
 // ---------- 1 신안동: 우리 집 수해 대비 점검 ----------
 function flood(box) {
-  const ans = FLOOD.items.map(() => null);
-  const done = h('button', { class: 'btn', type: 'button', disabled: true }, '결과 보기');
-  const qs = FLOOD.items.map((it, i) => {
+  const ans = [], n = FLOOD.items.length;
+  const clock = () => new Date().toTimeString().slice(0, 5);
+  function ask(i) {
+    const it = FLOOD.items[i];
     const yn = ['예', '아니오'].map((t, k) => {
-      const b = h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false' }, t);
-      b.addEventListener('click', () => { ans[i] = k === 0; yn.forEach((x, j) => x.setAttribute('aria-pressed', String(j === k))); done.disabled = ans.includes(null); });
+      const b = h('button', { type: 'button', class: 'btn' + (k ? ' ghost' : '') }, t);
+      b.addEventListener('click', () => { ans[i] = k === 0; i + 1 < n ? ask(i + 1) : result(); });
       return b;
     });
-    return h('div', { class: 'card q' }, h('span', { class: 'small' }, `${i + 1}. ${it.q}`), h('div', { class: 'yn' }, yn));
-  });
-  done.addEventListener('click', () => {
-    const n = ans.filter(Boolean).length, todo = FLOOD.items.filter((_, i) => !ans[i]);
+    box.replaceChildren(
+      h('div', { class: 'tv' }, h('img', { src: it.img, alt: '' }),
+        h('div', { class: 'tv-top' }, h('span', { class: 'tv-alert' }, '재난 대비 특보'), h('span', { class: 'tv-live' }, 'LIVE'), h('span', { class: 'tv-clock' }, clock())),
+        h('div', { class: 'tv-sub' }, h('span', { class: 'tv-q' }, `Q${i + 1}`), h('p', {}, it.q)),
+        h('div', { class: 'tv-ticker' }, h('span', {}, '신안동 안전넷·여친넷 · 우리 집 수해 대비 점검 · 침수 우려 지역은 미리 대피소를 확인하세요 · 빗물받이 덮개는 꼭 치워 두세요 ·'))),
+      h('div', { class: 'steps-bar', 'aria-label': `${n}문항 중 ${i + 1}번째` }, FLOOD.items.map((_, k) => h('span', { class: k <= i ? 'on' : '' }))),
+      h('div', { class: 'yn big' }, yn),
+      FLOOD.sample ? h('p', { class: 'small muted' }, '예시 문항이에요. 신안동 자료를 받으면 바꿔요.') : '');
+  }
+  function result() {
+    const ok = ans.filter(Boolean).length, todo = FLOOD.items.filter((_, i) => !ans[i]);
     box.replaceChildren(...kept('b1', {
-      title: `우리 집 수해 대비 ${n} / ${FLOOD.items.length}`,
+      title: `우리 집 수해 대비 ${ok} / ${n}`,
       lines: todo.length ? ['먼저 챙길 것', ...todo.map((t) => '· ' + t.kit)] : ['잘 준비돼 있어요! 이웃과 이 점검을 나눠 보세요.'],
     }));
-  });
-  box.replaceChildren(...[FLOOD.sample && h('span', { class: 'tag plain', style: 'align-self:flex-start' }, '예시 문항'), ...qs, done].filter(Boolean));
+  }
+  ask(0);
 }
 
 // ---------- 2 새나가온: 모두의 시그널 마음쌓기 ----------
