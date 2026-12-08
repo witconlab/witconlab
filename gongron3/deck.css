@@ -166,12 +166,6 @@ aside{display:none}
 .op .w2{grid-column:span 2}.op .w4{grid-column:span 4}
 .op .ttl{background:var(--ink);color:var(--paper);font-family:var(--serif);font-weight:900;font-size:calc(var(--u)*1.7);display:flex;align-items:center}
 /* 도구 4종 */
-.tools .col h3{display:flex;align-items:center;gap:calc(var(--u)*.8)}
-.tools .dot{width:calc(var(--u)*1.4);height:calc(var(--u)*1.4);border-radius:50%;flex:none}
-.tools ul{list-style:none;display:flex;flex-direction:column;gap:calc(var(--u)*.45)}
-.tools li{font-size:calc(var(--u)*1.25);line-height:1.5;color:#3A3631;padding-left:calc(var(--u)*1.1);position:relative}
-.tools li:before{content:'·';position:absolute;left:0;font-weight:700}
-.tools .use{background:#FFFDF8;border-left:calc(var(--u)*.35) solid var(--accent);padding:calc(var(--u)*.7) calc(var(--u)*1);font-size:calc(var(--u)*1.2);line-height:1.5}
 /* 오늘의 대시보드 */
 .dash{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1.15fr 1.25fr;grid-template-rows:auto 1fr;gap:calc(var(--u)*1.4)}
 .kpis{grid-column:1/4;display:grid;grid-template-columns:repeat(6,1fr);gap:calc(var(--u)*1)}
