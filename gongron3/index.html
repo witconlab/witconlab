@@ -76,7 +76,7 @@ body.single section.on{border-bottom:0;padding-top:22px}
   <label class="who">이름<input id="name" maxlength="20" required autocomplete="name" placeholder="이름이나 기관명을 적어 주세요"></label>
 
   <nav>
-    <a href="#q1">01 아쉬웠던 순간</a><a href="#vote">02 투표</a><a href="#q2">03 AI에게 맡길 일</a><a href="#op">04 원페이퍼</a><a href="#pj">05 워크시트</a><a href="#tool">06 지침 복사</a><a href="#q3">07 내가 만든 도구</a>
+    <a href="#q1">01 아쉬웠던 순간</a><a href="#vote">02 투표</a><a href="#q2">03 AI에게 맡길 일</a><a href="#op">04 원페이퍼</a><a href="#pj">05 워크시트</a><a href="#tool">06 지침 복사</a><a href="#q3">07 내가 만든 도구</a><a href="#aide">08 기획자 비서</a>
   </nav>
 
   <section id="q1">
@@ -246,6 +246,39 @@ body.single section.on{border-bottom:0;padding-top:22px}
     <textarea data-q="q3" maxlength="300" placeholder="예) 방림1동 질문 도우미 — 의제를 말하면 어르신용 질문 3개를 짜 줘요"></textarea>
     <button data-send="q3">화면에 올리기</button>
     <p class="msg" data-msg="q3"></p>
+  </section>
+
+  <section id="aide">
+    <p class="no">08 · 실습 ③ 나만의 기획자 비서</p>
+    <h2>지침을 복사해 [ ]를 채우고, 내 AI에 저장하세요</h2>
+    <p class="hint">저장 칸(ChatGPT 프로젝트·제미나이 Gem 등)에 넣어 두면 “기획안: 놀이터 갈등”처럼 한 마디로 불러 쓸 수 있어요. 주민 이름·연락처는 넣지 않아요.</p>
+    <div class="prompt"><div class="top"><h3>공론장 기획자 비서</h3><button class="ghost" data-copy="t5">복사</button></div>
+<pre id="t5">[역할] 너는 나만의 공론장 기획자 비서야.
+나는 광주 [○○동 주민자치회/○○센터]에서 [공론장 기획·진행]을 맡고 있어.
+[상황] 우리 동에서 자주 만나는 사람은 [어르신·청소년·아파트 주민]이고,
+올해 다루는 의제는 [○○○]이야.
+[할 일] 내가 아래 말로 시작하면 그 일을 해 줘.
+· "기획안:" + 의제 → 한 장 기획서(문제·대상·질문 3개·진행·기록과 AI·실행·성공의 모습)
+· "질문:" + 대상 → 여는·깊이·실행 질문 3개와 진행자 말
+· "정리:" + 메모·사진 → 경험·불편·아이디어·실행으로 묶기
+· "인포그래픽:" + 의제 결과 → 한 장 인포그래픽(글 먼저, 그다음 그림)
+[결과 모양] 표나 세 줄처럼 바로 붙여 쓸 수 있게. 맨 끝에 '다음에 할 일' 한 줄.
+[조건] 사람 이름·연락처는 지우고, 숫자와 주민 말은 내가 준 것만 써.
+모르는 건 지어내지 말고 먼저 되물어 줘.</pre></div>
+    <div class="prompt" style="margin-top:12px"><p class="for">ChatGPT → 결과표·포스트잇 사진을 올리고 아래를 붙여 넣기 → 글 확인 뒤 “좋아”</p><div class="top"><h3>의제 결과 한 장 인포그래픽</h3><button class="ghost" data-copy="t6">복사</button></div>
+<pre id="t6">[역할] 너는 마을 공론장 결과를 주민에게 돌려주는 인포그래픽 디자이너야.
+[상황] [○○동] [주민총회 전 의제발굴 워크숍] 결과야.
+참여 [○]명, 테이블 [○]개, 나온 의견 [○]개. 결과 자료는 아래에 붙일게.
+[할 일] 1단계 · 인포그래픽에 들어갈 글부터 정리해 보여 줘.
+ - 제목 한 줄
+ - 숫자 3개(참여자 · 나온 의견 · 뽑힌 의제)
+ - 의제 TOP 3(의제 이름 + 주민 한마디)
+ - 다음 걸음 한 줄(언제 · 누가 · 무엇을)
+2단계 · 내가 "좋아"라고 하면 세로 한 장(3:4) 인포그래픽 이미지로 그려 줘.
+[결과 모양] 위에서 아래로 제목 → 숫자 3개 → 의제 카드 3장 → 다음 걸음.
+큰 글씨, 아이콘, 색은 3가지 이내, 따뜻한 마을 느낌.
+[조건] 숫자와 주민 말은 내가 준 것만 쓰고 지어내지 마. 사람 이름은 빼.
+한글이 깨지면 글자 수를 줄여 다시 그려 줘.</pre></div>
   </section>
 
   <footer>위트콘텐츠연구소 · 위서영 — 이 페이지는 클로드 코드로 직접 만들었습니다. 사례는 자치마을 마을의제 현황 조사지(7개 동)를 줄여 옮긴 것입니다.</footer>
