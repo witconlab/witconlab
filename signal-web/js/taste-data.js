@@ -83,7 +83,7 @@ export const SIGNAL_CARDS = [
 // 부스별 맛보기 (ready가 false면 '준비 중'으로 보임)
 export const TASTES = {
   b1: { kind: 'flood', title: '우리 집 수해 대비 점검', intro: '다섯 가지에 "예/아니오"로 답하면 안전키트에서 먼저 챙길 것을 알려 줘요.' },
-  b2: { kind: 'pyramid', title: '모두의 시그널 마음쌓기', intro: '카드를 골라 빈칸에 올려요. 바로 아래 두 카드 중 하나와 같은 종류만 올릴 수 있어요.' },
+  b2: { kind: 'pyramid', title: '모두의 시그널 마음쌓기', intro: '3~5명이 돌아가며 카드를 쌓아요. 혼자면 컴퓨터 2명이 함께해요. 손패를 먼저 다 내면 이겨요!' },
   b3: { kind: 'bag', title: '재난가방 싸기', intro: `꼭 필요한 것을 ${BAG.limit}개만 골라 가방에 담아요.` },
   b4: { kind: 'walk', title: '투어길 같이 걸어 보기', intro: '어룡동 생태 길을 한 지점씩 걸으며 동네 생물을 만나요.' },
   b5: { kind: 'book', title: '오늘의 성평등 책 뽑기', intro: `책방 5곳이 고른 성평등 책 ${BOOKS.length}권 중 한 권을 뽑아요.`, wait: '책 목록을 받으면 열려요.' },

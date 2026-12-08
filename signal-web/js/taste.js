@@ -33,18 +33,38 @@ export function scrambled(n, rnd = Math.random) {
   return o;
 }
 
-// 모두의 시그널 마음쌓기: 아래부터 4·3·2·1칸. 위 칸은 바로 아래 두 카드 중 하나와 같은 종류만
-export const ROWS = [4, 3, 2, 1];
+// 모두의 시그널 마음쌓기 (신은미 샘 12/8 규칙): 1층 8장에서 시작해 8·7·…·1칸.
+// 위 칸은 바로 아래 두 카드 중 하나와 같은 종류만. 3~5명이 돌아가며 한 장씩, 못 올리면 넘긴다.
+// (못 올릴 때 한 장 가져오게 하면 손패가 불어나 판이 끝나지 않아서 뺐다)
+export const ROWS = [8, 7, 6, 5, 4, 3, 2, 1];
+export const HAND = 5;
 export function canPlace(rows, r, c, type) {
   if (rows[r][c]) return false;
   if (r === 0) return true;
   const a = rows[r - 1][c], b = rows[r - 1][c + 1];
   return !!a && !!b && (a === type || b === type);
 }
-// 맨 아래 줄과 손패를 나눠 준다. 손패로 반드시 완성할 수 있게 완성본을 먼저 만든다
-export function dealPyramid(types, rnd = Math.random) {
-  const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
-  const full = [Array.from({ length: ROWS[0] }, () => pick(types))];
-  for (let r = 1; r < ROWS.length; r++) full.push(Array.from({ length: ROWS[r] }, (_, c) => pick([full[r - 1][c], full[r - 1][c + 1]])));
-  return { base: full[0], hand: shuffle(full.slice(1).flat(), rnd) };
+// 카드 더미: 종류마다 each장씩 섞는다
+export const newDeck = (types, rnd = Math.random, each = 12) => shuffle(types.flatMap((t) => Array(each).fill(t)), rnd);
+// 더미 앞에서 n장을 나눠 준다. 한두 종류로 몰리지 않게 kinds종류 이상 섞일 때까지 더미를 다시 섞는다
+export function dealHand(deck, rnd = Math.random, n = HAND, kinds = 3) {
+  if (new Set(deck).size >= kinds) {
+    let d = deck;
+    while (new Set(d.slice(0, n)).size < kinds) d = shuffle(d, rnd);
+    deck.splice(0, deck.length, ...d);
+  }
+  return deck.splice(0, n);
+}
+// 지금 손패로 올릴 수 있는 곳 전부
+export function legalMoves(rows, hand) {
+  const out = [];
+  rows.forEach((row, r) => row.forEach((_, c) => new Set(hand).forEach((t) => { if (canPlace(rows, r, c, t)) out.push({ r, c, t }); })));
+  return out;
+}
+// 컴퓨터 차례: 가장 많이 든 종류를 먼저 낸다 (같으면 아무거나)
+export function botMove(rows, hand, rnd = Math.random) {
+  const ms = legalMoves(rows, hand); if (!ms.length) return null;
+  const n = (t) => hand.filter((x) => x === t).length, best = Math.max(...ms.map((m) => n(m.t)));
+  const top = ms.filter((m) => n(m.t) === best);
+  return top[Math.floor(rnd() * top.length)];
 }
