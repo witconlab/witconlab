@@ -113,6 +113,7 @@ h3{font-family:var(--serif);font-weight:600;font-size:calc(var(--u)*2.1);line-he
 #notes{position:fixed;left:0;right:0;bottom:0;max-height:40vh;overflow:auto;background:rgba(14,14,14,.94);color:#eee;font-size:16px;line-height:1.6;padding:16px 22px 22px;z-index:30;display:none}
 #notes.on{display:block}
 #notes b{color:var(--warm)}
+#notes .cue{color:var(--warm);font-weight:700;margin:4px 0 6px}
 #start{position:fixed;inset:0;z-index:50;background:rgba(14,14,14,.92);display:flex;align-items:center;justify-content:center;text-align:center;cursor:pointer;color:var(--paper)}
 #start[hidden]{display:none}
 #start .go{font-family:var(--serif);font-weight:900;font-size:clamp(28px,4.2vw,72px);line-height:1.3;margin:18px 0}
@@ -210,3 +211,24 @@ aside{display:none}
 .spb{display:flex;gap:12px;justify-content:flex-end;margin-top:calc(var(--u)*2)}
 .spb button{font:600 15px var(--sans);padding:10px 16px;border:1.5px solid var(--ink);background:transparent;cursor:pointer}
 .spb #spot-close{background:var(--ink);color:var(--paper)}
+
+/* ── 휴대폰으로 슬라이드 링크를 연 참여자: 한 화면에 맞추지 않고 위에서 아래로 읽는 문서처럼(핀치 확대 가능) ── */
+@media (max-aspect-ratio:1/1){
+  :root{--u:3vw}
+  body{overflow-wrap:anywhere}
+  .s{height:auto;min-height:0;overflow:visible}
+  .s.photo{min-height:80svh}
+  .in{padding-bottom:calc(var(--u)*7)}
+  h1{font-size:calc(var(--u)*3.6)}
+  h2,.live.busy h2{font-size:calc(var(--u)*2.7)}
+  .quote{font-size:calc(var(--u)*3)}
+  .split,.cases,.quotes,.op,.kpis,.dash,.cols,.toc,.join,.chips,.pics{grid-template-columns:1fr!important}
+  .dash .panel,.kpis{grid-column:auto!important}
+  .kpis{grid-template-columns:1fr 1fr 1fr!important}
+  .dash,.op{grid-template-rows:none!important;grid-auto-rows:auto!important}
+  .pics{grid-template-rows:none!important}
+  .op>*,.dash>*,.pics>*,.cases>*,.split>*{grid-column:auto!important;grid-row:auto!important}
+  .wall{columns:1!important;--k:1!important;overflow:visible;flex:none}
+  .card p{font-size:calc(var(--u)*1.6)}
+  #start,#fsbtn{display:none!important}
+}

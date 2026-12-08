@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, user-scalable=yes">
 <title>AI·공론장 기획자 과정 3차시 · 참여하기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;900&display=swap">
@@ -12,7 +12,7 @@
 @font-face{font-family:P;src:url(fonts/Pretendard-Bold.woff2);font-weight:700}
 :root{--ink:#141414;--paper:#F3EFE6;--line:#D8D1C3;--accent:#E04E1F;--muted:#6B665E}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:P,"Apple SD Gothic Neo",sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;word-break:keep-all}
+body{font-family:P,"Apple SD Gothic Neo",sans-serif;background:var(--paper);color:var(--ink);line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
 .wrap{max-width:720px;margin:0 auto;padding:0 20px 80px}
 .mast{border-bottom:3px solid var(--ink);padding:22px 0 14px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:13px;letter-spacing:.08em;font-weight:700}
 .mast b{color:var(--accent)}
@@ -309,10 +309,12 @@ var CASES = [
   // ── 쉬운 워크시트: 칸을 모아 한 장(300자 이내)으로 묶어 pj로 올림. 첫 줄은 발표 화면 카드 제목.
   function v(id) { return document.getElementById(id).value.trim(); }
   function picked(n) { return Array.prototype.map.call(document.querySelectorAll('[data-name="' + n + '"] input:checked'), function (i) { return i.value; }); }
+  // 마지막 글자 받침 있으면 '은', 없으면 '는'
+  function josa(w) { var c = w.charCodeAt(w.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? '은' : '는'; }
   function sheet() {
     var L = [];
     L.push([v('w-dong') || '우리 동', picked('kind')[0]].filter(Boolean).join(' · '));
-    if (v('w-who') || v('w-where') || v('w-what')) L.push('문제: ' + [v('w-who') && v('w-who') + '은/는', v('w-where'), v('w-what') && v('w-what') + ' 때문에 불편'].filter(Boolean).join(' '));
+    if (v('w-who') || v('w-where') || v('w-what')) L.push('문제: ' + [v('w-who') && v('w-who') + josa(v('w-who')), v('w-where'), v('w-what') && v('w-what') + ' 때문에 불편'].filter(Boolean).join(' '));
     var who = picked('who'); if (v('w-hard')) who.push('오기 어려운 사람: ' + v('w-hard'));
     if (who.length) L.push('모을 사람: ' + who.join(', '));
     var qs = [v('w-q1'), v('w-q2'), v('w-q3')].map(function (q, i) { return q && '①②③'[i] + ' ' + q; }).filter(Boolean);

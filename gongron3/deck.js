@@ -3,6 +3,7 @@
   var slides = Array.prototype.slice.call(deck.querySelectorAll('.s'));
   var joinUrl = new URL('./', location.href).href;
   var cur = 0;
+  var phone = matchMedia('(max-aspect-ratio:1/1)'); // 휴대폰·세로 화면
 
   slides.forEach(function (s, i) {
     var n = s.querySelector('.run .pg');
@@ -36,16 +37,61 @@
     else if (k === 'f' || k === 'F') toggleFull();
     else if (k === 'n' || k === 'N') document.getElementById('notes').classList.toggle('on');
     else if (k === 'r' || k === 'R') resetSince();
+    else if (k === 'p' || k === 'P') openPresenter();
   });
+  // ── 발표자 창(P): 노트북 화면에만 띄우는 운영 메모. 프로젝터에는 슬라이드만
+  var pw = null, t0 = Date.now();
+  function titleOf(s) { if (!s) return '끝'; var h = s.querySelector('h1,h2') || s.querySelector('.quote') || s.querySelector('.kick,.lede') || s.querySelector('.run'); return h ? h.textContent.replace(/\s+/g, ' ').trim() : ''; }
+  function openPresenter() {
+    if (pw && !pw.closed) { pw.focus(); return; }
+    pw = window.open('', 'gp-presenter', 'width=1000,height=700');
+    if (!pw) { alert('팝업이 막혔어요. 주소창 오른쪽에서 팝업을 허용한 뒤 P를 다시 눌러 주세요.'); return; }
+    t0 = Date.now();
+    pw.document.open();
+    pw.document.write('<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>발표자 창 · 3차시</title><style>' +
+      'body{margin:0;font-family:"Apple SD Gothic Neo",sans-serif;background:#141414;color:#eee;padding:22px 28px;line-height:1.6;word-break:keep-all}' +
+      '.top{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #444;padding-bottom:10px}' +
+      '#no{font-size:15px;color:#aaa}#ttl{font-size:26px;font-weight:800;margin:4px 0 0}#clk{font-size:34px;font-weight:800;color:#FFD24A;text-align:right}#el{font-size:14px;color:#aaa;text-align:right}' +
+      '#cue{background:#E04E1F;color:#fff;font-size:21px;font-weight:700;padding:14px 18px;margin:16px 0;border-radius:6px}' +
+      '#note{font-size:18px;color:#ddd}#nx{margin-top:18px;border-top:1px solid #444;padding-top:10px;color:#aaa;font-size:15px}' +
+      '.bt{position:fixed;right:24px;bottom:20px;display:flex;gap:8px}.bt button{font-size:18px;padding:10px 22px;border:0;border-radius:6px;background:#333;color:#fff;cursor:pointer}.bt button.n{background:#FFD24A;color:#141414;font-weight:800}' +
+      '</style></head><body><div class="top"><div><div id="no"></div><div id="ttl"></div></div><div><div id="clk"></div><div id="el"></div></div></div>' +
+      '<div id="cue"></div><div id="note"></div><div id="nx"></div><div class="bt"><button id="pv">◀ 이전</button><button id="nt" class="n">다음 ▶</button></div></body></html>');
+    pw.document.close();
+    pw.document.getElementById('pv').onclick = function () { go(cur - 1); };
+    pw.document.getElementById('nt').onclick = function () { go(cur + 1); };
+    pw.document.addEventListener('keydown', function (e) {
+      if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].indexOf(e.key) >= 0) { e.preventDefault(); go(cur + 1); }
+      else if (['ArrowLeft', 'ArrowUp', 'PageUp'].indexOf(e.key) >= 0) { e.preventDefault(); go(cur - 1); }
+    });
+    syncPresenter();
+  }
+  function syncPresenter() {
+    if (!pw || pw.closed) return;
+    var d = pw.document, s = slides[cur], a = s.querySelector('aside'), c = a && a.querySelector('.cue');
+    d.getElementById('no').textContent = (cur + 1) + ' / ' + slides.length;
+    d.getElementById('ttl').textContent = titleOf(s);
+    d.getElementById('cue').textContent = c ? c.textContent : '';
+    var note = a ? a.cloneNode(true) : null; if (note && note.querySelector('.cue')) note.querySelector('.cue').remove();
+    d.getElementById('note').innerHTML = note ? note.innerHTML : '';
+    d.getElementById('nx').textContent = '다음 장 · ' + titleOf(slides[cur + 1]);
+  }
+  setInterval(function () {
+    if (!pw || pw.closed) return;
+    var m = Math.floor((Date.now() - t0) / 60000);
+    pw.document.getElementById('clk').textContent = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });
+    pw.document.getElementById('el').textContent = '창 연 뒤 ' + Math.floor(m / 60) + '시간 ' + (m % 60) + '분';
+  }, 1000);
+
   function toggleFull() {
     if (document.fullscreenElement) document.exitFullscreen();
     else document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
   }
-  deck.addEventListener('dblclick', toggleFull);
+  deck.addEventListener('dblclick', function () { if (!phone.matches) toggleFull(); }); // 휴대폰 두 번 탭은 확대에 양보
   document.getElementById('fsbtn').addEventListener('click', toggleFull);
   // 기본으로 첫 클릭에 전체 화면 (브라우저는 클릭 없이 전체 화면을 허용하지 않음). ?nofs 로 열면 생략
   var start = document.getElementById('start');
-  if (!/[?&]nofs\b/.test(location.search)) {
+  if (!/[?&]nofs\b/.test(location.search) && !phone.matches) {
     start.hidden = false;
     start.addEventListener('click', function () {
       start.hidden = true;
@@ -61,6 +107,7 @@
         document.getElementById('pg').textContent = (cur + 1) + ' / ' + slides.length;
         var a = en.target.querySelector('aside');
         document.getElementById('notes').innerHTML = '<b>' + (cur + 1) + '</b> · ' + (a ? a.innerHTML : '메모 없음');
+        syncPresenter();
         if (history.replaceState) history.replaceState(null, '', location.search + '#' + (cur + 1));
       }
     });
@@ -92,6 +139,7 @@
 
   // 댓글이 많아지면 단 수를 늘리고 글자를 줄여 한 화면에 다 담기
   function fit(wall) {
+    if (phone.matches) return; // 휴대폰에서는 줄이지 않고 길게 펼침(CSS)
     var n = wall.querySelectorAll('.card:not(.hide)').length;
     var isPj = !!wall.closest('[data-q=pj]');
     wall.closest('.s').classList.toggle('busy', n > (isPj ? 3 : 9));
@@ -120,7 +168,7 @@
         // 짧은 조사를 떼어 내고(대충), 두 글자 이상만 셈
         w = w.replace(/(으로|에서|에게|까지|부터|처럼|이랑|하고|이나|이고|이라|라는|을|를|이|가|은|는|에|의|도|로|과|와|만|요)$/, '');
         // 서술어(…어요·…해서·…었다)는 빼고 이름씨 위주로
-        if (w.length < 2 || STOP.test(w) || /^\d+$/.test(w) || /(어|아|서|다|게|며|면|데|니|져|지만|는데|했|었|였)$/.test(w)) return;
+        if (w.length < 2 || w.length > 12 || STOP.test(w) || /^\d+$/.test(w) || /(어|아|서|다|게|며|면|데|니|져|지만|는데|했|었|였)$/.test(w)) return;
         c[w] = (c[w] || 0) + 1;
       });
     });
