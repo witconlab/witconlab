@@ -37,7 +37,7 @@ body{font-family:P,"Apple SD Gothic Neo",sans-serif;color:var(--ink);background:
 .toc{margin-top:auto;font-size:9.5pt;color:var(--muted);border-top:.3mm solid var(--line);padding-top:3mm;columns:2;column-gap:8mm;line-height:1.8}
 .toc b{color:var(--ink)}
 .cover .foot{color:var(--muted);font-size:8.5pt;margin-top:6mm;display:flex;justify-content:space-between}
-/* 테이블별 쪽 */
+/* 사람별 쪽 */
 .mast{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:1mm solid var(--ink);padding-bottom:2.4mm}
 .mast .k{font-size:9pt;font-weight:700;color:var(--accent);letter-spacing:.06em}
 .mast h2{font-size:21pt;line-height:1.25;margin-top:1mm}
@@ -85,7 +85,7 @@ body{font-family:P,"Apple SD Gothic Neo",sans-serif;color:var(--ink);background:
 (function () {
   var DAY = +new Date(2026, 11, 9); // 강의 당일 0시부터
   var KINDS = ['모여서 찾기', '마주 앉기', '따로 듣기', '같이 걷기'];
-  var AIS = ['제미나이', 'ChatGPT', '클로드', '피클'];
+  var AIS = ['의견 정리', '쉬운 질문', '안내문·홍보물', '결과 보고서'];
   var NAMES = { all: '오전·오후 전체', am: '오전 · 중간지원조직 실무자반', pm: '오후 · 마을활동가반' };
   var filter = (location.search.match(/[?&]f=(am|pm)/) || [, 'all'])[1], rows = [];
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
@@ -120,7 +120,7 @@ body{font-family:P,"Apple SD Gothic Neo",sans-serif;color:var(--ink);background:
       '<div class="step"><div class="n">3</div><div><p class="q">어떤 자리를 만들까요?</p>' + ans(o.kind) + '</div></div>' +
       '<div class="step"><div class="n">4</div><div><p class="q">무엇을 물어볼까요?</p>' + qs(o['질문']) + '</div></div>' +
       '<div class="step"><div class="n">5</div><div><p class="q">언제, 어디서, 몇 명?</p>' + ans(o['언제']) + '</div></div>' +
-      '<div class="step"><div class="n">6</div><div><p class="q">AI에게 부탁할 일 · 쓸 AI</p>' + ans(o.AI) + '</div></div>' +
+      '<div class="step"><div class="n">6</div><div><p class="q">AI에게 부탁할 일</p>' + ans(o.AI) + '</div></div>' +
       '<div class="step" style="border:0"><div class="n">7</div><div><p class="q">끝났을 때 무엇이 남으면 성공일까요?</p>' + ans(o['성공']) + '</div></div>' +
       '<div class="memo">강사·동료 의견, 보완할 점</div>' +
       '<div class="pf"><span>AI·공론장 기획자 과정 3차시 · 생성형 AI 활용 공론장 실전 기획 · 2026. 12. 9.</span><span>광주도시재생공동체센터 · 위트콘텐츠연구소</span></div>' +
@@ -141,9 +141,9 @@ body{font-family:P,"Apple SD Gothic Neo",sans-serif;color:var(--ink);background:
       '<p class="k">AI·공론장 기획자 과정 · 3차시 결과 자료집</p>' +
       '<h1 class="serif">공론장<br>한 장 기획서</h1>' +
       '<p class="sub">생성형 AI 활용 공론장 실전 기획 · 2026. 12. 9.(수)<br>역전 커뮤니티센터 2층 다목적 강당 · ' + NAMES[filter] + '</p>' +
-      '<div class="stats"><div class="stat"><b>' + list.length + '</b><span>기획서</span></div><div class="stat"><b>' + Object.keys(dongs).length + '</b><span>다룬 동</span></div><div class="stat"><b>' + Object.keys(people).length + '</b><span>작성 테이블·사람</span></div></div>' +
+      '<div class="stats"><div class="stat"><b>' + list.length + '</b><span>기획서</span></div><div class="stat"><b>' + Object.keys(dongs).length + '</b><span>다룬 동</span></div><div class="stat"><b>' + Object.keys(people).length + '</b><span>작성한 사람</span></div></div>' +
       '<div class="dist"><div><h3>어떤 자리를 만들까</h3>' + bars(list, KINDS, function (o) { return o.kind; }) + '</div>' +
-      '<div><h3>어떤 AI를 쓸까</h3>' + bars(list, AIS, function (o) { return o.AI || ''; }) + '</div></div>' +
+      '<div><h3>AI에게 무엇을 부탁할까</h3>' + bars(list, AIS, function (o) { return o.AI || ''; }) + '</div></div>' +
       '<div class="toc">' + list.map(function (o, i) { return '<div><b>' + (i + 2) + '쪽</b> · ' + esc(o.dong) + (o.kind ? ' · ' + esc(o.kind) : '') + '</div>'; }).join('') + '</div>' +
       '<div class="foot"><span>참여자가 휴대폰 워크시트로 작성한 내용을 그대로 옮겼습니다</span><span>주최 광주도시재생공동체센터 · 진행 위트콘텐츠연구소</span></div>' +
       '</section>';
