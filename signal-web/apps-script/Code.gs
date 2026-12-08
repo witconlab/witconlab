@@ -38,6 +38,7 @@ function route_(b) {
     case 'signal': return withLock_(function () { return signal_(b.signal, false); });
     case 'unsignal': return withLock_(function () { return signal_(b.signal, true); });
     case 'apply': return withLock_(function () { return apply_(b.application); });
+    case 'taste': return withLock_(function () { return taste_(b.taste); });
     case 'reveal': admin_(b.password); PropertiesService.getScriptProperties().setProperty('REVEALED', b.on ? '1' : '0'); clear_(); return { ok: true };
     case 'reset': admin_(b.password); return withLock_(reset_);
     default: return { ok: false, message: '알 수 없는 요청' };
@@ -121,6 +122,20 @@ function signal_(s, remove) {
     }
   }
   if (!remove) sh.appendRow([from, to, kind, str_(s.msg, 80), new Date()]);
+  return { ok: true };
+}
+
+// 부스 맛보기 기록: 참여자가 [내 카드함]에 담을 때마다 한 줄씩 쌓는다 (tastes 시트는 처음 들어올 때 만든다)
+function taste_(t) {
+  t = t || {};
+  var booth = str_(t.booth, 5);
+  if (BOOTHS.indexOf(booth) < 0) throw new Error('잘못된 요청이에요.');
+  var who = t.who ? id_(t.who) : '';
+  var lines = (Array.isArray(t.lines) ? t.lines : []).slice(0, 8).map(function (x) { return str_(x, 160); });
+  var ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty('SHEET_ID'));
+  var sh = ss.getSheetByName('tastes');
+  if (!sh) { sh = ss.insertSheet('tastes'); sh.appendRow(['시각', '부스', '참여자 id', '이름', '결과', '내용']); }
+  sh.appendRow([new Date(), booth, who, str_(t.name, 20), str_(t.title, 80), lines.join(' / ')]);
   return { ok: true };
 }
 

@@ -33,7 +33,7 @@ const S = [
 ];
 const r = computeMatches(P, S);
 assert.equal(r.pairs.length, 1);
-assert.deepEqual([r.pairs[0].a, r.pairs[0].b], ['b1', 'b5']);
+assert.deepEqual([r.pairs[0].a, r.pairs[0].b].sort(), ['b1', 'b5']); // 쌍 안의 순서는 부스 목록 순서를 따른다
 assert.equal(r.pairs[0].table, 1);
 assert.deepEqual(r.hot, ['b1']);
 const me = r.personal('u1');

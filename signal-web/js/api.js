@@ -51,6 +51,7 @@ function mock(action, body) {
     db.applications = (db.applications || []).concat({ ...body.application, at: new Date().toISOString() });
     mockSave(db); return { ok: true };
   }
+  if (action === 'taste') { db.tastes = (db.tastes || []).concat({ ...body.taste, at: new Date().toISOString() }); mockSave(db); return { ok: true }; }
   if (action === 'reveal') { db.revealed = !!body.on; mockSave(db); return { ok: true }; }
   if (action === 'reset') { mockSave({ profiles: [], signals: [], revealed: false }); return { ok: true }; }
   return { ok: false, message: '알 수 없는 요청' };
