@@ -29,7 +29,7 @@
   .w.found { background: var(--soft); color: var(--coral-ink); text-decoration: line-through; font-weight: 700; }
   .w.miss { animation: miss .3s; }
   @keyframes miss { 50% { background: var(--line); } }
-  .puzzle { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; width: min(100%, 360px); aspect-ratio: 1; margin: 0 auto; }
+  .puzzle { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; width: min(100%, 360px); aspect-ratio: 6 / 5; margin: 0 auto; } /* 퍼즐 원본 그림 비율 */
   .puzzle button { border: 0; padding: 0; background-repeat: no-repeat; background-size: 300% 300%; cursor: pointer; }
   .puzzle button[aria-pressed="true"] { outline: 3px solid var(--coral); outline-offset: -3px; }
   /* 부스 머리: 웹자보처럼 흰 바탕 + 시간 띠 모양 라벨 + 손글씨 제목 + 하트 선 */
@@ -145,7 +145,7 @@
 <script type="module">
 import { BOOTHS } from './js/data.js?v=20261209a';
 import { call, getMe } from './js/api.js?v=20261209a';
-import { TASTES, ready, BAG, BOOKS, BOOKS_SAMPLE, SHOPS, ARTICLES, PUZZLES, WALK, FLOOD, SIGNAL_CARDS } from './js/taste-data.js?v=20261209a';
+import { TASTES, ready, BAG, BOOKS, BOOKS_SAMPLE, SHOPS, ARTICLES, PUZZLES, WALK, FLOOD, SIGNAL_CARDS } from './js/taste-data.js?v=20261209c';
 import { bagResult, parseArticle, solved, swap, scrambled, shuffle, ROWS, canPlace, newDeck, dealHand, legalMoves, botMove } from './js/taste.js?v=20261209a';
 
 const view = document.getElementById('view');
@@ -370,7 +370,8 @@ function puzzle(box) {
     return b;
   }));
   draw();
-  box.replaceChildren(h('h3', {}, p.name), grid);
+  box.replaceChildren(h('h3', {}, `${p.name} 퍼즐`), h('p', { class: 'small muted' }, '조각 두 개를 차례로 누르면 자리가 바뀌어요. 그림을 완성해 보세요!'), grid,
+    TASTES.b4.kind === 'walk' && h('button', { class: 'btn ghost', type: 'button', onclick: () => walk(box) }, '투어길 걸어 보기로'));
 }
 
 // ---------- 4 어룡동: 투어길 같이 걸어 보기 ----------
@@ -381,6 +382,7 @@ function walk(box) {
   const start = () => box.replaceChildren(tag, photo(WALK.map, WALK.name),
     h('p', { class: 'small' }, `${WALK.stops.length}곳을 걸어요: ${WALK.stops.map((s) => s.place).join(' → ')}`),
     h('button', { class: 'btn', type: 'button', onclick: () => stop(0) }, '걷기 시작'),
+    PUZZLES.length > 0 && h('button', { class: 'btn ghost', type: 'button', onclick: () => puzzle(box) }, '생태 퍼즐 맞추기'),
     h('a', { class: 'btn ghost', href: 'walk3d.html', style: 'text-align:center;text-decoration:none' }, '3D로 걸어 보기'));
   const stop = (i) => {
     const s = WALK.stops[i], last = i === WALK.stops.length - 1;
