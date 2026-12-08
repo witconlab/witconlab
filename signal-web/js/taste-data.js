@@ -25,8 +25,8 @@ export const BAG = {
 
 // 5 친절한 페미: 성평등 도서 — 책방 5곳이 고른 104권 (엑셀에서 만든 books.js)
 // 책 속 한 줄은 아직 없음. 표지는 books.js의 cover(알라딘 주소)
-export { BOOKS } from './books.js?v=20261204d';
-import { BOOKS } from './books.js?v=20261204d';
+export { BOOKS } from './books.js?v=20261209g';
+import { BOOKS } from './books.js?v=20261209g';
 export const BOOKS_SAMPLE = false;
 // { name: '', where: '주소', hours: '', map: '지도 링크' }
 export const SHOPS = []; // 예시에서는 비워 둠

@@ -64,10 +64,13 @@
   .keep .foot::before, .keep .foot::after { content: ''; position: absolute; top: -11px; width: 20px; height: 20px; border-radius: 50%; background: var(--bg); }
   .keep .foot::before { left: -23px; } .keep .foot::after { right: -23px; }
   /* 책 뽑기: 책장 → 표지 + 책갈피(뒤는 책방 5곳 안내) */
-  .shelf { display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 124px; padding: 0 10px; border-bottom: 9px solid #8a5a3b; border-radius: 0 0 4px 4px; }
-  .spine { width: 20px; border-radius: 3px 3px 0 0; box-shadow: inset -4px 0 0 rgba(0,0,0,.2), inset 0 12px 0 rgba(255,255,255,.14); }
+  .shelf { display: flex; align-items: flex-end; justify-content: center; gap: 3px; height: 156px; padding: 0 10px; border-bottom: 9px solid #8a5a3b; border-radius: 0 0 4px 4px; }
+  .spine { width: 1.75rem; display: flex; justify-content: center; padding: 12px 0 6px; overflow: hidden; border-radius: 2px 2px 0 0;
+    background-image: linear-gradient(90deg, rgba(0,0,0,.16), rgba(255,255,255,.18) 28%, transparent 55%, rgba(0,0,0,.14)); /* 둥근 책등 */
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.1), inset 0 7px 0 -5px rgba(0,0,0,.18), inset 0 -7px 0 -5px rgba(0,0,0,.18); }
+  .spine i { writing-mode: vertical-rl; min-height: 0; max-height: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font: 700 0.625rem/1 'Gowun Batang', serif; font-style: normal; letter-spacing: .04em; opacity: .9; }
   .bookset { display: flex; gap: 16px; justify-content: center; align-items: flex-start; perspective: 900px; }
-  .cover { width: 6.5rem; aspect-ratio: 2 / 3; margin-top: 22px; border-radius: 3px 8px 8px 3px; background: var(--book); color: #fff; padding: 10px 8px 8px 13px; display: flex; flex-direction: column; gap: 4px;
+  .cover { width: 6.5rem; aspect-ratio: 2 / 3; margin-top: 22px; border-radius: 3px 8px 8px 3px; background: var(--book); color: var(--book-ink); padding: 10px 8px 8px 13px; display: flex; flex-direction: column; gap: 4px;
     box-shadow: inset 5px 0 0 rgba(0,0,0,.22), 0 12px 22px -8px rgba(0,0,0,.55); transform-origin: left; animation: open .7s ease-out both; }
   .cover { position: relative; overflow: hidden; }
   .credit { margin: 6px 0 0; font-size: 0.5625rem; line-height: var(--lh-tight); color: var(--muted); text-align: center; }
@@ -94,6 +97,7 @@
   .bm-face::before { content: ''; position: absolute; z-index: 2; top: 10px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 1px 3px rgba(0,0,0,.4); }
   .bm-face.back { transform: rotateY(180deg); }
   .bm .no { font-size: 0.5625rem; font-weight: 600; letter-spacing: .14em; text-align: center; opacity: .7; }
+  .bm-png { display: block; width: min(15rem, 70vw); margin: 4px auto 0; border-radius: 22px; box-shadow: 0 16px 30px -14px rgba(0,0,0,.6); -webkit-touch-callout: default; }
   .bm .ln { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; margin: 4px 0; }
   .bm .ln span { font-family: 'Gowun Batang', serif; font-size: 0.75rem; line-height: var(--lh-quote); word-break: keep-all; text-shadow: var(--msh);
     display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden; }
@@ -161,7 +165,7 @@
 <script type="module">
 import { BOOTHS } from './js/data.js?v=20261209a';
 import { call, getMe } from './js/api.js?v=20261209a';
-import { TASTES, ready, BAG, BOOKS, BOOKS_SAMPLE, SHOPS, ARTICLES, PUZZLES, WALK, FLOOD, SIGNAL_CARDS } from './js/taste-data.js?v=20261209f';
+import { TASTES, ready, BAG, BOOKS, BOOKS_SAMPLE, SHOPS, ARTICLES, PUZZLES, WALK, FLOOD, SIGNAL_CARDS } from './js/taste-data.js?v=20261209g';
 import { bagResult, parseArticle, solved, swap, scrambled, shuffle, ROWS, canPlace, newDeck, dealHand, legalMoves, botMove } from './js/taste.js?v=20261209a';
 
 const view = document.getElementById('view');
@@ -320,11 +324,67 @@ function article(box) {
 }
 
 // ---------- 5 친절한 페미: 책 뽑기 ----------
-const BOOKC = ['#a3165f', '#3b3893', '#93356f', '#4b47a0', '#c0396b', '#2a2870']; // 웹자보 색 계열
+// 책 색은 실제 표지에서 뽑은 b.spine. 밝은 책엔 어두운 글씨
+const ink = (hex) => { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255 > 0.62 ? '#2b2a33' : '#fff'; };
 const no3 = (n) => String(n).padStart(3, '0');
+// 책갈피를 사진처럼 저장: 화면 책갈피와 같은 분위기를 캔버스에 다시 그려 PNG로
+const MOOD = [
+  { base: '#fbfdff', svg: 'img/mood/water-blue.svg', mi: '#1f2a3a', mt: '#1d6fa5', glow: 'rgba(255,255,255,.9)' },
+  { lin: [[0, '#5d6b80'], [.4, '#2c3b55'], [.75, '#121d30'], [1, '#070b14']], rad: [[.3, .08, .55, 'rgba(236,228,222,.6)']], mi: '#eef1f6', mt: '#f3c7a6', glow: 'rgba(0,0,0,.55)' },
+  { base: '#fffafb', svg: 'img/mood/water-pink.svg', mi: '#3a2030', mt: '#a3165f', glow: 'rgba(255,255,255,.9)' },
+  { lin: [[0, '#3b3893'], [.45, '#6b3a86'], [.8, '#b14f78'], [1, '#e58a76']], rad: [[.5, 1, .7, 'rgba(255,170,120,.7)']], mi: '#fff6f2', mt: '#ffe0a6', glow: 'rgba(40,10,40,.45)' },
+  { lin: [[0, '#e9ece8'], [.6, '#d7dcd6'], [1, '#c9cfc8']], rad: [[.3, .2, .5, 'rgba(255,255,255,.85)'], [.76, .5, .45, 'rgba(255,255,255,.7)']], mi: '#2b3230', mt: '#4f6b5a', glow: 'rgba(255,255,255,.8)' },
+];
+function wrap(ctx, text, max) { // 띄어쓰기 단위로 줄바꿈, 너무 긴 말은 글자 단위
+  const out = []; let cur = '';
+  for (const w of text.split(/\s+/)) {
+    const t = cur ? cur + ' ' + w : w;
+    if (ctx.measureText(t).width <= max) { cur = t; continue; }
+    if (cur) out.push(cur);
+    cur = '';
+    for (const ch of w) { if (ctx.measureText(cur + ch).width > max && cur) { out.push(cur); cur = ''; } cur += ch; }
+  }
+  if (cur) out.push(cur);
+  return out;
+}
+async function bookmarkPng(v) { // v: { mood, no, line, title, au, to, from }
+  const W = 720, H = 1314, P = 64, m = MOOD[v.mood];
+  await Promise.all(['700 40px "Gowun Batang"', '400 40px "Gowun Batang"', '400 40px Gaegu'].map((f) => document.fonts.load(f).catch(() => {})));
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  x.beginPath(); x.roundRect(0, 0, W, H, 70); x.clip();
+  if (m.lin) { const g = x.createLinearGradient(0, 0, 0, H); m.lin.forEach(([o, col]) => g.addColorStop(o, col)); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+  else { x.fillStyle = m.base; x.fillRect(0, 0, W, H); }
+  // 번짐 끝은 같은 색의 투명으로 (검정 투명이면 회색 얼룩이 됨)
+  for (const [cx, cy, r, col] of m.rad || []) { const g = x.createRadialGradient(cx * W, cy * H, 0, cx * W, cy * H, r * W); g.addColorStop(0, col); g.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+  if (m.svg) await new Promise((ok) => { const i = new Image(); i.onload = () => { const k = Math.max(W / i.width, H / i.height); x.drawImage(i, (W - i.width * k) / 2, (H - i.height * k) / 2, i.width * k, i.height * k); ok(); }; i.onerror = ok; i.src = m.svg; });
+  x.fillStyle = '#fffdf8'; x.beginPath(); x.arc(W / 2, 52, 18, 0, 7); x.fill(); // 끈 구멍
+  x.textAlign = 'center'; x.fillStyle = m.mi; x.shadowColor = m.glow; x.shadowBlur = 14;
+  const T = (txt, font, y, col = m.mi, a = 1) => { x.font = font; x.fillStyle = col; x.globalAlpha = a; x.fillText(txt, W / 2, y); x.globalAlpha = 1; };
+  x.letterSpacing = '6px'; T(`성평등 책 · No.${v.no}`, '600 22px Pretendard, sans-serif', 130, m.mi, .7); x.letterSpacing = '0px';
+  // 아래부터 쌓고, 남은 가운데에 한 줄 문장
+  let y = H - 70;
+  x.letterSpacing = '2px'; T('SIGNAL · 2026 광주 여성친화마을 성과공유회', '600 19px Pretendard, sans-serif', y, m.mi, .55); x.letterSpacing = '0px';
+  y -= 44; T(v.from, '600 22px Pretendard, sans-serif', y, m.mi, .75);
+  x.globalAlpha = .25; x.fillRect(P + 40, y - 40, W - 2 * P - 80, 2); x.globalAlpha = 1;
+  y -= 70;
+  if (v.to) { x.font = '44px Gaegu, sans-serif'; const ls = wrap(x, v.to, W - 2 * P).slice(0, 2); for (const l of ls.reverse()) { T(l, '44px Gaegu, sans-serif', y, m.mt); y -= 52; } y -= 10; }
+  T(v.au, '24px Pretendard, sans-serif', y, m.mi, .75); y -= 46;
+  x.font = '700 34px "Gowun Batang", serif'; const tl = wrap(x, v.title, W - 2 * P).slice(0, 3);
+  for (const l of tl.reverse()) { T(l, '700 34px "Gowun Batang", serif', y, m.mi); y -= 46; }
+  const top = 190, bot = y - 30;
+  x.font = '38px "Gowun Batang", serif'; let ln = wrap(x, v.line, W - 2 * P - 20); const LH = 66;
+  const fit = Math.max(1, Math.floor((bot - top) / LH)); if (ln.length > fit) { ln = ln.slice(0, fit); ln[fit - 1] = ln[fit - 1].replace(/.$/, '…'); }
+  let ly = top + (bot - top - ln.length * LH) / 2 + LH * .75;
+  for (const l of ln) { T(l, '38px "Gowun Batang", serif', ly); ly += LH; }
+  return new Promise((ok) => c.toBlob(ok, 'image/png'));
+}
+
+const unq = (t) => /^[“"‘'].*[”"’']$/s.test(t) ? t.slice(1, -1) : t; // 문장 전체를 감싼 따옴표만 뗌
 function book(box) {
   const shelf = h('div', { class: 'shelf', 'aria-hidden': 'true' },
-    Array.from({ length: 11 }, (_, i) => h('span', { class: 'spine', style: `height:${72 + (i * 37) % 44}px;background:${BOOKC[i % BOOKC.length]}` })));
+    shuffle(BOOKS).slice(0, 10).map((b, i) => { const t = b.title.match(/^(.+?)\s*[(:]/)?.[1] || b.title; // 책등엔 부제 빼고 제목만
+      return h('span', { class: 'spine', style: `height:${76 + Math.min(t.length, 12) * 5}px;background-color:${b.spine};color:${ink(b.spine)}` }, h('i', {}, t)); }));
   const go = h('button', { class: 'btn', type: 'button' }, '한 권 뽑기');
   go.addEventListener('click', async () => {
     go.disabled = true;
@@ -345,25 +405,41 @@ function book(box) {
     const to = h('p', { class: 'to' });
     const card = h('div', { class: `bm m${b.no % 5}` }, h('div', { class: 'bm-in' },
       h('div', { class: 'bm-face' }, h('p', { class: 'no' }, `성평등 책 · No.${no3(b.no)}`),
-        h('p', { class: 'ln' }, h('span', {}, b.line ? b.line.replace(/^[“"‘']|[”"’']$/g, '') : main)),
+        h('p', { class: 'ln' }, h('span', {}, b.line ? unq(b.line) : main)),
         h('h3', {}, `「${main}」`), h('p', { class: 'au' }, sub ? `${b.author} · ${sub.replace(/\)$/, '')}`.slice(0, 40) : b.author), to,
         h('p', { class: 'from' }, `${b.shop} 추천`)),
       h('div', { class: 'bm-face back', 'aria-hidden': 'true' }, h('p', { class: 'no' }, 'SIGNAL · 성평등 책'), h('p', { class: 'back-t' }, '이 책들을 고른 책방 5곳'),
         h('ul', { class: 'shops' }, [...shops].sort().map((x) => h('li', { class: x === b.shop ? 'on' : null }, x, x === b.shop && h('small', {}, '이 책을 고른 곳')))),
         h('p', { class: 'from', style: 'margin-top:auto' }, '책방에서 이 책을 만나 보세요'))));
-    const set = h('div', { class: 'bookset', style: `--book:${BOOKC[b.no % BOOKC.length]}` },
+    const set = h('div', { class: 'bookset', style: `--book:${b.spine};--book-ink:${ink(b.spine)}` },
       h('div', { class: 'cv' }, h('div', { class: 'cover', 'aria-hidden': 'true' }, h('span', { class: 'n' }, no3(b.no)), h('b', {}, main), h('small', {}, b.author.slice(0, 14)), coverImg(b)),
         h('p', { class: 'credit' }, '표지 이미지 · 알라딘')), card);
     const flip = h('button', { class: 'btn ghost', type: 'button' }, '책갈피 뒤집기 · 책방 5곳 보기');
     flip.addEventListener('click', () => { const on = card.classList.toggle('flip'); flip.textContent = on ? '책갈피 앞면 보기' : '책갈피 뒤집기 · 책방 5곳 보기'; });
     const who = h('input', { type: 'text', maxlength: 20, placeholder: '예: 고3 딸, 같이 일하는 동료' });
     who.addEventListener('input', () => { to.textContent = who.value.trim() && `${who.value.trim()}에게 건네요`; });
-    const save = h('button', { class: 'btn', type: 'button' }, '책 카드 담기');
-    save.addEventListener('click', () => box.replaceChildren((set.classList.add('done'), set), ...kept('b5', {
-      title: `${no3(b.no)} ${b.title}`,
-      lines: [`${b.author} · ${b.pub} · ${b.field}`, `고른 곳: ${b.shop}`, b.why, who.value.trim() && `건네고 싶은 사람: ${who.value.trim()}`,
-        shop && `${shop.name} · ${shop.where}${shop.hours ? ' · ' + shop.hours : ''}`].filter(Boolean),
-    })));
+    const save = h('button', { class: 'btn', type: 'button' }, '책갈피 저장하기');
+    const name = `성평등책갈피_${no3(b.no)}.png`;
+    let png = null, timer = 0;
+    const draw = () => { png = bookmarkPng({ mood: b.no % 5, no: no3(b.no), line: b.line ? unq(b.line) : main, title: `「${main}」`,
+      au: sub ? `${b.author} · ${sub.replace(/\)$/, '')}`.slice(0, 40) : b.author, to: to.textContent, from: `${b.shop} 추천` }); };
+    draw(); who.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(draw, 300); }); // 누르는 순간 바로 공유할 수 있게 미리 그려 둠
+    async function share(blob) { // 휴대폰: 공유 시트 → '이미지 저장'으로 사진첩에, 아니면 파일로 내려받기
+      const file = new File([blob], name, { type: 'image/png' });
+      if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: '나의 성평등 책갈피' }); return; } catch (err) { if (err.name === 'AbortError') return; } }
+      const a = h('a', { href: URL.createObjectURL(blob), download: name }); document.body.append(a); a.click(); a.remove();
+    }
+    save.addEventListener('click', async () => {
+      save.disabled = true; const blob = await png; share(blob);
+      const pic = h('img', { class: 'bm-png', src: URL.createObjectURL(blob), alt: `「${main}」 책갈피` });
+      const again = h('button', { class: 'btn', type: 'button' }, '사진으로 다시 저장');
+      again.addEventListener('click', () => share(blob));
+      box.replaceChildren(pic, h('p', { class: 'small muted', style: 'text-align:center' }, '사진이 안 열렸다면 책갈피를 길게 눌러 [사진에 저장]을 고르세요.'), again, ...kept('b5', {
+        title: `${no3(b.no)} ${b.title}`,
+        lines: [`${b.author} · ${b.pub} · ${b.field}`, `고른 곳: ${b.shop}`, b.why, who.value.trim() && `건네고 싶은 사람: ${who.value.trim()}`,
+          shop && `${shop.name} · ${shop.where}${shop.hours ? ' · ' + shop.hours : ''}`].filter(Boolean),
+      }));
+    });
     box.replaceChildren(...[BOOKS_SAMPLE && h('span', { class: 'tag plain', style: 'align-self:flex-start' }, '예시 목록 · 책방 이름은 가짜'), set, flip].filter(Boolean),
       h('label', { class: 'field' }, h('span', {}, '이 책을 누구에게 건네고 싶나요?'), who), save);
   }
