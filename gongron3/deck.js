@@ -177,8 +177,10 @@
 
   function render(all) {
     // 12:30이 지나면 오후 반: 오전 응답은 R을 누르지 않아도 화면에서 뺌
-    var pm = today0() + 12.5 * 3600e3, from = Date.now() >= pm ? Math.max(since, pm) : since;
-    var rows = all.filter(function (r) { return r.t >= from && !hidden[keyOf(r)]; });
+    // ?f=am 오전 반만, ?f=pm 오후 반만 (12:30 기준). 없으면 시각 따라 자동
+    var pm = today0() + 12.5 * 3600e3, cls = (location.search.match(/[?&]f=(am|pm)/) || [])[1] || (Date.now() >= pm ? 'pm' : 'am');
+    var from = cls === 'pm' ? Math.max(since, pm) : since, to = cls === 'am' ? pm : Infinity;
+    var rows = all.filter(function (r) { return r.t >= from && r.t < to && !hidden[keyOf(r)]; });
     document.querySelectorAll('.live[data-q]').forEach(function (s) {
       var q = s.dataset.q;
       var mine = rows.filter(function (r) { return r.q === q; });
