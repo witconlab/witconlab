@@ -279,7 +279,7 @@ body.single section.on{border-bottom:0;padding-top:22px}
 큰 글씨, 아이콘, 색은 3가지 이내, 따뜻한 마을 느낌.
 [조건] 숫자와 주민 말은 내가 준 것만 쓰고 지어내지 마. 사람 이름은 빼.
 한글이 깨지면 글자 수를 줄여 다시 그려 줘.</pre></div>
-    <div class="prompt" style="margin-top:12px"><p class="for">피클 또는 다른 AI → 그대로 붙여 넣기 → 만든 앱을 눌러 보고 말로 고치기</p><div class="top"><h3>마을 의제 발굴 웹앱 만들기 (구글 시트)</h3><button class="ghost" data-copy="t7">복사</button></div>
+    <div class="prompt" id="pickle" style="margin-top:12px"><p class="for">피클 또는 다른 AI → 그대로 붙여 넣기 → 만든 앱을 눌러 보고 말로 고치기</p><div class="top"><h3>마을 의제 발굴 웹앱 만들기 (구글 시트)</h3><button class="ghost" data-copy="t7">복사</button></div>
 <pre id="t7">구글 시트와 Google Apps Script를 연동해서 '마을 의제 발굴 워크숍' 실시간 웹앱을 만들고 배포까지 해 줘.
 
 1. 구글 시트 준비
@@ -342,11 +342,12 @@ var CASES = [
 (function () {
   function only() {
     var id = location.hash.slice(1);
-    var sec = id && document.getElementById(id);
-    var one = !!(sec && sec.tagName === 'SECTION');
+    var el = id && document.getElementById(id);
+    var sec = el && el.closest('section');
+    var one = !!sec;
     document.body.classList.toggle('single', one);
     document.querySelectorAll('section').forEach(function (s) { s.classList.toggle('on', s === sec); });
-    if (one) window.scrollTo(0, 0);
+    if (one) { if (el === sec) window.scrollTo(0, 0); else el.scrollIntoView(); }
   }
   only();
   window.addEventListener('hashchange', only);
