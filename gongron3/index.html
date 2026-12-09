@@ -146,7 +146,7 @@ body.single section.on{border-bottom:0;padding-top:22px}
   <section id="pj">
     <p class="no">05 · 쉬운 워크시트</p>
     <h2>우리 공론장 한 장 기획서</h2>
-    <p class="hint">한 사람이 한 장씩, 각자 채워 올려 주세요. 빈칸을 채우고 고르면 끝! 올린 기획서는 앞 화면에 뜨고 시트에 차곡차곡 쌓입니다.</p>
+    <p class="hint">한 사람이 한 장씩, 각자 채워 올려 주세요. 빈칸을 채우고 고르면 끝! 올린 기획서는 앞 화면에 뜨고 시트에 차곡차곡 쌓입니다. 쓰는 내용은 이 휴대폰에 자동 저장돼요.</p>
     <div class="ws">
       <label class="wq"><b>우리 동</b><input id="w-dong" list="dongs" maxlength="20" placeholder="예) 서구 상무2동"></label>
       <datalist id="dongs"><option>광산구 송정1동</option><option>광산구 수완동</option><option>남구 방림1동</option><option>서구 상무2동</option><option>서구 풍암동</option><option>동구 학운동</option><option>동구 지원2동</option></datalist>
@@ -404,6 +404,20 @@ var CASES = [
     var t = sheet(); out.textContent = t;
     cnt.textContent = t.length + ' / 400자'; cnt.className = t.length > 400 ? 'over' : '';
   }
+  // 자동 저장: 쓰는 칸·고른 것을 이 휴대폰에 두고, 새로고침해도 되살림 (시트에는 '올리기'를 눌러야 감)
+  var ws = document.querySelector('#pj .ws'), WS_KEY = 'gr3-ws';
+  function fields() { return ws.querySelectorAll('input'); }
+  function key(e) { return e.type === 'checkbox' || e.type === 'radio' ? e.closest('[data-name]').dataset.name + ':' + e.value : e.id; }
+  try {
+    var saved = JSON.parse(localStorage.getItem(WS_KEY) || '{}');
+    fields().forEach(function (e) { var k = key(e); if (!k || !(k in saved)) return; if (e.type === 'checkbox' || e.type === 'radio') e.checked = saved[k]; else e.value = saved[k]; });
+  } catch (e) {}
+  function saveWs() {
+    var o = {};
+    fields().forEach(function (e) { var k = key(e); if (k) o[k] = e.type === 'checkbox' || e.type === 'radio' ? e.checked : e.value; });
+    try { localStorage.setItem(WS_KEY, JSON.stringify(o)); } catch (e) {}
+  }
+  ws.addEventListener('input', saveWs); ws.addEventListener('change', saveWs);
   document.querySelector('#pj .ws').addEventListener('input', preview);
   document.querySelector('#pj .ws').addEventListener('change', preview);
   preview();
