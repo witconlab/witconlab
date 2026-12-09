@@ -96,4 +96,15 @@ assert.equal(ns.keywords.find((x) => x.k === '모임·활동 공간').take, 2);
 assert.equal(computeMatches(Q, [{ from: 'a', to: 'b1', kind: 'curious' }]).personal('a').sent[0].match, false);
 // 키워드 20개가 테이블 주제 6개에 빠짐없이 한 번씩 들어간다
 assert.deepEqual(TABLES.flatMap((t) => t.keys).sort(), [...KEYWORDS].sort());
+// 관계자(staff)는 조와 테이블에 들어가지 않고, 참여자 조 순서도 바꾸지 않는다
+{
+  const ppl = Array.from({ length: 12 }, (_, i) => ({ id: 'u' + i, org: 'public', give: ['생태·환경'], take: ['홍보물·디자인'] }));
+  const withStaff = [...ppl.slice(0, 5), { id: 's1', org: 'public', aff: '관계자 · 운영진', give: [], take: [] }, ...ppl.slice(5)];
+  const g1 = assignGroups(ppl), g2 = assignGroups(withStaff);
+  assert.equal(g2.has('s1'), false);
+  for (const p of ppl) assert.equal(g2.get(p.id), g1.get(p.id));
+  const st = seatTables(withStaff);
+  assert.equal(st.tableOf.has ? st.tableOf.has('s1') : !!st.tableOf['s1'], false);
+  assert.equal(st.tables.reduce((n, t) => n + t.people.length, 0), 12);
+}
 console.log('match tests ok');

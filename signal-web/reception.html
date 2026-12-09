@@ -44,6 +44,7 @@
   .waves i { position: absolute; left: -5cqw; top: -5cqw; width: 10cqw; height: 10cqw; border: .25cqw solid var(--coral); border-radius: 50%; opacity: 0; animation: wave 3s ease-out infinite; }
   .waves i:nth-child(2) { animation-delay: 1s; } .waves i:nth-child(3) { animation-delay: 2s; }
   @keyframes wave { from { transform: scale(.3); opacity: .7; } to { transform: scale(2.6); opacity: 0; } }
+  .board .total .staff { font-size: 1.3cqw; color: var(--muted); }
   .empty { font-size: 1.4cqw; color: var(--muted); }
   @media (prefers-reduced-motion: reduce) { .who div.new, .toast, .toast i, .waves i { animation: none; } }
 </style>
@@ -58,7 +59,7 @@
   </div>
 </div>
 <script type="module">
-import { TOUR } from './js/data.js';
+import { TOUR, isStaff } from './js/data.js';
 import { assignGroups } from './js/match.js';
 import { call } from './js/api.js';
 const board = document.getElementById('board');
@@ -71,13 +72,15 @@ async function tick() {
   const groups = assignGroups(data.profiles);
   const count = (g) => [...groups.values()].filter((x) => x === g).length;
   const latest = data.profiles.slice(-2).reverse();
+  const staff = data.profiles.filter(isStaff).length;
+  const tag = (p) => (isStaff(p) ? '관계자' : `${groups.get(p.id)}조`);
   board.replaceChildren(
-    h('div', 'total', h('b', null, String(data.profiles.length)), '명 등록했어요'),
+    h('div', 'total', h('b', null, String(data.profiles.length - staff)), '명 등록했어요', staff ? h('span', 'staff', ` · 관계자 ${staff}명`) : null),
     h('div', 'groups', Array.from({ length: TOUR.groups }, (_, i) => h('span', null, h('b', null, `${i + 1}조`), `${count(i + 1)}명`))),
     latest.length ? h('div', 'who', latest.map((p) => h('div', !first && !seen.has(p.id) ? 'new' : null,
-      h('span', null, `${mask(p.name)}님 등록 완료`), h('b', null, `${groups.get(p.id)}조`))))
+      h('span', null, `${mask(p.name)}님 등록 완료`), h('b', null, tag(p)))))
       : h('p', 'empty', '첫 번째로 등록해 주세요!'));
-  if (!first) data.profiles.filter((p) => !seen.has(p.id)).forEach((p, k) => setTimeout(() => cheer(p, groups.get(p.id)), k * 3000));
+  if (!first) data.profiles.filter((p) => !seen.has(p.id)).forEach((p, k) => setTimeout(() => cheer(p, tag(p)), k * 3000));
   data.profiles.forEach((p) => seen.add(p.id)); first = false;
 }
 const stage = document.querySelector('.stage');
@@ -90,7 +93,7 @@ function dingdong() {
     o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.5); });
 }
 function cheer(p, g) {
-  const t = h('div', 'toast', h('b', null, '등록!'), h('span', null, `${mask(p.name)}님 · ${g}조`));
+  const t = h('div', 'toast', h('b', null, '등록!'), h('span', null, `${mask(p.name)}님 · ${g}`));
   ['♥', '✦', '♥'].forEach((c, i) => { const s = h('i', null, c); s.style.left = `${15 + i * 35}%`; s.style.top = '-2cqw'; s.style.animationDelay = `${0.3 + i * 0.15}s`; t.append(s); });
   stage.append(t); dingdong(); setTimeout(() => t.remove(), 2900);
 }

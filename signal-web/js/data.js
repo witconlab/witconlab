@@ -110,4 +110,8 @@ export function sessionAt(now = new Date()) {
 
 export const OTHER = 'other';   // 부스가 없는 다른 공동체·기관
 export const PUBLIC = 'public'; // 공동체 없이 개인으로 온 일반 참여자
+// 관계자(재단·컨설턴트·운영진)는 조와 테이블 배정에서 빠진다.
+// 서버는 소속 값을 정해진 것만 받아서, 개인(public) + 소속 칸 '관계자…'로 저장한다 (서버 재배포 없이)
+export const STAFF = '관계자';
+export const isStaff = (p) => !!p && p.org === 'public' && String(p.aff || '').startsWith(STAFF);
 export const isBooth = (org) => /^b\d$/.test(org || '');

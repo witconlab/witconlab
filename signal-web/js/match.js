@@ -1,5 +1,5 @@
 // 조별 투어·매칭·테이블 계산 (순수 함수). 서버는 원자료(profiles, signals)만 저장하고 계산은 여기서 한다.
-import { BOOTHS, KEYWORDS, TOUR, TABLES, isBooth } from './data.js';
+import { BOOTHS, KEYWORDS, TOUR, TABLES, isBooth, isStaff } from './data.js';
 
 const toMin = (hhmm) => { const [h, m] = hhmm.split(':').map(Number); return h * 60 + m; };
 const toHHMM = (min) => `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
@@ -34,6 +34,7 @@ export function tourNow(now, n = TOUR.order.length, start = TOUR.start, listen =
 export function assignGroups(profiles, n = TOUR.groups) {
   const size = Array(n).fill(0), same = Array.from({ length: n }, () => new Map()), out = new Map();
   for (const p of profiles) {
+    if (isStaff(p)) continue; // 관계자는 조 없음
     const min = Math.min(...size);
     let best = -1;
     for (let g = 0; g < n; g++) {
@@ -160,7 +161,8 @@ export function networkStats(profiles) {
  * 시그널로 닿은 사람이 앉은 테이블에 끌린다 (서로 보낸 공동체 3점, 한쪽만 1점 — 주제 1점보다 세게).
  * 테이블마다 정원(전체÷6 올림)을 넘지 않으며, 같은 부스 공동체는 한 테이블에 2명까지.
  */
-export function seatTables(profiles, signals = [], fixed = TABLES) {
+export function seatTables(all, signals = [], fixed = TABLES) {
+  const profiles = all.filter((p) => !isStaff(p)); // 관계자는 테이블 자리를 차지하지 않는다
   const byId = new Map(profiles.map((p) => [p.id, p]));
   // 내가 직접 보낸 시그널만 센다 (같은 공동체 사람이 보낸 것은 나에게 옮겨 붙지 않는다)
   const sent = new Set(signals.map((s) => s.from + '>' + s.to));

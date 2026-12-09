@@ -113,7 +113,7 @@
 <body>
 <div class="stage" id="stage"></div>
 <script type="module">
-import { EVENT, BOOTHS, SIGNALS, TOUR, PROGRAM, QUESTIONS } from './js/data.js';
+import { EVENT, BOOTHS, SIGNALS, TOUR, PROGRAM, QUESTIONS, isStaff } from './js/data.js';
 import { route, tourBooths, seatTables, assignGroups } from './js/match.js';
 import { call } from './js/api.js';
 
@@ -227,7 +227,7 @@ setInterval(() => { const q = document.getElementById('qbig'); if (q) { qi = (qi
 // 매칭 공개 애니메이션: 흩어진 점 → 가진 것·필요한 것 선 → 6개 테이블로 모이기
 function netPlay() {
   const svg = document.getElementById('net'); if (!svg) return;
-  const ps = data.profiles, st = seatTables(ps, data.signals);
+  const ps = data.profiles.filter((p) => !isStaff(p)), st = seatTables(ps, data.signals);
   const hash = (s) => { let x = 2166136261; for (const c of s) x = Math.imul(x ^ c.charCodeAt(0), 16777619); x ^= x >>> 13; x = Math.imul(x, 0x5bd1e995); x ^= x >>> 15; return (x >>> 0) / 4294967296; };
   const pos = Object.fromEntries(ps.map((p) => [p.id, [60 + hash(p.id + 'x') * 1280, 40 + hash('y:' + p.id) * 480]]));
   const links = [];

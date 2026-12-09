@@ -1,4 +1,4 @@
-import { EVENT, BOOTHS, KEYWORDS, SIGNALS, PROGRAM, TOUR, OTHER, PUBLIC, QUESTIONS, tableQuestion, isBooth, sessionAt } from './data.js';
+import { EVENT, BOOTHS, KEYWORDS, SIGNALS, PROGRAM, TOUR, OTHER, PUBLIC, STAFF, isStaff, QUESTIONS, tableQuestion, isBooth, sessionAt } from './data.js';
 import { computeMatches, connections, seatTables, assignGroups, route, tourNow } from './match.js';
 import { call, getMe, saveMe, newId, isPractice } from './api.js';
 import { TASTES, ready } from './taste-data.js';
@@ -81,14 +81,14 @@ function home() {
 function me() {
   const cur = getMe() || { give: [], take: [] };
   const state = { give: new Set(cur.give), take: new Set(cur.take) };
-  let kind = cur.org === PUBLIC ? 'public' : 'group';
+  let kind = isStaff(cur) ? 'staff' : cur.org === PUBLIC ? 'public' : 'group';
   const err = h('p', { class: 'err', role: 'alert' });
   const name = h('input', { type: 'text', id: 'f-name', maxlength: 20, value: cur.name || '', autocomplete: 'nickname' });
   const org = h('select', { id: 'f-org' },
     h('option', { value: '' }, '골라 주세요'),
     BOOTHS.map((b) => h('option', { value: b.id, selected: cur.org === b.id }, `${b.name} (${b.gu})`)),
     h('option', { value: OTHER, selected: cur.org === OTHER }, '그 밖의 공동체·기관'));
-  const aff = h('input', { type: 'text', id: 'f-aff', maxlength: 30, value: cur.aff || '' });
+  const aff = h('input', { type: 'text', id: 'f-aff', maxlength: 24, value: isStaff(cur) ? String(cur.aff).replace(/^관계자\s*·?\s*/, '') : cur.aff || '' });
   const affLabel = h('span', {});
   const orgField = h('label', { class: 'field' }, h('span', {}, '소속 공동체'), org);
   const affField = h('label', { class: 'field' }, affLabel, aff);
@@ -97,15 +97,18 @@ function me() {
     b.addEventListener('click', () => { kind = k; sync(); });
     return b;
   };
-  const kGroup = kindBtn('group', '공동체에서 왔어요'), kPublic = kindBtn('public', '개인으로 왔어요');
+  const kGroup = kindBtn('group', '공동체에서 왔어요'), kPublic = kindBtn('public', '개인으로 왔어요'), kStaff = kindBtn('staff', '관계자예요 (재단·컨설턴트·운영진)');
   function sync() {
     kGroup.setAttribute('aria-pressed', String(kind === 'group'));
     kPublic.setAttribute('aria-pressed', String(kind === 'public'));
+    kStaff.setAttribute('aria-pressed', String(kind === 'staff'));
+    staffNote.hidden = kind !== 'staff';
     orgField.hidden = kind !== 'group';
     affField.hidden = kind === 'group' && org.value !== OTHER;
-    affLabel.textContent = kind === 'group' ? '공동체·기관 이름' : '소속이나 사는 곳 (선택)';
-    aff.placeholder = kind === 'group' ? '예: ○○마을 공동체' : '예: 북구 주민, ○○센터';
+    affLabel.textContent = kind === 'group' ? '공동체·기관 이름' : kind === 'staff' ? '역할 (선택)' : '소속이나 사는 곳 (선택)';
+    aff.placeholder = kind === 'group' ? '예: ○○마을 공동체' : kind === 'staff' ? '예: 재단, 컨설턴트, 운영진' : '예: 북구 주민, ○○센터';
   }
+  const staffNote = h('p', { class: 'small muted' }, '관계자는 조와 테이블 배정에서 빠져요. 시그널은 똑같이 보낼 수 있어요. 가진 것·필요한 것은 골라도 되고 안 골라도 돼요.');
   org.addEventListener('change', sync);
   const chips = (key) => h('div', { class: 'chips' }, KEYWORDS.map((k) => {
     const b = h('button', { type: 'button', class: 'chip', 'aria-pressed': String(state[key].has(k)) }, k);
@@ -122,7 +125,7 @@ function me() {
   const takeNote = h('input', { type: 'text', id: 'f-take-note', maxlength: 60, value: cur.takeNote || '', placeholder: '한 줄로 더 (선택) 예: 내년 공모사업 계획서를 같이 볼 사람' });
   const save = h('button', { class: 'btn', type: 'submit' }, '저장하고 연결 보기');
   const form = h('form', { class: 'sec' },
-    h('div', { class: 'field' }, h('span', {}, '어떻게 오셨어요?'), h('div', { class: 'sig' }, kGroup, kPublic)),
+    h('div', { class: 'field' }, h('span', {}, '어떻게 오셨어요?'), h('div', { class: 'sig' }, kGroup, kPublic, kStaff), staffNote),
     h('label', { class: 'field' }, h('span', {}, '이름 또는 별명'), name),
     orgField, affField,
     h('div', { class: 'field' }, h('span', {}, '내가 가진 것 (나눌 수 있는 것)'), h('span', { class: 'small muted' }, '여성친화마을 일을 하며 다른 분께 나눌 수 있는 것 · 5개까지'), chips('give'), giveNote),
@@ -135,9 +138,10 @@ function me() {
     if (!name.value.trim()) { err.textContent = '이름을 적어 주세요.'; name.focus(); return; }
     if (kind === 'group' && !org.value) { err.textContent = '소속 공동체를 골라 주세요.'; org.focus(); return; }
     if (kind === 'group' && org.value === OTHER && !aff.value.trim()) { err.textContent = '공동체·기관 이름을 적어 주세요.'; aff.focus(); return; }
-    if (!state.give.size && !state.take.size) { err.textContent = '가진 것이나 필요한 것을 하나 이상 골라 주세요.'; return; }
-    const profile = { id: cur.id || newId(), name: name.value.trim(), org: kind === 'public' ? PUBLIC : org.value, group: 1, // 조 없음 (서버 칸만 유지)
-      aff: kind === 'group' && isBooth(org.value) ? '' : aff.value.trim(),
+    if (kind !== 'staff' && !state.give.size && !state.take.size) { err.textContent = '가진 것이나 필요한 것을 하나 이상 골라 주세요.'; return; }
+    const profile = { id: cur.id || newId(), name: name.value.trim(), org: kind === 'group' ? org.value : PUBLIC, group: 1, // 조 없음 (서버 칸만 유지)
+      aff: kind === 'staff' ? [STAFF, aff.value.trim().replace(/^관계자\s*·?\s*/, '')].filter(Boolean).join(' · ').slice(0, 30)
+        : kind === 'group' && isBooth(org.value) ? '' : aff.value.trim(),
       give: [...state.give], take: [...state.take], giveNote: giveNote.value.trim(), takeNote: takeNote.value.trim() };
     save.disabled = true; save.textContent = '저장하는 중…';
     try {
@@ -162,8 +166,8 @@ function signalOn(profile, group) {
   box.innerHTML = `<div class="waves"><i></i><i></i><i></i></div><svg viewBox="0 0 400 96" aria-hidden="true"><path d="${LINE}"/></svg>`;
   box.append(h('p', { class: 'on-t' }, '시그널 ON!'),
     h('p', { class: 'on-n' }, `${profile.name}님, 등록됐어요`),
-    group ? h('p', { class: 'on-g' }, `${group}조`) : null,
-    group ? h('p', { class: 'on-s' }, `${group}번 부스에서 시작해요 · 내 조 자리에 앉아 기다려 주세요`) : h('p', { class: 'on-s' }, '[부스] 탭에서 내 조를 확인해 주세요'),
+    group ? h('p', { class: 'on-g' }, `${group}조`) : '',
+    group ? h('p', { class: 'on-s' }, `${group}번 부스에서 시작해요 · 내 조 자리에 앉아 기다려 주세요`) : h('p', { class: 'on-s' }, isStaff(profile) ? '관계자로 등록했어요 · 조 없이 자유롭게 다녀요' : '[부스] 탭에서 내 조를 확인해 주세요'),
     h('button', { class: 'btn', type: 'button' }, '내 투어 보기'));
   document.body.append(box);
   return new Promise((done) => {
@@ -233,7 +237,7 @@ function booths() {
       h('p', { class: 'small' }, `${group}번 부스에서 시작해요. 부스마다 ${TOUR.listen}분 듣고, 종이 울리면 ${TOUR.move}분 안에 다음 부스로.`),
       h('div', { class: 'tl' }, stops.flatMap((x, k) => [h('span', { class: 't' }, x.from),
         h('span', {}, k === now.stop ? h('b', {}, `${x.no}번 ${x.booth.short} ← 지금`) : `${x.no}번 ${x.booth.short}`)])))
-      : h('div', { class: 'card small muted' }, '내 정보를 저장하면 잠시 뒤 내 조가 나와요. 안 보이면 새로고침해 주세요.'),
+      : h('div', { class: 'card small muted' }, isStaff(my) ? '관계자는 조가 없어요. 부스를 자유롭게 돌며 시그널을 보낼 수 있어요.' : '내 정보를 저장하면 잠시 뒤 내 조가 나와요. 안 보이면 새로고침해 주세요.'),
     h('div', { class: 'row' }, h('h2', {}, '성과 발표 부스'), h('span', { class: 'small muted' }, `시그널 보낸 부스 ${count}/${others}`)),
     h('p', { class: 'small muted' }, '컨설턴트의 설명을 듣고 마음에 든 곳에 시그널을 보내 주세요. 부스의 QR을 찍으면 그 부스가 바로 열려요. '),
     h('a', { href: 'how.html', class: 'small' }, '시그널 보내는 방법'),
@@ -283,7 +287,7 @@ function result() {
           (() => { const near = myTable.people.filter((q) => q.id !== my.id && seat6.affinity(my, q) > 0);
             return near.length ? h('p', { class: 'small' }, h('span', { class: 'tag ok' }, '시그널로 닿은 분'), ' ', near.map((q) => `${q.name}(${affOf(q)})`).join(', ')) : null; })(),
           h('p', { class: 'small muted' }, '함께 앉는 분: ' + myTable.people.filter((q) => q.id !== my.id).map((q) => q.name).join(', '))]
-          : h('p', { class: 'small' }, '내 정보가 아직 서버에 없어요. [내 정보]에서 저장한 뒤 다시 열어 주세요.'));
+          : h('p', { class: 'small' }, isStaff(my) ? '관계자는 테이블 배정에서 빠져요. 테이블을 돌며 이야기를 도와주세요.' : '내 정보가 아직 서버에 없어요. [내 정보]에서 저장한 뒤 다시 열어 주세요.'));
   // 테이블 이야기 질문: 누를 때마다 다음 질문
   const qs = myTable ? [tableQuestion(myTable), ...QUESTIONS] : QUESTIONS;
   let qi = 0;

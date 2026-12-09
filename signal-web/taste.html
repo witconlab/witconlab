@@ -507,7 +507,7 @@ function flood(box) {
         h('div', { class: 'tv-ticker' }, h('span', {}, '신안동 안전넷·여친넷 · 우리 집 수해 대비 점검 · 침수 우려 지역은 미리 대피소를 확인하세요 · 빗물받이 덮개는 꼭 치워 두세요 ·'))),
       h('div', { class: 'steps-bar', 'aria-label': `${n}문항 중 ${i + 1}번째` }, FLOOD.items.map((_, k) => h('span', { class: k <= i ? 'on' : '' }))),
       h('div', { class: 'yn big' }, yn),
-      FLOOD.sample ? h('p', { class: 'small muted' }, '예시 문항이에요. 신안동 자료를 받으면 바꿔요.') : '');
+      FLOOD.sample ? h('p', { class: 'small muted' }, '우리 집 상황에 맞춰 가볍게 점검해 보는 문항이에요.') : '');
   }
   function result() {
     const ok = ans.filter(Boolean).length, todo = FLOOD.items.filter((_, i) => !ans[i]);

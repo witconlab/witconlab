@@ -106,7 +106,7 @@
   </form>
 </div>
 <script type="module">
-import { BOOTHS, PROGRAM, SIGNALS, TOUR, sessionAt } from './js/data.js';
+import { BOOTHS, PROGRAM, SIGNALS, TOUR, sessionAt, isStaff } from './js/data.js';
 import { computeMatches, networkStats, seatTables, assignGroups, route, tourNow, tourBooths } from './js/match.js';
 import { call, isPractice, seedDemo } from './js/api.js';
 
@@ -164,7 +164,7 @@ function draw() {
   const m = computeMatches(data.profiles, data.signals);
   const ns = networkStats(data.profiles);
   const nums = h('div', 'nums');
-  const stats = [[data.profiles.length, '참여자'], [data.signals.length, '부스 시그널'], [ns.links, '연결 가능'], [ns.mutualPairs, '서로 주고받는 짝']];
+  const stats = [[data.profiles.filter((p) => !isStaff(p)).length, '참여자'], [data.signals.length, '부스 시그널'], [ns.links, '연결 가능'], [ns.mutualPairs, '서로 주고받는 짝']];
   for (const [n, l] of stats) {
     const d = h('div'); d.append(h('b', null, n), h('span', null, l)); nums.append(d);
   }
