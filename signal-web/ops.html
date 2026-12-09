@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>총괄 운영 시스템 가이드</title>
+<link rel="stylesheet" href="css/style.css?v=20261210">
+<style>
+  .wrap { max-width: 820px; padding-bottom: 40px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
+  th, td { border-top: 1px solid var(--line); padding: 8px 6px; text-align: left; vertical-align: top; }
+  th { color: var(--coral-ink); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  code { background: #f3f1fb; border-radius: 4px; padding: 1px 5px; font-size: .9em; word-break: break-all; }
+  .key { display: inline-block; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 6px; font-size: .85em; font-weight: 700; }
+  ol, ul { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 4px; }
+  @media print { .wrap { max-width: none; padding: 0 10mm; } .card { break-inside: avoid; } a { color: inherit; text-decoration: none; } }
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+  <p class="eyebrow">총괄 운영자용</p>
+  <h1 style="font-size:2.5rem;padding-left:0">시그널 운영 가이드</h1>
+  <p class="sub">12. 10.(목) 09:30 등록 · 10:00 여는 시간 · 10:12 조별 투어 · 11:30 공개 · 11:40 테이블</p>
+</div></header>
+<main class="wrap">
+
+<section class="sec"><p class="label">화면 4가지 · 기기마다 하나씩</p>
+<div class="card"><table>
+  <tr><th>접수처 모니터</th><td><a href="reception.html">reception.html</a><br>포스터 + 등록 QR + 등록 현황. 새로 등록하면 "등록!" 말풍선이 떠요.<br>
+    전체 화면(<span class="key">F11</span> 또는 맥 <span class="key">⌃⌘F</span>) 뒤 화면을 <b>한 번 클릭</b>하면 '띵동' 소리가 나요.</td></tr>
+  <tr><th>무대 스크린</th><td><a href="stage.html">stage.html</a><br>진행 장면 11개. <span class="key">→</span>·<span class="key">Space</span> 다음, <span class="key">←</span> 이전, <span class="key">1</span>~<span class="key">9</span> 바로 가기, <span class="key">F</span> 전체 화면.</td></tr>
+  <tr><th>라이브월</th><td><a href="screen.html">screen.html</a><br>투어 위치판·카운트다운·종, 시그널 현황, 11:30 공개. 화면 아래 흐린 <b>운영진 칸</b>에 마우스를 올리면 보여요.<br>
+    켜자마자 <b>[종소리 켜기]</b>를 한 번 눌러요 (누르지 않으면 종이 안 울려요).</td></tr>
+  <tr><th>참여자 휴대폰</th><td>입구·부스 QR → <a href="./">시그널 첫 화면</a>. 방법 안내는 <a href="how.html">how.html</a>.</td></tr>
+</table></div></section>
+
+<section class="sec"><p class="label">시간대별로 할 일</p>
+<div class="card"><table>
+  <tr><th>09:00</th><td><ol>
+    <li>서버 시트(SIGNAL 행사 데이터)의 <b>profiles</b>에서 시험용 줄을 지워요. <b>등록이 시작되면 줄을 지우지 마세요</b> — 뒤 사람들의 조가 바뀌어요.</li>
+    <li>화면 4가지를 띄우고, 노란 "연습 모드" 띠가 없는지 확인해요. 있으면 주소 끝의 <code>?practice</code>를 지워요.</li>
+    <li>라이브월 운영진 칸의 <b>투어 시작</b>이 10:12인지 확인해요.</li></ol></td></tr>
+  <tr><th>09:30</th><td>등록 시작. 등록하면 휴대폰에 "시그널 ON · ○조"가 뜨고 접수처 화면에 이름이 올라와요. 참여자는 <b>내 조 자리</b>에 앉아요.<br>
+    <span class="muted small">09:32부터 라이브월에 조별 위치판과 투어 시작까지 남은 시간이 떠요. 무대는 1번 '대기'.</span></td></tr>
+  <tr><th>10:00</th><td>무대 2 여는 시간 → 3 행사 취지 → 4 여섯 마을 → 5 오늘의 흐름 → 6 인사말씀(오미란 대표) → 7 시그널 보내는 방법 → 8 조별 투어 표</td></tr>
+  <tr><th>10:12</th><td>라이브월에서 종 1번 → 조별 출발. 6칸 × (11분 듣기 + 2분 이동). 듣기가 끝나면 종 3번, 다음 부스 시작에 1번 울려요.<br>
+    <b>늦게 시작하면</b> 라이브월의 <b>투어 시작</b> 시각만 실제 시각으로 바꿔요. 휴대폰에 적힌 시각은 그대로라서 "종소리를 따라 움직여 주세요"라고 안내해요.</td></tr>
+  <tr><th>11:30</th><td>라이브월 운영진 칸에 관리자 비밀번호 → <b>[매칭 결과 공개]</b>. 무대는 9 매칭 공개.<br>
+    휴대폰 [연결] 탭에 <b>내 테이블 번호</b>가 떠요. "이제 내 정보는 고치지 말아 주세요"라고 안내해요 (고치면 테이블이 다시 계산돼요).</td></tr>
+  <tr><th>11:40</th><td>무대 10 테이블 네트워크. 테이블 위에는 A5 안내판(<a href="tables.html">tables.html</a>)을 세워 둬요.</td></tr>
+  <tr><th>13:00</th><td>무대 11 마무리. 공개를 되돌리려면 운영진 칸의 [공개 취소].</td></tr>
+</table></div></section>
+
+<section class="sec"><p class="label">자동으로 정해지는 것</p>
+<div class="card small"><ul>
+  <li><b>조</b>: 등록한 순서대로 6조에 고르게 나눠요. 같은 공동체는 여러 조로 흩어져요. 1조는 1번 부스부터 시작해요.</li>
+  <li><b>투어 순서</b>: 조마다 번호 순서로 한 칸씩. 같은 시간에 두 조가 한 부스에 있지 않아요.</li>
+  <li><b>테이블</b>: 주제 6개(공간과 사람 잇기 · 공모사업·행정 · 홍보와 기록 · 안전과 돌봄 · 성평등 교육과 놀이 · 마을 문화와 생태). 내가 <b>필요한 것</b>이 들어간 주제를 먼저, 그다음 가진 것. <b>서로 시그널을 보낸 공동체</b>끼리는 같은 테이블로 끌어당겨요. 정원은 전체÷6, 같은 공동체는 한 테이블에 2명까지.</li>
+</ul></div></section>
+
+<section class="sec"><p class="label">이럴 때는</p>
+<div class="card"><table>
+  <tr><th>조 번호가 안 떠요</th><td>[부스] 탭에서 새로고침. 그래도 없으면 [내 정보]를 다시 저장해요.</td></tr>
+  <tr><th>휴대폰이 없거나 어려운 분</th><td>운영진 휴대폰으로 대신 등록해요. <b>한 사람마다 새 시크릿(비공개) 창</b>을 열어야 해요 — 같은 창에서 하면 앞사람 정보를 덮어써요.</td></tr>
+  <tr><th>"인터넷 연결을 확인" 문구</th><td>와이파이를 확인하고 다시 눌러요. 화면들은 마지막 자료를 그대로 보여 주고 5초마다 다시 시도해요.</td></tr>
+  <tr><th>종이 안 울려요</th><td>라이브월의 [종소리 켜기]를 다시 누르고, 노트북 소리·외부 스피커를 확인해요.</td></tr>
+  <tr><th>노란 "연습 모드" 띠</th><td>주소 끝 <code>?practice</code>를 지우고 다시 열어요. 연습 모드 자료는 실제 시트에 쌓이지 않아요.</td></tr>
+  <tr><th>자료를 직접 보고 싶어요</th><td>Google 시트 'SIGNAL 행사 데이터': profiles(등록), signals(시그널), tastes(맛보기 기록), applications(사전신청).</td></tr>
+</table></div></section>
+</main>
+</body>
+</html>

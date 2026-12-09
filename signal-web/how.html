@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>시그널 보내는 방법</title>
+<link rel="stylesheet" href="css/style.css?v=20261210">
+<style>
+  .step { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start; }
+  .step .n { width: 44px; height: 44px; border-radius: 50%; background: var(--coral); color: #fff; font-weight: 800; font-size: 1.25rem;
+    display: flex; align-items: center; justify-content: center; }
+  .step h3 { margin-bottom: 4px; }
+  .phone { border: 2px solid var(--navy); border-radius: 12px; padding: 10px; font-size: 0.8125rem; background: #faf9ff; display: flex; flex-direction: column; gap: 6px; }
+  .phone .chip { pointer-events: none; }
+  @media print {
+    nav, .noprint { display: none !important; }
+    .wrap { max-width: none; padding: 0 8mm; gap: 10px; }
+    .card { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header class="hero"><div class="in">
+  <p class="eyebrow">2026 광주 여성친화마을<b>성과공유회 및 네트워크 데이</b></p>
+  <h1 style="font-size:2.5rem;padding-left:0">시그널 보내는 방법</h1>
+  <p class="tagline">마음을 보내고 연결을 발견하다</p>
+</div></header>
+<main id="view" class="wrap" style="padding-bottom:40px"></main>
+<script type="module">
+import { EVENT, SIGNALS, TOUR } from './js/data.js';
+const h = (tag, cls, ...kids) => { const e = document.createElement(tag); if (cls) e.className = cls; e.append(...kids.flat().filter((k) => k != null)); return e; };
+const step = (n, title, ...body) => h('div', 'card step', h('span', 'n', String(n)), h('div', null, h('h3', null, title), ...body));
+const p = (t) => h('p', 'small', t);
+
+document.getElementById('view').append(
+  step(1, '입구 QR을 찍어요', p('휴대폰 카메라로 입구의 QR을 찍으면 시그널 첫 화면이 열려요. 앱 설치는 필요 없어요.')),
+  step(2, '[내 정보]를 만들어요',
+    p('이름, 어떻게 오셨는지(공동체 / 개인), 내가 가진 것과 필요한 것을 5개까지 고르고 [저장하고 연결 보기]를 눌러요.'),
+    h('p', 'small muted', '연락처는 받지 않아요. 이름·소속·고른 것은 오늘 참여자 화면과 라이브월에 보여요.')),
+  step(3, '[부스] 탭에서 내 조를 확인해요',
+    p(`10명씩 ${TOUR.groups}조로 나눠요. 맨 위에 내 조와 부스 도는 순서가 나와요. 내 조 번호와 같은 번호의 부스에서 시작해요.`)),
+  step(4, `부스에서 ${TOUR.listen}분 듣고 체험해요`,
+    p(`컨설턴트가 그 마을의 성과를 설명해요. 종이 울리면 ${TOUR.move}분 안에 다음 번호 부스로 옮겨요. 6번 다음은 1번이에요.`)),
+  step(5, '부스 QR을 찍고 시그널을 보내요',
+    p('부스에 붙은 QR을 찍으면 그 부스의 시그널 보내기가 바로 열려요. 마음에 드는 시그널을 누르면 바로 보내져요. 여러 개 골라도 되고, 한 번 더 누르면 취소돼요.'),
+    h('div', 'phone', h('div', 'sig', SIGNALS.map((s) => h('span', 'chip', s.name, h('small', null, s.say))))),
+    h('p', 'small muted', '한마디는 시그널을 누르기 전에 적어 주세요. 우리 공동체 부스에는 보낼 수 없어요.')),
+  step(6, '라이브월에서 확인해요', p('보낸 시그널과 한마디가 큰 화면에 공동체 이름으로 바로 떠요.')),
+  step(7, `${EVENT.revealAt} 내 테이블로 가요`,
+    p('라이브월에 테이블 6곳이 공개되면 휴대폰 [연결] 탭에서 내 테이블 번호를 보고 이동해요. 같은 것이 필요하거나 가진 분들과 컨설턴트가 함께 앉아요.')),
+  h('div', 'card small', h('p', null, h('b', null, '휴대폰이 어려우면 ')), h('p', null, '부스 컨설턴트나 진행 요원에게 말씀해 주세요. 옆에서 함께 눌러 드려요.')),
+  Object.assign(h('a', 'btn noprint', '시그널 시작하기'), { href: './', style: 'text-align:center;text-decoration:none' }),
+);
+</script>
+</body>
+</html>

@@ -58,27 +58,48 @@
   .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
   .themes { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
   .themes span { background: #332f7a; border-radius: 99px; padding: 8px 18px; font-size: clamp(16px, 1.5vw, 26px); font-weight: 700; }
+  .tour { display: flex; flex-direction: column; gap: 2vh; }
+  .tour-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 12px; }
+  .tour-head b { font-size: clamp(28px, 3.6vw, 60px); }
+  .tour-head .left { font-size: clamp(48px, 7vw, 120px); font-weight: 800; color: #ff8cc0; font-variant-numeric: tabular-nums; line-height: 1; }
+  .tour.move .tour-head .left, .tour.move .tour-head b { color: #ffd166; }
+  .rot { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.6vh 1.6vw; }
+  .rot div { background: #332f7a; border-radius: 16px; padding: 1.8vh 1.4vw; display: flex; flex-direction: column; font-size: clamp(18px, 1.8vw, 30px); }
+  .rot div b { color: #ff8cc0; font-size: 1.3em; }
+  .rot div span { font-weight: 700; }
+  .rot div small { color: #c9c5ec; font-size: .7em; }
+  .tables { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2vh 2vw; }
+  .tables div { background: #332f7a; border-radius: 18px; padding: 2.2vh 1.6vw; display: flex; flex-direction: column; gap: 4px; font-size: clamp(16px, 1.5vw, 26px); }
+  .tables div b { color: #ff8cc0; font-size: 1.5em; }
+  .tables div span { font-weight: 700; font-size: 1.2em; }
+  .tables div small { color: #c9c5ec; }
+  .big-q.reveal-q { font-size: clamp(26px, 3.2vw, 56px); }
+  .tables div small.met { color: #ff8cc0; font-weight: 800; }
 </style>
 </head>
 <body>
-<div id="practice" class="practice" hidden>연습 모드 (시연용) · 실제 행사 자료가 아니에요. 끄기: 주소 끝에 ?live</div>
+<div id="practice" class="practice" hidden>연습 모드 (시연용) · 실제 행사 자료가 아니에요. 주소 끝의 ?practice를 지우면 실제 모드</div>
 <div class="stage">
-  <div class="top"><div><p>2026 광주 여성친화마을 성과공유회 및 네트워크 데이</p><h1>시그널<span class="en">LIVE WALL</span></h1></div>
+  <div class="top"><div><p>2026 광주 여성친화마을 성과공유회 및 네트워크 데이</p><h1>시그널</h1></div>
     <div class="session"><span class="clock" id="clock"></span><span class="now" id="snow"></span><span class="concept" id="sconcept"></span></div></div>
+  <div id="tour"></div>
   <div id="main"></div>
   <form class="admin" id="admin">
     <label class="small" for="pw">운영진</label>
     <input type="password" id="pw" placeholder="관리자 비밀번호" autocomplete="off">
     <button class="btn" type="submit" id="go">매칭 결과 공개</button>
     <button class="btn ghost" type="button" id="hide">공개 취소</button>
+    <label class="small" for="tstart">투어 시작</label>
+    <input type="time" id="tstart" style="width:130px">
+    <button class="btn ghost" type="button" id="bell">종소리 켜기</button>
     <button class="btn ghost" type="button" id="demo" hidden>연습: 예시 자료 넣기</button>
     <button class="btn ghost" type="button" id="wipe" hidden>연습: 모두 비우기</button>
     <span class="small" id="aerr" role="alert"></span>
   </form>
 </div>
 <script type="module">
-import { BOOTHS, PROGRAM, SIGNALS, sessionAt } from './js/data.js';
-import { computeMatches, networkStats, themeTables } from './js/match.js';
+import { BOOTHS, PROGRAM, SIGNALS, TOUR, sessionAt } from './js/data.js';
+import { computeMatches, networkStats, seatTables, assignGroups, route, tourNow, tourBooths } from './js/match.js';
 import { call, isPractice, seedDemo } from './js/api.js';
 
 const main = document.getElementById('main');
@@ -90,13 +111,13 @@ function drawSession() {
   const now = new Date();
   document.getElementById('clock').textContent = now.toTimeString().slice(0, 5);
   const i = sessionAt(now), p = PROGRAM[i];
-  document.getElementById('snow').textContent = p ? `${p.en} · ${p.name}` : 'SIGNAL ON';
+  document.getElementById('snow').textContent = p ? p.name : '시그널';
   document.getElementById('sconcept').textContent = p ? p.concept : '마음을 보내고 연결을 발견하다';
 }
 function feed() {
   const box = h('div', 'feed'); box.append(h('h2', null, '지금 도착한 시그널'));
   const orgOf = Object.fromEntries(data.profiles.map((p) => [p.id, p.org]));
-  const latest = data.signals.slice(-8).reverse();
+  const latest = data.signals.filter((s) => orgOf[s.from] !== s.to).slice(-8).reverse(); // 자기 부스로 보낸 건 세지 않는다
   for (const s of latest) {
     const key = `${s.from}|${s.to}|${s.kind}`;
     const from = byId[orgOf[s.from]] ? byId[orgOf[s.from]].short : '참여자';
@@ -136,7 +157,6 @@ function draw() {
   const ns = networkStats(data.profiles);
   const nums = h('div', 'nums');
   const stats = [[data.profiles.length, '참여자'], [data.signals.length, '부스 시그널'], [ns.links, '연결 가능'], [ns.mutualPairs, '서로 주고받는 짝']];
-  if (data.revealed) stats.push([m.pairs.length, 'MATCH']); // 공개 전에는 MATCH 수를 숨긴다
   for (const [n, l] of stats) {
     const d = h('div'); d.append(h('b', null, n), h('span', null, l)); nums.append(d);
   }
@@ -154,26 +174,61 @@ function draw() {
     const live = h('div', 'live'); live.append(left, feed());
     parts.push(live);
   } else {
-    const grid = h('div', 'pairs');
-    for (const pr of m.pairs) {
-      const c = h('div', 'pair');
-      c.append(h('span', 't', pr.table ? `${pr.table}번 컨설팅 테이블 · MATCH!` : 'MATCH! · 오픈 테이블'), h('span', 'names', `${byId[pr.a].short}  ×  ${byId[pr.b].short}`));
-      grid.append(c);
+    const st = seatTables(data.profiles, data.signals);
+    const tb = h('div', 'tables');
+    for (const t of st.tables) {
+      const c = h('div'); c.append(h('b', null, `${t.no}번 테이블`), h('span', null, t.theme),
+        h('small', null, `${t.consultant ? t.consultant + ' 컨설턴트 · ' : ''}${t.people.length}명`));
+      tb.append(c);
     }
-    if (!m.pairs.length) grid.append(h('p', 'hot', '아직 서로 보낸 공동체가 없어요. 모두 오픈 테이블에서 만나요!'));
-    parts.push(grid);
-    if (m.hot.length) parts.push(h('p', 'hot', 'HOT SIGNAL!  ' + m.hot.map((id) => byId[id].name).join(', ')));
-    const { themes } = themeTables(data.profiles);
-    if (themes.length) {
-      const th = h('div', 'themes'); th.append(h('h2', null, '오픈 테이블 주제'));
-      themes.forEach((t, i) => th.append(h('span', null, `${String.fromCharCode(65 + i)} · ${t}`)));
-      parts.push(th);
-    }
-    parts.push(h('p', 'small', '그 밖의 분들은 필요한 것 주제별 오픈 테이블에서 만나요. 내 자리와 연결될 사람은 휴대폰 [연결] 탭에서 볼 수 있어요.'));
+    parts.push(h('p', 'big-q reveal-q', '내 테이블은 휴대폰 [연결] 탭에서 확인해요'), tb);
+    if (m.hot.length) parts.push(h('p', 'hot', '가장 많은 시그널  ' + m.hot.map((id) => byId[id].name).join(', ')));
+    parts.push(h('p', 'small', `테이블은 내가 필요한 것과 가진 것, 내가 직접 보낸 시그널을 바탕으로 정원 ${st.cap}명까지 정해져요.`));
   }
   main.replaceChildren(...parts);
 }
-async function tick() { try { data = await call('state'); } catch (e) {} draw(); }
+async function tick() { try { data = await call('state'); } catch (e) {} draw(); drawTour(); }
+
+// ---------- 조별 투어 보드 (1초마다) ----------
+const tourBox = document.getElementById('tour'), tstart = document.getElementById('tstart');
+tstart.value = new URLSearchParams(location.search).get('start') || localStorage.getItem('signal.tourStart') || TOUR.start;
+tstart.addEventListener('change', () => { localStorage.setItem('signal.tourStart', tstart.value); drawTour(); });
+const mmss = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+let lastPhase = null, audio = null;
+function ding(times) { // 종소리: 3번이면 이동, 1번이면 듣기 시작
+  if (!audio) return;
+  for (let i = 0; i < times; i++) {
+    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.7;
+    o.frequency.value = 880; g.gain.setValueAtTime(0.4, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.6);
+  }
+}
+document.getElementById('bell').addEventListener('click', (e) => {
+  audio = audio || new AudioContext(); audio.resume(); ding(1); e.target.textContent = '종소리 켜짐';
+});
+function drawTour() {
+  const booths = tourBooths(), start = tstart.value || TOUR.start;
+  const now = tourNow(new Date(), booths.length, start);
+  if (lastPhase && lastPhase !== now.phase + now.stop) ding(now.phase === 'move' ? 3 : now.phase === 'listen' ? 1 : 0);
+  lastPhase = now.phase + now.stop;
+  const show = now.phase === 'listen' || now.phase === 'move' || (now.phase === 'before' && now.left <= 40 * 60);
+  if (!show) { tourBox.replaceChildren(); return; }
+  const groups = assignGroups(data.profiles), size = (g) => [...groups.values()].filter((x) => x === g).length;
+  const k = now.phase === 'before' ? 0 : now.phase === 'move' ? now.stop + 1 : now.stop; // 이동 중엔 다음 부스를 보여 준다
+  const head = h('div', 'tour-head');
+  if (now.phase === 'before') head.append(h('b', null, '조별 부스 투어 · 내 조는 휴대폰 [부스] 탭에'), h('span', 'left', mmss(now.left)));
+  else if (now.phase === 'listen') head.append(h('b', null, `${now.stop + 1}번째 부스 · 듣는 시간`), h('span', 'left', mmss(now.left)));
+  else head.append(h('b', null, k < booths.length ? '종이 울렸어요! 다음 부스로 이동' : '투어 끝! 자리로 돌아와요'), h('span', 'left', mmss(now.left)));
+  const rot = h('div', 'rot');
+  if (k < booths.length) for (let g = 1; g <= TOUR.groups; g++) {
+    const x = route(g, booths, start)[k];
+    const c = h('div'); c.append(h('b', null, `${g}조`), h('span', null, `${x.no}번 ${x.booth.short}`), h('small', null, `${size(g)}명 · ${x.from}~${x.until}`));
+    rot.append(c);
+  }
+  const box = h('div', 'tour' + (now.phase === 'move' ? ' move' : '')); box.append(head, rot);
+  tourBox.replaceChildren(box);
+}
+setInterval(drawTour, 1000);
 drawSession(); setInterval(drawSession, 15000);
 tick(); setInterval(tick, 5000);
 

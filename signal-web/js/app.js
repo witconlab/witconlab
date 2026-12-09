@@ -1,5 +1,5 @@
-import { EVENT, BOOTHS, KEYWORDS, SIGNALS, PROGRAM, OTHER, PUBLIC, isBooth, sessionAt } from './data.js';
-import { computeMatches, connections, themeTables } from './match.js';
+import { EVENT, BOOTHS, KEYWORDS, SIGNALS, PROGRAM, TOUR, OTHER, PUBLIC, QUESTIONS, tableQuestion, isBooth, sessionAt } from './data.js';
+import { computeMatches, connections, seatTables, assignGroups, route, tourNow } from './match.js';
 import { call, getMe, saveMe, newId, isPractice } from './api.js';
 import { TASTES, ready } from './taste-data.js';
 
@@ -41,12 +41,13 @@ function home() {
       h('a', { class: 'btn', href: '#me', style: 'text-align:center;text-decoration:none' }, '내 정보 만들기')),
     sec('오늘의 세 걸음',
       h('div', { class: 'steps' },
-        h('div', { class: 'card' }, h('b', {}, 'SHARE'), h('span', { class: 'small' }, '가진 것·필요한 것 적기')),
-        h('div', { class: 'card' }, h('b', {}, 'SEND'), h('span', { class: 'small' }, '부스 성과 듣고 시그널')),
-        h('div', { class: 'card' }, h('b', {}, 'CONNECT'), h('span', { class: 'small' }, '맞는 사람과 테이블에서')))),
+        h('div', { class: 'card' }, h('b', {}, '① 적기'), h('span', { class: 'small' }, '가진 것·필요한 것 적기')),
+        h('div', { class: 'card' }, h('b', {}, '② 보내기'), h('span', { class: 'small' }, '조별로 부스 돌며 시그널')),
+        h('div', { class: 'card' }, h('b', {}, '③ 만나기'), h('span', { class: 'small' }, '내 테이블에서 연결')))),
+      h('a', { class: 'btn ghost', href: 'how.html', style: 'text-align:center;text-decoration:none' }, '시그널 보내는 방법 보기'),
     sec('오늘의 세션', ...PROGRAM.map((p, i) => h('div', { class: 'card' + (i === now ? ' now' : '') },
       h('div', { class: 'row' }, h('span', { class: 'tag' }, `${p.time}~${p.end}`), i === now && h('span', { class: 'tag ok' }, '지금')),
-      h('h3', {}, `${p.en} · ${p.name}`),
+      h('h3', {}, p.name),
       h('p', { class: 'small' }, h('b', {}, p.concept)),
       h('p', { class: 'small muted' }, p.what)))),
     sec('여섯 마을의 부스', ...BOOTHS.map((b) => h('a', { class: 'card', href: '#' + b.id, style: 'text-decoration:none;color:inherit' },
@@ -58,16 +59,20 @@ function home() {
     sec('알아 두세요', h('div', { class: 'card small' },
       h('p', {}, '· 오늘은 공동체 활동가와 일반 참여자가 함께해요. 여성친화마을 일을 하며 내가 나눌 수 있는 것과 필요한 것을 적어 주세요.'),
       h('p', {}, '· [연결] 탭에서 내가 필요한 것을 가진 사람, 내가 가진 것이 필요한 사람을 바로 볼 수 있어요.'),
-      h('p', {}, '· 부스는 정해진 순서 없이 자유롭게 돌아요. 부스마다 담당 컨설턴트가 성과를 설명해 드려요.'),
+      h('p', {}, `· 10명씩 ${TOUR.groups}조로 나눠 부스를 돌아요. 부스마다 ${TOUR.listen}분 설명을 듣고, 종이 울리면 ${TOUR.move}분 안에 다음 부스로 옮겨요. 내 조와 순서는 [부스] 탭 맨 위에 있어요.`),
       h('p', {}, '· 부스에 붙은 QR을 찍으면 그 부스의 시그널 보내기가 바로 열려요.'),
-      h('p', {}, `· ${EVENT.revealAt}에 라이브월에서 매칭 결과가 공개되고, 컨설팅 테이블로 이동해요.`),
-      h('p', {}, '· 시그널과 한마디는 라이브월 화면에 공동체 이름으로 보여요.'),
+      h('p', {}, `· ${EVENT.revealAt}에 라이브월에서 매칭 결과가 공개되면, [연결] 탭에 뜬 내 테이블로 이동해요.`),
+      h('p', {}, '· 시그널은 한 사람 한 사람이 직접 보내요. 라이브월에는 이름 대신 소속(또는 \'참여자\')으로 보여요.'),
       h('p', {}, '· 주차는 나가실 때 한꺼번에 정산해요.'))),
     sec('사전신청', h('div', { class: 'card small' },
-      h('p', {}, `공동체마다 ${EVENT.applyMin}명은 꼭 신청해 주세요. 개인 신청도 받아요. 마감 ${EVENT.applyBy}`),
+      h('p', {}, `공동체마다 ${EVENT.applyMin}명은 꼭 신청해 주세요. 개인 신청도 받아요. 행사 당일 현장 신청도 가능해요.`),
       h('a', { href: 'apply.html' }, '사전신청 하러 가기'))),
     sec('운영진용 화면', h('div', { class: 'card small' },
       h('a', { href: 'screen.html' }, '라이브월 (메인 스크린 · 매칭 공개)'),
+      h('a', { href: 'stage.html' }, '무대 화면 (여는 시간·인사말씀·방법·투어·공개, ←→로 넘기기)'),
+      h('a', { href: 'reception.html' }, '접수처 화면 (포스터 + 등록 QR + 등록 현황)'),
+      h('a', { href: 'tables.html' }, '테이블 안내판 인쇄 (A5 양면)'),
+      h('a', { href: 'ops.html' }, '총괄 운영 시스템 가이드'),
       h('a', { href: 'guide.html' }, '컨설턴트 가이드 (부스별)'))),
   ];
 }
@@ -136,15 +141,36 @@ function me() {
       give: [...state.give], take: [...state.take], giveNote: giveNote.value.trim(), takeNote: takeNote.value.trim() };
     save.disabled = true; save.textContent = '저장하는 중…';
     try {
+      const first = !cur.id;
       await call('join', { profile });
       saveMe(profile);
-      location.hash = sessionStorage.getItem('signal.next') || '#result';
+      const next = sessionStorage.getItem('signal.next') || '#booths';
       try { sessionStorage.removeItem('signal.next'); } catch (e) {}
+      if (first) { await load(); await signalOn(profile, assignGroups(data.profiles).get(profile.id)); }
+      location.hash = next;
     } catch (ex) {
       err.textContent = ex.message; save.disabled = false; save.textContent = '저장하고 연결 보기';
     }
   });
   return [h('h2', {}, cur.id ? '내 정보 고치기' : '내 정보 만들기'), form];
+}
+
+// 처음 등록하면: 하트 선이 그려지며 시그널이 퍼지고, 내 조 번호가 뜬다 (누르거나 6초 뒤 닫힘)
+function signalOn(profile, group) {
+  const LINE = 'M0 70 C12 70 24 66 34 58 C12 40 8 18 22 12 C30 9 36 15 37 22 C38 15 45 9 53 12 C68 19 60 42 34 58 C70 78 120 30 190 60 S320 92 400 40';
+  const box = h('div', { class: 'signal-on', role: 'dialog', 'aria-live': 'assertive' });
+  box.innerHTML = `<div class="waves"><i></i><i></i><i></i></div><svg viewBox="0 0 400 96" aria-hidden="true"><path d="${LINE}"/></svg>`;
+  box.append(h('p', { class: 'on-t' }, '시그널 ON!'),
+    h('p', { class: 'on-n' }, `${profile.name}님, 등록됐어요`),
+    group ? h('p', { class: 'on-g' }, `${group}조`) : null,
+    group ? h('p', { class: 'on-s' }, `${group}번 부스에서 시작해요 · 내 조 자리에 앉아 기다려 주세요`) : h('p', { class: 'on-s' }, '[부스] 탭에서 내 조를 확인해 주세요'),
+    h('button', { class: 'btn', type: 'button' }, '내 투어 보기'));
+  document.body.append(box);
+  return new Promise((done) => {
+    const close = () => { clearTimeout(t); box.remove(); done(); };
+    const t = setTimeout(close, 6000);
+    box.addEventListener('click', close);
+  });
 }
 
 function needMe() {
@@ -194,10 +220,20 @@ function booths() {
   if (!my) return needMe();
   const count = BOOTHS.filter((b) => b.id !== my.org && data.signals.some((s) => s.from === my.id && s.to === b.id)).length;
   const others = BOOTHS.filter((b) => b.id !== my.org).length;
+  const group = assignGroups(data.profiles).get(my.id);
+  const stops = group ? route(group) : [];
+  const now = tourNow(new Date());
   return [
+    group ? h('div', { class: 'card now' }, h('p', { class: 'label' }, '나의 투어'),
+      h('p', { class: 'big' }, `${group}조`),
+      h('p', { class: 'small' }, `${group}번 부스에서 시작해요. 부스마다 ${TOUR.listen}분 듣고, 종이 울리면 ${TOUR.move}분 안에 다음 부스로.`),
+      h('div', { class: 'tl' }, stops.flatMap((x, k) => [h('span', { class: 't' }, x.from),
+        h('span', {}, k === now.stop ? h('b', {}, `${x.no}번 ${x.booth.short} ← 지금`) : `${x.no}번 ${x.booth.short}`)])))
+      : h('div', { class: 'card small muted' }, '내 정보를 저장하면 잠시 뒤 내 조가 나와요. 안 보이면 새로고침해 주세요.'),
     h('div', { class: 'row' }, h('h2', {}, '성과 발표 부스'), h('span', { class: 'small muted' }, `시그널 보낸 부스 ${count}/${others}`)),
-    h('p', { class: 'small muted' }, '순서 없이 자유롭게 돌아요. 컨설턴트의 설명을 듣고 마음에 든 곳에 시그널을 보내 주세요. 부스의 QR을 찍으면 그 부스가 바로 열려요.'),
-    ...BOOTHS.map((b) => boothCard(b, my)),
+    h('p', { class: 'small muted' }, '컨설턴트의 설명을 듣고 마음에 든 곳에 시그널을 보내 주세요. 부스의 QR을 찍으면 그 부스가 바로 열려요. '),
+    h('a', { href: 'how.html', class: 'small' }, '시그널 보내는 방법'),
+    ...(stops.length ? stops.map((x) => x.booth) : BOOTHS).map((b) => boothCard(b, my)),
   ];
 }
 
@@ -222,43 +258,55 @@ function connCard(c) {
 function result() {
   const my = getMe();
   if (!my) return needMe();
-  const fresh = data.profiles.find((p) => p.id === my.id) || my;
   const conns = connections(data.profiles.some((p) => p.id === my.id) ? data.profiles : data.profiles.concat(my), my.id);
   const people = conns.filter((c) => c.person), booths = conns.filter((c) => c.booth);
   const mutual = people.filter((c) => c.mutual).length;
   const m = computeMatches(data.profiles, data.signals);
   const p = m.personal(my.id);
-  const { themes, themeOf } = themeTables(data.profiles);
+  const seat6 = seatTables(data.profiles, data.signals);
+  const myTable = seat6.tableOf.get(my.id);
   const mySent = data.signals.filter((s) => s.from === my.id);
 
   const seat = !data.revealed
-    ? h('div', { class: 'card' }, h('p', { class: 'label' }, 'SIGNAL MATCHING'),
+    ? h('div', { class: 'card' }, h('p', { class: 'label' }, '매칭 공개'),
         h('h2', {}, `${EVENT.revealAt}에 라이브월에서 내 테이블이 공개돼요`),
         h('p', { class: 'small muted' }, `부스에 보낸 시그널 ${mySent.length}개`))
-    : h('div', { class: 'card now' }, h('p', { class: 'label' }, '나의 자리'),
-        p && p.table ? [h('p', { class: 'big' }, `${p.table}번 컨설팅 테이블`),
-          h('p', { class: 'small' }, '서로 시그널을 보낸 공동체와 컨설턴트가 함께 앉아요.')]
-          : [h('h2', {}, themeOf(fresh) ? `오픈 테이블 · ${themeOf(fresh)}` : '오픈 테이블 · 자유 주제'),
-            h('p', { class: 'small' }, '같은 것을 필요로 하거나 가진 분들이 모이는 테이블이에요. 아래 연결된 분들을 찾아 인사해 보세요.')]);
-  const pairs = data.revealed ? m.pairs.filter((pr) => pr.a === my.org || pr.b === my.org) : [];
+    : h('div', { class: 'card now' }, h('p', { class: 'label' }, '나의 테이블'),
+        myTable ? [h('p', { class: 'big' }, `${myTable.no}번 테이블`),
+          h('h3', {}, `주제 · ${myTable.theme}`),
+          h('p', { class: 'small muted' }, myTable.keys.join(' · ')),
+          h('p', { class: 'small' }, `${myTable.consultant ? myTable.consultant + ' 컨설턴트와 함께 ' : ''}${myTable.people.length}명이 앉아요. 같은 것이 필요하거나 가진 분들이에요.`),
+          (() => { const near = myTable.people.filter((q) => q.id !== my.id && seat6.affinity(my, q) > 0);
+            return near.length ? h('p', { class: 'small' }, h('span', { class: 'tag ok' }, '시그널로 닿은 분'), ' ', near.map((q) => `${q.name}(${affOf(q)})`).join(', ')) : null; })(),
+          h('p', { class: 'small muted' }, '함께 앉는 분: ' + myTable.people.filter((q) => q.id !== my.id).map((q) => q.name).join(', '))]
+          : h('p', { class: 'small' }, '내 정보가 아직 서버에 없어요. [내 정보]에서 저장한 뒤 다시 열어 주세요.'));
+  // 테이블 이야기 질문: 누를 때마다 다음 질문
+  const qs = myTable ? [tableQuestion(myTable), ...QUESTIONS] : QUESTIONS;
+  let qi = 0;
+  const qText = h('p', { class: 'q-text' }, qs[0]);
+  const ask = data.revealed ? h('div', { class: 'card ask' }, h('p', { class: 'label' }, '테이블 이야기 질문'), qText,
+    h('button', { class: 'btn ghost', type: 'button', onclick: () => { qi = (qi + 1) % qs.length; qText.textContent = qs[qi]; } }, '다음 질문 →'),
+    h('p', { class: 'small muted' }, '돌아가며 한 사람씩 답해요. 답하기 어려우면 "통과"도 좋아요.')) : null;
+  // 내가 직접 보낸 시그널 (부스별로 모아서)
+  const sentBy = {};
+  for (const s of mySent) (sentBy[s.to] = sentBy[s.to] || []).push(sigById[s.kind] ? sigById[s.kind].name : s.kind);
+  const mine = Object.keys(sentBy);
   return [
     seat,
-    pairs.length ? sec('MATCH! 우리 공동체와 서로 시그널을 보냈어요', pairs.map((pr) => {
-      const other = pr.a === my.org ? pr.b : pr.a;
-      return h('div', { class: 'card' }, h('div', { class: 'row' }, h('span', { class: 'tag ok' }, 'MATCH'),
-        h('b', {}, boothById[other].name), pr.table && h('span', { class: 'small muted' }, `${pr.table}번 컨설팅 테이블`)));
-    })) : null,
+    ask,
+    mine.length ? sec(`내가 보낸 시그널 · ${mine.length}곳`, h('div', { class: 'card' }, ...mine.map((id) =>
+      h('p', { class: 'small' }, h('b', {}, (boothById[id] || {}).name || id), ' · ', sentBy[id].join(', '))))) : null,
     sec(`나와 연결될 사람 ${people.length}명${mutual ? ` · 서로 주고받는 짝 ${mutual}명` : ''}`,
       people.length ? people.slice(0, 12).map(connCard)
         : h('div', { class: 'card small muted' }, '아직 맞는 분이 없어요. 참여자가 늘수록 새로 나타나요. [내 정보]에서 키워드를 더 골라 봐도 좋아요.')),
     booths.length ? sec('내가 필요한 것을 가진 부스', booths.map(connCard)) : null,
-    data.revealed && themes.length ? sec('오늘의 오픈 테이블 주제', h('div', { class: 'chips' }, themes.map((t) => h('span', { class: 'tag plain' }, t)))) : null,
-    p && p.fromOthers.length ? sec(`우리 공동체가 받은 시그널 ${p.fromOthers.length}개`, p.fromOthers.map((s) => h('div', { class: 'card' },
+    data.revealed ? sec('오늘의 테이블 6곳', h('div', { class: 'chips' }, seat6.tables.map((t) => h('span', { class: 'tag plain' }, `${t.no} · ${t.theme}`)))) : null,
+    p && p.fromOthers.length ? sec(`우리 부스에 닿은 시그널 ${p.fromOthers.length}개`, p.fromOthers.map((s) => h('div', { class: 'card' },
       h('div', { class: 'row' }, h('b', {}, s.fromName || '익명'), h('span', { class: 'tag' }, sigById[s.kind].name)),
       s.msg && h('p', { class: 'msg' }, s.msg)))) : null,
-    data.revealed && m.hot.length ? sec('HOT SIGNAL!', h('div', { class: 'card' },
+    data.revealed && m.hot.length ? sec('가장 많은 시그널', h('div', { class: 'card' },
       h('p', {}, m.hot.map((id) => boothById[id].name).join(', ')),
-      h('p', { class: 'small muted' }, '가장 많은 시그널을 받은 공동체예요'))) : null,
+      h('p', { class: 'small muted' }, '시그널이 가장 많이 닿은 부스예요'))) : null,
   ];
 }
 

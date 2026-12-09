@@ -282,8 +282,7 @@ function bag(box) {
       title: r.odd.length ? `꼭 필요한 것 ${r.good.length}개를 담았어요` : `${r.good.length}개 모두 꼭 필요한 것!`,
       lines: [`내 가방: ${r.good.concat(r.odd).map((x) => x.name).join(', ')}`,
         ...r.odd.map((x) => `· ${x.name} → ${x.why}`),
-        r.missed.length ? `못 넣은 필요한 것: ${r.missed.map((x) => x.name).join(', ')} — 가족과 무엇을 뺄지 정해 보세요.` : '',
-        '부스에서 받은 비상연락 카드도 가방에 꼭 넣어 두세요.'].filter(Boolean),
+        r.missed.length ? `못 넣은 필요한 것: ${r.missed.map((x) => x.name).join(', ')} — 가족과 무엇을 뺄지 정해 보세요.` : ''].filter(Boolean),
     }));
   });
   sync();
