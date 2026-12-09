@@ -12,9 +12,9 @@
 
   // 참여 QR (같은 폴더의 index.html)
   document.querySelectorAll('[data-qr]').forEach(function (el) {
-    var url = joinUrl + (el.dataset.qr || '');
+    var q = el.dataset.qr || '', url = /^https?:/.test(q) ? q : joinUrl + q;
     var qr = qrcode(0, 'M'); qr.addData(url); qr.make();
-    var img = new Image(); img.alt = '참여 페이지 QR: ' + url; img.src = qr.createDataURL(8, 0);
+    var img = new Image(); img.alt = 'QR: ' + url; img.src = qr.createDataURL(8, 0);
     el.appendChild(img);
   });
   document.querySelectorAll('[data-url]').forEach(function (el) {
