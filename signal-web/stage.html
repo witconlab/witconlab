@@ -14,13 +14,14 @@
   .deco { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke-linecap: round; pointer-events: none; }
   .deco path { stroke-dasharray: 3000; stroke-dashoffset: 3000; animation: draw 2.6s ease-out forwards; }
   .deco .n { stroke: var(--navy); stroke-width: 3; } .deco .m { stroke: var(--coral); stroke-width: 2.2; animation-delay: .4s; }
+  .scene { word-break: keep-all; } /* 한국어는 낱말 단위로 줄바꿈 */
   .scene { position: absolute; inset: 0; padding: 7cqh 8cqw; display: flex; flex-direction: column; justify-content: center; gap: 3cqh; }
   .in > * { opacity: 0; animation: rise .8s ease-out forwards; }
   .in > *:nth-child(2) { animation-delay: .25s; } .in > *:nth-child(3) { animation-delay: .5s; } .in > *:nth-child(4) { animation-delay: .75s; }
   .in > *:nth-child(5) { animation-delay: 1s; } .in > *:nth-child(6) { animation-delay: 1.25s; }
   .eyebrow { font-size: 2.2cqw; font-weight: 800; color: var(--navy); line-height: 1.35; }
   .eyebrow b { display: block; color: var(--ink); }
-  .script { font-family: 'Gaegu', var(--font); color: var(--coral); line-height: 1; letter-spacing: -.03em; }
+  .script { font-family: 'Gaegu', var(--font); color: var(--coral); line-height: 1.15; letter-spacing: -.03em; word-break: keep-all; text-wrap: balance; }
   .xl { font-size: 13cqw; } .l { font-size: 8cqw; } .m { font-size: 5cqw; }
   .tag { align-self: flex-start; font-size: 1.8cqw; padding: .4cqw 1.4cqw; }
   .sub { font-size: 2.4cqw; font-weight: 700; color: var(--navy); }

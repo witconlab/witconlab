@@ -203,13 +203,19 @@ tstart.value = new URLSearchParams(location.search).get('start') || localStorage
 tstart.addEventListener('change', () => { localStorage.setItem('signal.tourStart', tstart.value); drawTour(); });
 const mmss = (sec) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
 let lastPhase = null, audio = null;
-function ding(times) { // 종소리: 3번이면 이동, 1번이면 듣기 시작
-  if (!audio) return;
-  for (let i = 0; i < times; i++) {
-    const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + i * 0.7;
-    o.frequency.value = 880; g.gain.setValueAtTime(0.4, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
-    o.connect(g).connect(audio.destination); o.start(t); o.stop(t + 0.6);
+// 학교 종(딩동댕동): 이동은 두 소절, 듣기 시작은 한 소절. 녹음 파일 없이 종 소리를 합성한다
+const CHIME = [[659.3, 523.3, 587.3, 392], [392, 587.3, 659.3, 523.3]]; // 미 도 레 솔 / 솔 레 미 도
+function bell(f, t, len) { // 종 배음(1, 2, 2.76, 5.4배)을 서로 다른 속도로 사라지게
+  for (const [k, v, d] of [[1, .32, 1], [2, .16, .6], [2.76, .1, .4], [5.4, .05, .2]]) {
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.frequency.value = f * k; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + len * d); o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len * d + .05);
   }
+}
+function ding(times) { // 3이면 이동(두 소절), 1이면 듣기 시작(한 소절)
+  if (!audio || !times) return;
+  const notes = (times >= 3 ? CHIME.flat() : CHIME[0]), t0 = audio.currentTime + .05;
+  notes.forEach((f, i) => bell(f, t0 + i * .75 + (i >= 4 ? .4 : 0), i % 4 === 3 ? 2.6 : 1.8));
 }
 document.getElementById('bell').addEventListener('click', (e) => {
   audio = audio || new AudioContext(); audio.resume(); ding(1); e.target.textContent = '종소리 켜짐';

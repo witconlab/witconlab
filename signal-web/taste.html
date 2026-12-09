@@ -13,6 +13,23 @@
   .fly .pic { width: 46px; height: 46px; object-fit: contain; display: block; }
   .bag .chip[aria-pressed="true"] { background: var(--soft); border-color: var(--coral); color: var(--ink); opacity: .55; }
   /* 아이 안전 가방: 뒷판 그림 · 담은 물건 · 투명한 앞판 그림 순서로 겹침 */
+  /* 테이블 위 안내 화면 (?table): 메뉴 없이 한 화면에 */
+  .kiosk nav.tabs { display: none; }
+  .kiosk .wrap { box-sizing: border-box; max-width: none; min-height: 100dvh; padding: 2vh 3vw 2vh; gap: 1.4vh; }
+  .kiosk .th h2 { font-size: clamp(28px, 5vh, 56px); }
+  .kiosk .th p { font-size: clamp(16px, 2.4vh, 24px); }
+  .kiosk .bag .chip { font-size: clamp(13px, 2vh, 20px); padding: 1vh 4px; }
+  .kiosk .bag .chip .pic { width: min(7vh, 8vw); height: min(7vh, 8vw); }
+  .kiosk .sec .small { font-size: clamp(14px, 2vh, 20px); }
+  .kiosk .bagbox { width: min(17vh, 90vw); } /* 세로 화면: 가방을 줄여 한 화면에 */
+  @media (orientation: landscape) {
+    .kiosk .sec { display: grid; grid-template-columns: minmax(0, 38%) 1fr; gap: 1.2vh 3vw; align-content: start; }
+    .kiosk .sec > * { grid-column: 2; }
+    .kiosk .sec > .bagbox { grid-column: 1; grid-row: 1 / span 9; width: min(100%, 62vh); align-self: center; }
+  }
+  .kiosk-bar { position: fixed; top: 1.6vh; right: 2vw; z-index: 20; display: flex; gap: 8px; }
+  .kiosk-bar button { font: inherit; font-size: clamp(14px, 2vh, 20px); font-weight: 800; border-radius: 99px; padding: .6em 1.2em; border: 2px solid var(--navy); background: #fff; color: var(--navy); cursor: pointer; }
+  .kiosk-bar button.go { background: var(--navy); color: #fff; }
   .bagbox { position: relative; width: min(330px, 90vw); aspect-ratio: 240 / 250; margin: 0 auto; }
   .bagbox svg { position: absolute; inset: 0; pointer-events: none; }
   .bagbox svg.front { z-index: 2; }
@@ -202,7 +219,9 @@ function cardView(id, c) {
     h('div', { class: 'body' }, h('h3', {}, c.title), c.lines.map((l) => h('p', { class: 'small' }, l))),
     h('p', { class: 'foot' }, '2026.12.10 · 광주교대 창의융합관'));
 }
+const TABLE = new URLSearchParams(location.search).has('table'); // 테이블 안내 화면: 카드함에 저장하지 않음
 function kept(id, c) {
+  if (TABLE) return [cardView(id, c)];
   keep(id, c);
   return [cardView(id, c), h('p', { class: 'small muted' }, '[내 카드함]에 담겼어요. 행사가 끝나도 이 휴대폰에 남아요. 화면을 캡처해 간직해도 좋아요.'),
     h('a', { class: 'btn ghost', href: '#cards', style: 'text-align:center;text-decoration:none' }, '내 카드함 보기')];
@@ -362,18 +381,18 @@ async function bookmarkPng(v) { // v: { mood, no, line, title, au, to, from }
   x.textAlign = 'center'; x.fillStyle = m.mi; x.shadowColor = m.glow; x.shadowBlur = 14;
   const T = (txt, font, y, col = m.mi, a = 1) => { x.font = font; x.fillStyle = col; x.globalAlpha = a; x.fillText(txt, W / 2, y); x.globalAlpha = 1; };
   x.letterSpacing = '6px'; T(`성평등 책 · No.${v.no}`, '600 22px Pretendard, sans-serif', TOP, m.mi, .7); x.letterSpacing = '0px';
-  // 아래부터 쌓고, 남은 가운데에 한 줄 문장
+  // 아래부터 쌓고, 남은 가운데에 한 줄 문장. 줄 간격은 글자 크기의 1.5배, 덩어리 사이는 한 줄만큼
   let y = H - 120; // 아래쪽 홈 막대 자리도 조금 비운다
   x.letterSpacing = '2px'; T('SIGNAL · 2026 광주 여성친화마을 성과공유회', '600 19px Pretendard, sans-serif', y, m.mi, .55); x.letterSpacing = '0px';
-  y -= 44; T(v.from, '600 22px Pretendard, sans-serif', y, m.mi, .75);
-  x.globalAlpha = .25; x.fillRect(P + 40, y - 40, W - 2 * P - 80, 2); x.globalAlpha = 1;
-  y -= 70;
-  if (v.to) { x.font = '44px Gaegu, sans-serif'; const ls = wrap(x, v.to, W - 2 * P).slice(0, 2); for (const l of ls.reverse()) { T(l, '44px Gaegu, sans-serif', y, m.mt); y -= 52; } y -= 10; }
-  T(v.au, '24px Pretendard, sans-serif', y, m.mi, .75); y -= 46;
+  y -= 48; T(v.from, '600 22px Pretendard, sans-serif', y, m.mi, .75);
+  x.globalAlpha = .25; x.fillRect(P + 40, y - 42, W - 2 * P - 80, 2); x.globalAlpha = 1;
+  y -= 84;
+  if (v.to) { x.font = '44px Gaegu, sans-serif'; const ls = wrap(x, v.to, W - 2 * P).slice(0, 2); for (const l of ls.reverse()) { T(l, '44px Gaegu, sans-serif', y, m.mt); y -= 60; } y -= 14; }
+  T(v.au, '24px Pretendard, sans-serif', y, m.mi, .75); y -= 62;
   x.font = '700 34px "Gowun Batang", serif'; const tl = wrap(x, v.title, W - 2 * P).slice(0, 3);
-  for (const l of tl.reverse()) { T(l, '700 34px "Gowun Batang", serif', y, m.mi); y -= 46; }
-  const top = TOP + 60, bot = y - 30;
-  x.font = '38px "Gowun Batang", serif'; let ln = wrap(x, v.line, W - 2 * P - 20); const LH = 66;
+  for (const l of tl.reverse()) { T(l, '700 34px "Gowun Batang", serif', y, m.mi); y -= 50; }
+  const top = TOP + 70, bot = y - 40;
+  x.font = '38px "Gowun Batang", serif'; let ln = wrap(x, v.line, W - 2 * P - 40); const LH = 64;
   const fit = Math.max(1, Math.floor((bot - top) / LH)); if (ln.length > fit) { ln = ln.slice(0, fit); ln[fit - 1] = ln[fit - 1].replace(/.$/, '…'); }
   let ly = top + (bot - top - ln.length * LH) / 2 + LH * .75;
   for (const l of ln) { T(l, '38px "Gowun Batang", serif', ly); ly += LH; }
@@ -627,11 +646,11 @@ function taste(id) {
   const box = h('div', { class: 'sec' });
   if (ready(t)) RUN[t.kind](box); else box.append(h('div', { class: 'card small muted' }, t.wait || '준비 중이에요.'));
   const had = loadCards()[id];
-  return [h('a', { href: 'index.html#' + id, class: 'small' }, `← ${b.short} 부스로`),
+  return [!TABLE && h('a', { href: 'index.html#' + id, class: 'small' }, `← ${b.short} 부스로`),
     (() => { const th = h('div', { class: 'th', style: `--bc:${TH[id].c};--bc2:${TH[id].c2}` },
       h('p', { class: 'lb' }, `${b.short} 부스 맛보기`), h('h2', {}, t.title), t.intro && ready(t) && h('p', {}, t.intro));
       th.insertAdjacentHTML('afterbegin', HEART_LINE); return th; })(),
-    had && h('p', { class: 'small muted' }, '이미 담은 카드가 있어요. 다시 하면 새 카드로 바뀌어요.'), box];
+    had && !TABLE && h('p', { class: 'small muted' }, '이미 담은 카드가 있어요. 다시 하면 새 카드로 바뀌어요.'), box];
 }
 
 function cards() {
@@ -653,6 +672,17 @@ function render() {
 }
 addEventListener('hashchange', render);
 render();
+if (TABLE) { // 다음 팀 버튼 + 2분 동안 아무도 안 만지면 처음 화면으로
+  document.body.classList.add('kiosk');
+  const fs = h('button', { type: 'button' }, '전체화면');
+  fs.addEventListener('click', () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {}));
+  document.addEventListener('fullscreenchange', () => { fs.textContent = document.fullscreenElement ? '전체화면 끄기' : '전체화면'; });
+  const next = h('button', { type: 'button', class: 'go' }, '↻ 다음 팀');
+  next.addEventListener('click', render);
+  document.body.append(h('div', { class: 'kiosk-bar' }, fs, next));
+  let idle = 0; const arm = () => { clearTimeout(idle); idle = setTimeout(render, 120000); };
+  ['pointerdown', 'keydown'].forEach((e) => addEventListener(e, arm)); arm();
+}
 </script>
 </body>
 </html>
