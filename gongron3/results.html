@@ -47,8 +47,8 @@ h1{font-family:"Noto Serif KR",serif;font-weight:900;font-size:clamp(26px,4vw,40
   function draw() {
     var list = rows.filter(function (r) {
       if (r.q !== 'pj' || r.t < DAY || String(r.text).indexOf('\n') < 0) return false; // 워크시트(여러 줄)만
-      var h = new Date(r.t).getHours();
-      return filter === 'all' || (filter === 'am' ? h < 12 : h >= 12);
+      var d = new Date(r.t), h = d.getHours() + d.getMinutes() / 60; // 12:30 기준으로 오전·오후 반 나눔
+      return filter === 'all' || (filter === 'am' ? h < 12.5 : h >= 12.5);
     }).reverse();
     document.getElementById('n').textContent = list.length;
     document.getElementById('grid').innerHTML = list.length ? list.map(function (r) {

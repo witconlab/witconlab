@@ -152,8 +152,8 @@ body{font-family:P,"Apple SD Gothic Neo",sans-serif;color:var(--ink);background:
   function draw() {
     var list = rows.filter(function (r) {
       if (r.q !== 'pj' || r.t < DAY || String(r.text).indexOf('\n') < 0) return false;
-      var h = new Date(r.t).getHours();
-      return filter === 'all' || (filter === 'am' ? h < 12 : h >= 12);
+      var d = new Date(r.t), h = d.getHours() + d.getMinutes() / 60; // 12:30 기준으로 오전·오후 반 나눔
+      return filter === 'all' || (filter === 'am' ? h < 12.5 : h >= 12.5);
     }).map(parse);
     document.getElementById('state').textContent = '기획서 ' + list.length + '장' + (list.length ? ' · 표지 포함 A4 ' + (list.length + 1) + '쪽' : '');
     document.getElementById('book').innerHTML = list.length
