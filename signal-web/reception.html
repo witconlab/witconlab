@@ -27,7 +27,7 @@
   .who div { display: flex; justify-content: space-between; align-items: center; background: #fff; border: .12cqw solid var(--line); border-radius: 1cqw; padding: 1cqh 1.2cqw; font-size: 1.6cqw; }
   .who div b { color: var(--coral); }
   .who div.new { animation: arrive 1.2s ease-out; border-color: var(--coral); }
-  .who div.new::before { content: '📡'; margin-right: .6cqw; }
+  .who div.new::before { content: '♥'; color: var(--coral); margin-right: .6cqw; }
   @keyframes arrive { 0% { transform: translateX(30%); opacity: 0; } 60% { transform: none; opacity: 1; background: #f8e4ee; } }
   /* 새 등록: '등록!' 말풍선이 통통 튀어나와요 */
   .toast { position: absolute; left: 79.5%; top: 66%; transform: translate(-50%, -50%); background: var(--coral); color: #fff; border-radius: 4cqw;
@@ -39,12 +39,18 @@
   @keyframes boing { 0% { transform: translate(-50%, -50%) scale(0) rotate(-12deg); } 12% { transform: translate(-50%, -50%) scale(1.15) rotate(4deg); }
     20% { transform: translate(-50%, -50%) scale(.95) rotate(-2deg); } 28%, 85% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -60%) scale(.8); opacity: 0; } }
   @keyframes float { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-8cqw) rotate(20deg); } }
+  /* 포스터 하트에서 물결이 퍼진다 (무대 화면과 같은 하트·물결) */
+  .waves { position: absolute; left: 23.2%; top: 29%; width: 0; height: 0; }
+  .waves i { position: absolute; left: -5cqw; top: -5cqw; width: 10cqw; height: 10cqw; border: .25cqw solid var(--coral); border-radius: 50%; opacity: 0; animation: wave 3s ease-out infinite; }
+  .waves i:nth-child(2) { animation-delay: 1s; } .waves i:nth-child(3) { animation-delay: 2s; }
+  @keyframes wave { from { transform: scale(.3); opacity: .7; } to { transform: scale(2.6); opacity: 0; } }
   .empty { font-size: 1.4cqw; color: var(--muted); }
-  @media (prefers-reduced-motion: reduce) { .who div.new, .toast, .toast i { animation: none; } }
+  @media (prefers-reduced-motion: reduce) { .who div.new, .toast, .toast i, .waves i { animation: none; } }
 </style>
 </head>
 <body>
 <div class="stage">
+  <div class="waves" aria-hidden="true"><i></i><i></i><i></i></div>
   <div class="panel">
     <div class="qr"><b>여기서 등록해요</b><img src="img/qr-join.png" alt="등록 QR"><div>
       <ol><li><i>1</i>QR 찍기</li><li><i>2</i>내 정보 저장</li><li><i>3</i>조 번호 확인</li><li><i>4</i>조 자리에 앉기</li></ol></div></div>

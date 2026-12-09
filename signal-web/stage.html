@@ -52,6 +52,9 @@
   .waves i { position: absolute; left: -8cqw; top: -8cqw; width: 16cqw; height: 16cqw; border: .3cqw solid var(--coral); border-radius: 50%; opacity: 0; animation: wave 3s ease-out infinite; }
   .waves i:nth-child(2) { animation-delay: 1s; } .waves i:nth-child(3) { animation-delay: 2s; }
   .heart { position: absolute; right: 12cqw; top: 50%; width: 8cqw; transform: translate(50%, -50%); fill: none; stroke: var(--coral); stroke-width: 3; animation: beat 1.5s ease-in-out infinite; }
+  /* 내용이 많은 장면: 같은 하트·물결을 오른쪽 위에 작게 */
+  .mini .waves { right: 13cqw; top: 6cqh; } .mini .waves i { left: -2.6cqw; top: -2.6cqw; width: 5.2cqw; height: 5.2cqw; }
+  .mini .heart { right: 13cqw; width: 2.8cqw; top: 6cqh; stroke-width: 4; }
   .clock { position: absolute; right: 3cqw; top: 3cqh; font-size: 1.6cqw; color: var(--muted); font-variant-numeric: tabular-nums; }
   .nav { position: absolute; right: 2cqw; bottom: 2cqh; font-size: 1.1cqw; color: #c9c5ec; }
   .pop { opacity: 0; animation: pop .7s cubic-bezier(.3,1.5,.5,1) forwards; animation-delay: calc(.9s + var(--i) * .35s); }
@@ -84,7 +87,7 @@
   .net.p3 .tl { opacity: 1; }
   .net .tl tspan { font: 900 30px var(--font); fill: var(--coral); } .net .tl tspan + tspan { font: 800 22px var(--font); fill: var(--navy); }
   .net-cap { opacity: 0; transition: opacity .9s 2.4s; } .net-cap.on { opacity: 1; }
-  .qbig { font-size: 4.4cqw; font-weight: 900; color: var(--navy); line-height: 1.45; word-break: keep-all; max-width: 80cqw; }
+  .qbig { font-size: 4.4cqw; font-weight: 900; color: var(--navy); line-height: 1.45; word-break: keep-all; max-width: 62cqw; }
   @keyframes hue { 0%, 100% { stroke: var(--coral); } 33% { stroke: #7b4fc9; } 66% { stroke: var(--navy); } }
   @keyframes dot { from { transform: scale(0); } to { transform: scale(1); } }
   @keyframes ring { from { r: 8; opacity: 1; } to { r: 70; opacity: 0; } }
@@ -126,6 +129,7 @@ const DECO = `<svg class="deco" viewBox="0 0 1600 900" preserveAspectRatio="none
   <path class="m" d="M100 360 C200 370 250 340 330 320 C400 300 420 330 470 340 C700 380 900 300 1180 340"/></svg>`;
 const HEART = '<svg class="heart" viewBox="0 0 60 56" aria-hidden="true"><path d="M30 52 C8 36 2 22 8 12 C14 3 26 4 30 16 C34 4 46 3 52 12 C58 22 52 36 30 52Z"/></svg>';
 const WAVES = '<div class="waves"><i></i><i></i><i></i></div>';
+const MINI = `<div class="mini">${WAVES}${HEART}</div>`;
 // 포스터처럼 하트 고리를 지나 흐르는 선 (viewBox 1000x420)
 const LINE_D = 'M0 330 C120 330 190 300 240 250 C160 190 170 70 250 70 C300 70 320 110 330 150 C340 110 370 70 420 78 C500 92 480 210 330 290 C290 312 250 330 320 338 C460 352 600 250 760 272 C870 288 930 262 1000 250';
 const LINE = `<svg class="line" id="line" viewBox="0 0 1000 420" aria-hidden="true"><path id="lp" d="${LINE_D}"/><g id="dots"></g></svg>`;
@@ -183,9 +187,11 @@ const SCENES = [
       return `<div class="scene in"><span class="tag">테이블 네트워크 · 11:40~13:00</span><p class="script m">내 테이블은 휴대폰 [연결] 탭에</p>
         <div class="tbl">${st.tables.map((t) => `<div class="box"><b>${t.no}번 테이블</b><span class="t">${esc(t.theme)}</span><span>${t.consultant ? esc(t.consultant) + ' 컨설턴트 · ' : ''}${t.people.length}명</span></div>`).join('')}</div></div>`;
     } },
-  { name: '테이블 이야기', html: () => `<div class="scene in"><span class="tag">테이블 이야기 · 돌아가며 한 사람씩</span>
+  { name: '테이블 이야기', html: () => `${WAVES}${HEART}<div class="scene in"><span class="tag">테이블 이야기 · 돌아가며 한 사람씩</span>
       <p class="script m">함께 나눠 볼 질문</p><p class="qbig" id="qbig">${esc(QUESTIONS[0])}</p>
       <p class="sub muted">휴대폰 [연결] 탭에도 우리 테이블 질문이 있어요 · 답하기 어려우면 "통과"도 좋아요</p></div>` },
+  { name: '다 함께 노래', html: () => `${WAVES}${HEART}<div class="scene in"><span class="tag">다 함께 부르는 노래</span>
+      <p class="script l">너는 특별하단다</p><p class="sub">오늘 만난 서로에게, 그리고 나에게</p></div>` },
   { name: '마무리', html: () => `${WAVES}${HEART}<div class="scene in">${head}<p class="script xl">고맙습니다</p>
       <p class="sub">오늘 닿은 시그널이 2027년의 협력으로 이어지기를</p></div>` },
 ];
@@ -211,7 +217,8 @@ let at = Math.min(SCENES.length - 1, Math.max(0, (parseInt(location.hash.slice(1
 function show(i) {
   at = (i + SCENES.length) % SCENES.length;
   history.replaceState(null, '', '#' + (at + 1));
-  stage.innerHTML = DECO + SCENES[at].html() + `<span class="clock" id="clock"></span><span class="nav">${at + 1}/${SCENES.length} ${SCENES[at].name} · ←→</span>`;
+  const body = SCENES[at].html();
+  stage.innerHTML = DECO + (body.includes('class="heart"') || SCENES[at].name === '대기' ? '' : MINI) + body + `<span class="clock" id="clock"></span><span class="nav">${at + 1}/${SCENES.length} ${SCENES[at].name} · ←→</span>`;
   clock(); drawDots(); netPlay(); qi = 0;
 }
 // 질문은 25초마다 다음 것으로

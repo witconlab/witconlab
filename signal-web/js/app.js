@@ -223,7 +223,11 @@ function booths() {
   const group = assignGroups(data.profiles).get(my.id);
   const stops = group ? route(group) : [];
   const now = tourNow(new Date());
+  const map = h('div', { class: 'card' }, h('p', { class: 'label' }, '부스 위치 (무대 쪽에서 본 모습)'),
+    h('img', { src: 'img/layout.png', alt: '행사장 부스 배치: 오른쪽 앞부터 1·2·3번, 왼쪽 앞부터 4·5·6번, 가운데 안쪽 인사이트존', style: 'width:100%;border-radius:10px' }),
+    h('p', { class: 'small muted' }, '오른쪽 1·2·3번, 왼쪽 4·5·6번, 가운데 안쪽은 인사이트존이에요.'));
   return [
+    map,
     group ? h('div', { class: 'card now' }, h('p', { class: 'label' }, '나의 투어'),
       h('p', { class: 'big' }, `${group}조`),
       h('p', { class: 'small' }, `${group}번 부스에서 시작해요. 부스마다 ${TOUR.listen}분 듣고, 종이 울리면 ${TOUR.move}분 안에 다음 부스로.`),

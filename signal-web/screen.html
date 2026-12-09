@@ -32,6 +32,14 @@
   .admin input { width: 200px; background: #332f7a; border-color: #4a4596; color: #f2f5f7; }
   .admin .btn.ghost { color: #f2f5f7; border-color: #4a4596; }
   .top h1 { font-family: 'Gaegu', var(--font); color: #ff8cc0; letter-spacing: -.03em; }
+  /* 무대 화면과 같은 뛰는 하트 + 물결 */
+  .beat { position: relative; display: inline-block; width: .6em; height: .6em; margin-left: .3em; vertical-align: middle; }
+  .beat svg { position: absolute; inset: 0; width: 100%; fill: none; stroke: #ff8cc0; stroke-width: 4; animation: beat 1.5s ease-in-out infinite; }
+  .beat i { position: absolute; left: 50%; top: 50%; width: 1em; height: 1em; margin: -.5em; border: 2px solid #ff8cc0; border-radius: 50%; opacity: 0; animation: wave 3s ease-out infinite; }
+  .beat i:nth-child(2) { animation-delay: 1s; } .beat i:nth-child(3) { animation-delay: 2s; }
+  @keyframes beat { 0%, 100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } }
+  @keyframes wave { from { transform: scale(.3); opacity: .7; } to { transform: scale(2.6); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .beat svg, .beat i { animation: none; } }
   .top h1 .en { font-family: var(--font); font-size: .22em; letter-spacing: .2em; color: #c9c5ec; margin-left: .6em; vertical-align: middle; }
   .session { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; }
   .session .now { font-size: clamp(18px, 1.8vw, 30px); font-weight: 800; color: #fff; }
@@ -80,7 +88,7 @@
 <body>
 <div id="practice" class="practice" hidden>연습 모드 (시연용) · 실제 행사 자료가 아니에요. 주소 끝의 ?practice를 지우면 실제 모드</div>
 <div class="stage">
-  <div class="top"><div><p>2026 광주 여성친화마을 성과공유회 및 네트워크 데이</p><h1>시그널</h1></div>
+  <div class="top"><div><p>2026 광주 여성친화마을 성과공유회 및 네트워크 데이</p><h1>시그널<span class="beat" aria-hidden="true"><i></i><i></i><i></i><svg viewBox="0 0 60 56"><path d="M30 52 C8 36 2 22 8 12 C14 3 26 4 30 16 C34 4 46 3 52 12 C58 22 52 36 30 52Z"/></svg></span></h1></div>
     <div class="session"><span class="clock" id="clock"></span><span class="now" id="snow"></span><span class="concept" id="sconcept"></span></div></div>
   <div id="tour"></div>
   <div id="main"></div>
