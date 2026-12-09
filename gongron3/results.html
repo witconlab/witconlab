@@ -42,7 +42,8 @@ h1{font-family:"Noto Serif KR",serif;font-weight:900;font-size:clamp(26px,4vw,40
 <script>
 (function () {
   var DAY = +new Date(2026, 11, 9); // 강의 당일 0시부터
-  var filter = 'all', rows = [];
+  var filter = (location.search.match(/[?&]f=(am|pm)/) || [, 'all'])[1], rows = [];
+  document.querySelectorAll('[data-f]').forEach(function (x) { x.classList.toggle('on', x.dataset.f === filter); });
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
   function draw() {
     var list = rows.filter(function (r) {
@@ -60,6 +61,7 @@ h1{font-family:"Noto Serif KR",serif;font-weight:900;font-size:clamp(26px,4vw,40
     var b = e.target.closest('[data-f]'); if (!b) return;
     filter = b.dataset.f;
     document.querySelectorAll('[data-f]').forEach(function (x) { x.classList.toggle('on', x === b); });
+    if (history.replaceState) history.replaceState(null, '', filter === 'all' ? location.pathname : '?f=' + filter);
     draw();
   });
   async function load() { try { rows = await SJ.list(); draw(); } catch (e) { if (!rows.length) document.getElementById('grid').innerHTML = '<p class="empty">응답을 불러오지 못했어요. 인터넷 연결을 확인하고 잠시 뒤 새로고침해 주세요.</p>'; } }
