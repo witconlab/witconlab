@@ -152,14 +152,14 @@ body.single section.on{border-bottom:0;padding-top:22px}
       <datalist id="dongs"><option>광산구 송정1동</option><option>광산구 수완동</option><option>남구 방림1동</option><option>서구 상무2동</option><option>서구 풍암동</option><option>동구 학운동</option><option>동구 지원2동</option></datalist>
 
       <div class="wq"><b><i>1</i>어떤 문제인가요?</b>
-        <input id="w-who" maxlength="25" placeholder="누가 — 예) 아이와 보호자">
-        <input id="w-where" maxlength="30" placeholder="언제·어디서 — 예) 저녁에 어린이공원 놀이터">
-        <input id="w-what" maxlength="30" placeholder="무엇 때문에 불편해요? — 예) 담배 연기">
+        <input id="w-who" maxlength="120" placeholder="누가 — 예) 아이와 보호자">
+        <input id="w-where" maxlength="120" placeholder="언제·어디서 — 예) 저녁에 어린이공원 놀이터">
+        <input id="w-what" maxlength="120" placeholder="무엇 때문에 불편해요? — 예) 담배 연기">
       </div>
 
       <div class="wq"><b><i>2</i>누구를 모을까요? <small>모두 골라요</small></b>
         <div class="chk" data-name="who"><label><input type="checkbox" value="어르신">어르신</label><label><input type="checkbox" value="청소년">청소년</label><label><input type="checkbox" value="아이 보호자">아이 보호자</label><label><input type="checkbox" value="아파트 주민">아파트 주민</label><label><input type="checkbox" value="상인">상인</label><label><input type="checkbox" value="행정·기관">행정·기관</label><label><input type="checkbox" value="주민자치회">주민자치회</label></div>
-        <input id="w-hard" maxlength="30" placeholder="꼭 와야 하는데 오기 어려운 사람은? (선택)">
+        <input id="w-hard" maxlength="120" placeholder="꼭 와야 하는데 오기 어려운 사람은? (선택)">
       </div>
 
       <div class="wq"><b><i>3</i>어떤 자리를 만들까요? <small>하나만</small></b>
@@ -167,18 +167,18 @@ body.single section.on{border-bottom:0;padding-top:22px}
       </div>
 
       <div class="wq"><b><i>4</i>무엇을 물어볼까요?</b>
-        <input id="w-q1" maxlength="35" placeholder="① 경험 — 가장 ○○했던 때는 언제였나요?">
-        <input id="w-q2" maxlength="35" placeholder="② 이유 — 왜 그럴까요?">
-        <input id="w-q3" maxlength="35" placeholder="③ 실행 — 누가 무엇부터 할까요?">
+        <input id="w-q1" maxlength="120" placeholder="① 경험 — 가장 ○○했던 때는 언제였나요?">
+        <input id="w-q2" maxlength="120" placeholder="② 이유 — 왜 그럴까요?">
+        <input id="w-q3" maxlength="120" placeholder="③ 실행 — 누가 무엇부터 할까요?">
       </div>
 
-      <label class="wq"><b><i>5</i>언제, 어디서, 몇 명?</b><input id="w-when" maxlength="35" placeholder="예) 수요일 저녁 7시 · 쌍학어린이공원 · 15명"></label>
+      <label class="wq"><b><i>5</i>언제, 어디서, 몇 명?</b><input id="w-when" maxlength="120" placeholder="예) 수요일 저녁 7시 · 쌍학어린이공원 · 15명"></label>
 
       <div class="wq"><b><i>6</i>AI에게 무엇을 부탁할까요?</b>
         <div class="chk" data-name="task"><label><input type="radio" name="task" value="의견 정리">의견 묶어 정리</label><label><input type="radio" name="task" value="쉬운 질문">질문을 쉬운 말로</label><label><input type="radio" name="task" value="안내문·홍보물">안내문·홍보물</label><label><input type="radio" name="task" value="결과 보고서">결과 보고서 초안</label></div>
       </div>
 
-      <label class="wq"><b><i>7</i>끝났을 때 무엇이 남으면 성공일까요?</b><input id="w-goal" maxlength="40" placeholder="예) 흡연 많은 시간·장소 지도 한 장"></label>
+      <label class="wq"><b><i>7</i>끝났을 때 무엇이 남으면 성공일까요?</b><input id="w-goal" maxlength="120" placeholder="예) 흡연 많은 시간·장소 지도 한 장"></label>
 
       <div class="preview"><div class="top"><b>미리 보기</b><span id="w-count"></span></div><pre id="w-out"></pre></div>
       <button id="w-send">화면에 올리기</button>
@@ -380,7 +380,7 @@ var CASES = [
   function msg(q, t) { document.querySelector('[data-msg="' + q + '"]').textContent = t; }
 
 
-  // ── 쉬운 워크시트: 칸을 모아 한 장(300자 이내)으로 묶어 pj로 올림. 첫 줄은 발표 화면 카드 제목.
+  // ── 쉬운 워크시트: 칸을 모아 한 장(1000자 이내)으로 묶어 pj로 올림. 첫 줄은 발표 화면 카드 제목.
   function v(id) { return document.getElementById(id).value.trim(); }
   function picked(n) { return Array.prototype.map.call(document.querySelectorAll('[data-name="' + n + '"] input:checked'), function (i) { return i.value; }); }
   // 마지막 글자 받침 있으면 '은', 없으면 '는'
@@ -401,7 +401,7 @@ var CASES = [
   var out = document.getElementById('w-out'), cnt = document.getElementById('w-count');
   function preview() {
     var t = sheet(); out.textContent = t;
-    cnt.textContent = t.length + ' / 300자'; cnt.className = t.length > 300 ? 'over' : '';
+    cnt.textContent = t.length + ' / 1000자'; cnt.className = t.length > 1000 ? 'over' : '';
   }
   document.querySelector('#pj .ws').addEventListener('input', preview);
   document.querySelector('#pj .ws').addEventListener('change', preview);
@@ -410,7 +410,7 @@ var CASES = [
     var btn = this, t = sheet();
     if (needName('pj')) return;
     if (t.split('\n').length < 3) { msg('pj', '1번 문제와 다른 칸을 조금 더 채워 주세요.'); return; }
-    if (t.length > 300) { msg('pj', '300자가 넘어요. 몇 칸을 조금 줄여 주세요.'); return; }
+    if (t.length > 1000) { msg('pj', '1000자가 넘어요. 몇 칸을 조금 줄여 주세요.'); return; }
     btn.disabled = true; msg('pj', '올리는 중…');
     try { await SJ.add('pj', t, nameEl.value); msg('pj', '화면에 올라갔어요! 고쳐서 다시 올려도 됩니다.'); }
     catch (e) { msg('pj', '올리지 못했어요. 잠시 뒤 다시 눌러 주세요.'); }

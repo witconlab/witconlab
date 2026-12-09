@@ -17,7 +17,7 @@ function doPost(e) {
   try {
     var b = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (!QUESTIONS[b.q]) return json_({ error: 'bad q' });
-    var text = String(b.text || '').trim().slice(0, 300);
+    var text = String(b.text || '').trim().slice(0, 1000);
     var name = String(b.name || '').trim().slice(0, 20);
     var id = String(b.id || '').slice(0, 40);
     if (!text) return json_({ error: 'empty' });

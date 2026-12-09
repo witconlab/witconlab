@@ -15,7 +15,7 @@ window.SJ = (function () {
   }
 
   async function add(q, text, name) {
-    var row = { q: q, text: String(text).trim().slice(0, 300), name: String(name || '').trim().slice(0, 20), id: dev };
+    var row = { q: q, text: String(text).trim().slice(0, 1000), name: String(name || '').trim().slice(0, 20), id: dev };
     if (!row.text) throw new Error('empty');
     if (DEMO) {
       var rows = demoRows();
