@@ -119,7 +119,7 @@ function drawSession() {
   const now = new Date();
   document.getElementById('clock').textContent = now.toTimeString().slice(0, 5);
   const i = sessionAt(now), p = PROGRAM[i];
-  document.getElementById('snow').textContent = p ? p.name : '시그널';
+  document.getElementById('snow').textContent = p ? `${p.time}~${p.end} · ${p.name}` : '시그널';
   document.getElementById('sconcept').textContent = p ? p.concept : '마음을 보내고 연결을 발견하다';
 }
 function feed() {

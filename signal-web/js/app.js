@@ -188,7 +188,7 @@ function needMe() {
 function boothCard(b, my) {
   const sent = (kind) => data.signals.some((s) => s.from === my.id && s.to === b.id && s.kind === kind);
   const mine = b.id === my.org;
-  const note = h('input', { type: 'text', id: 'msg-' + b.id, maxlength: 80, placeholder: '한마디 남기기 (선택, 라이브월에 보여요)' });
+  const note = h('input', { type: 'text', id: 'msg-' + b.id, placeholder: '한마디 남기기 (선택, 라이브월에 보여요)' });
   const err = h('p', { class: 'err', role: 'alert' });
   const buttons = SIGNALS.map((s) => {
     const btn = h('button', { type: 'button', class: 'chip', 'aria-pressed': String(sent(s.id)) }, s.name, h('small', {}, s.say));

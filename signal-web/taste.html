@@ -347,22 +347,23 @@ function wrap(ctx, text, max) { // 띄어쓰기 단위로 줄바꿈, 너무 긴 
   return out;
 }
 async function bookmarkPng(v) { // v: { mood, no, line, title, au, to, from }
-  const W = 720, H = 1314, P = 64, m = MOOD[v.mood];
+  // 휴대폰 배경화면 크기(1080×2340, 9:19.5)로 저장. 그리기는 720 기준 좌표, 1.5배로 키운다
+  const W = 720, H = 1560, P = 64, S = 1.5, m = MOOD[v.mood];
   await Promise.all(['700 40px "Gowun Batang"', '400 40px "Gowun Batang"', '400 40px Gaegu'].map((f) => document.fonts.load(f).catch(() => {})));
-  const c = document.createElement('canvas'); c.width = W; c.height = H;
-  const x = c.getContext('2d');
-  x.beginPath(); x.roundRect(0, 0, W, H, 70); x.clip();
+  const c = document.createElement('canvas'); c.width = W * S; c.height = H * S;
+  const x = c.getContext('2d'); x.scale(S, S); // 배경화면이라 모서리는 둥글리지 않는다
   if (m.lin) { const g = x.createLinearGradient(0, 0, 0, H); m.lin.forEach(([o, col]) => g.addColorStop(o, col)); x.fillStyle = g; x.fillRect(0, 0, W, H); }
   else { x.fillStyle = m.base; x.fillRect(0, 0, W, H); }
   // 번짐 끝은 같은 색의 투명으로 (검정 투명이면 회색 얼룩이 됨)
   for (const [cx, cy, r, col] of m.rad || []) { const g = x.createRadialGradient(cx * W, cy * H, 0, cx * W, cy * H, r * W); g.addColorStop(0, col); g.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); x.fillStyle = g; x.fillRect(0, 0, W, H); }
   if (m.svg) await new Promise((ok) => { const i = new Image(); i.onload = () => { const k = Math.max(W / i.width, H / i.height); x.drawImage(i, (W - i.width * k) / 2, (H - i.height * k) / 2, i.width * k, i.height * k); ok(); }; i.onerror = ok; i.src = m.svg; });
-  x.fillStyle = '#fffdf8'; x.beginPath(); x.arc(W / 2, 52, 18, 0, 7); x.fill(); // 끈 구멍
+  const TOP = 400; // 잠금화면 시계 자리를 비우고 그 아래부터
+  x.fillStyle = '#fffdf8'; x.beginPath(); x.arc(W / 2, TOP - 80, 18, 0, 7); x.fill(); // 끈 구멍
   x.textAlign = 'center'; x.fillStyle = m.mi; x.shadowColor = m.glow; x.shadowBlur = 14;
   const T = (txt, font, y, col = m.mi, a = 1) => { x.font = font; x.fillStyle = col; x.globalAlpha = a; x.fillText(txt, W / 2, y); x.globalAlpha = 1; };
-  x.letterSpacing = '6px'; T(`성평등 책 · No.${v.no}`, '600 22px Pretendard, sans-serif', 130, m.mi, .7); x.letterSpacing = '0px';
+  x.letterSpacing = '6px'; T(`성평등 책 · No.${v.no}`, '600 22px Pretendard, sans-serif', TOP, m.mi, .7); x.letterSpacing = '0px';
   // 아래부터 쌓고, 남은 가운데에 한 줄 문장
-  let y = H - 70;
+  let y = H - 120; // 아래쪽 홈 막대 자리도 조금 비운다
   x.letterSpacing = '2px'; T('SIGNAL · 2026 광주 여성친화마을 성과공유회', '600 19px Pretendard, sans-serif', y, m.mi, .55); x.letterSpacing = '0px';
   y -= 44; T(v.from, '600 22px Pretendard, sans-serif', y, m.mi, .75);
   x.globalAlpha = .25; x.fillRect(P + 40, y - 40, W - 2 * P - 80, 2); x.globalAlpha = 1;
@@ -371,7 +372,7 @@ async function bookmarkPng(v) { // v: { mood, no, line, title, au, to, from }
   T(v.au, '24px Pretendard, sans-serif', y, m.mi, .75); y -= 46;
   x.font = '700 34px "Gowun Batang", serif'; const tl = wrap(x, v.title, W - 2 * P).slice(0, 3);
   for (const l of tl.reverse()) { T(l, '700 34px "Gowun Batang", serif', y, m.mi); y -= 46; }
-  const top = 190, bot = y - 30;
+  const top = TOP + 60, bot = y - 30;
   x.font = '38px "Gowun Batang", serif'; let ln = wrap(x, v.line, W - 2 * P - 20); const LH = 66;
   const fit = Math.max(1, Math.floor((bot - top) / LH)); if (ln.length > fit) { ln = ln.slice(0, fit); ln[fit - 1] = ln[fit - 1].replace(/.$/, '…'); }
   let ly = top + (bot - top - ln.length * LH) / 2 + LH * .75;
@@ -469,7 +470,7 @@ function puzzle(box) {
 function walk(box) {
   const photo = (src, cap) => h('div', { class: 'photo' }, h('img', { src, alt: cap }), h('span', { class: 'cap' }, cap));
   const bar = (i) => h('div', { class: 'steps-bar', 'aria-label': `${WALK.stops.length}곳 중 ${i}곳` }, WALK.stops.map((_, k) => h('span', { class: k < i ? 'on' : '' })));
-  const tag = WALK.sample && h('span', { class: 'tag plain', style: 'align-self:flex-start' }, '예시 코스');
+  const tag = WALK.sample && h('span', { class: 'tag plain', style: 'align-self:flex-start' }, '맛보기 코스');
   const start = () => box.replaceChildren(tag, photo(WALK.map, WALK.name),
     h('p', { class: 'small' }, `${WALK.stops.length}곳을 걸어요: ${WALK.stops.map((s) => s.place).join(' → ')}`),
     h('button', { class: 'btn', type: 'button', onclick: () => stop(0) }, '걷기 시작'),

@@ -121,7 +121,7 @@ function signal_(s, remove) {
       return { ok: true };
     }
   }
-  if (!remove) sh.appendRow([from, to, kind, str_(s.msg, 80), new Date()]);
+  if (!remove) sh.appendRow([from, to, kind, str_(s.msg, 1000), new Date()]);
   return { ok: true };
 }
 

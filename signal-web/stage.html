@@ -55,6 +55,9 @@
   /* 내용이 많은 장면: 같은 하트·물결을 오른쪽 위에 작게 */
   .mini .waves { right: 13cqw; top: 6cqh; } .mini .waves i { left: -2.6cqw; top: -2.6cqw; width: 5.2cqw; height: 5.2cqw; }
   .mini .heart { right: 13cqw; width: 2.8cqw; top: 6cqh; stroke-width: 4; }
+  .now { position: absolute; left: 50%; top: 2.6cqh; transform: translateX(-50%); font-size: 1.7cqw; font-weight: 800; color: var(--navy); background: #f3f1fb; border-radius: 99px; padding: .4cqw 1.6cqw; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .now:empty { display: none; }
+  .now b { color: var(--coral); margin-right: .6cqw; }
   .clock { position: absolute; right: 3cqw; top: 3cqh; font-size: 1.6cqw; color: var(--muted); font-variant-numeric: tabular-nums; }
   .nav { position: absolute; right: 2cqw; bottom: 2cqh; font-size: 1.1cqw; color: #c9c5ec; }
   .pop { opacity: 0; animation: pop .7s cubic-bezier(.3,1.5,.5,1) forwards; animation-delay: calc(.9s + var(--i) * .35s); }
@@ -113,7 +116,7 @@
 <body>
 <div class="stage" id="stage"></div>
 <script type="module">
-import { EVENT, BOOTHS, SIGNALS, TOUR, PROGRAM, QUESTIONS, isStaff } from './js/data.js';
+import { EVENT, BOOTHS, SIGNALS, TOUR, PROGRAM, QUESTIONS, isStaff, sessionAt } from './js/data.js';
 import { route, tourBooths, seatTables, assignGroups } from './js/match.js';
 import { call } from './js/api.js';
 
@@ -218,7 +221,7 @@ function show(i) {
   at = (i + SCENES.length) % SCENES.length;
   history.replaceState(null, '', '#' + (at + 1));
   const body = SCENES[at].html();
-  stage.innerHTML = DECO + (body.includes('class="heart"') || SCENES[at].name === '대기' ? '' : MINI) + body + `<span class="clock" id="clock"></span><span class="nav">${at + 1}/${SCENES.length} ${SCENES[at].name} · ←→</span>`;
+  stage.innerHTML = DECO + (body.includes('class="heart"') || SCENES[at].name === '대기' ? '' : MINI) + body + `<span class="now" id="now"></span><span class="clock" id="clock"></span><span class="nav">${at + 1}/${SCENES.length} ${SCENES[at].name} · ←→</span>`;
   clock(); drawDots(); netPlay(); qi = 0;
 }
 // 질문은 25초마다 다음 것으로
@@ -248,7 +251,11 @@ function netPlay() {
     const cap = document.getElementById('netcap'); if (cap) cap.classList.add('on');
   }, 4600);
 }
-function clock() { const c = document.getElementById('clock'); if (c) c.textContent = new Date().toTimeString().slice(0, 5); }
+function clock() {
+  const c = document.getElementById('clock'); if (c) c.textContent = new Date().toTimeString().slice(0, 5);
+  const n = document.getElementById('now'), p = PROGRAM[sessionAt()]; // 지금 진행 중인 순서와 시간
+  if (n) n.innerHTML = p ? `<b>지금</b>${p.time}~${p.end} · ${esc(p.name)}` : '';
+}
 addEventListener('keydown', (e) => {
   if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); show(at + 1); }
   else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(at - 1); }
