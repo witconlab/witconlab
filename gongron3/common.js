@@ -17,17 +17,22 @@ window.SJ = (function () {
   async function add(q, text, name) {
     var row = { q: q, text: String(text).trim().slice(0, 1000), name: String(name || '').trim().slice(0, 20), id: dev };
     if (!row.text) throw new Error('empty');
+    // 같은 질문에 방금 보낸 글과 똑같으면 다시 보내지 않음 (두 번 누름 중복 방지)
+    var last = 'sj-last-' + q;
+    if (store(last) === row.text) return { ok: true, dup: true };
     if (DEMO) {
       var rows = demoRows();
       row.t = Date.now();
       rows.push(row);
       store(KEY, JSON.stringify(rows));
+      store(last, row.text);
       return { ok: true };
     }
     // text/plain 으로 보내야 Apps Script에서 CORS 사전요청이 생기지 않습니다.
     var r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(row) });
     var j = await r.json();
     if (j.error) throw new Error(j.error);
+    store(last, row.text);
     return j;
   }
 
