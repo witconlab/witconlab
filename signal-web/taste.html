@@ -99,20 +99,20 @@
   .cover b { font-size: 0.6875rem; line-height: var(--lh-title); word-break: keep-all; }
   .cover small { font-size: 0.5625rem; opacity: .85; margin-top: auto; }
   @keyframes open { from { transform: rotateY(-85deg); opacity: 0; } }
-  .bm { position: relative; width: 11.5rem; height: 21rem; margin-top: 22px; perspective: 900px; animation: rise .6s .25s ease-out both; }
-  .bm::before { content: ''; position: absolute; z-index: 3; top: -24px; left: 50%; width: 2px; height: 34px; margin-left: -1px; border-radius: 2px; background: #c9b7a0; }
+  .bm { position: relative; width: min(11.5rem, calc(100vw - 6.5rem - 64px)); aspect-ratio: 9 / 19.5; flex: none; margin-top: 22px; perspective: 900px; animation: rise .6s .25s ease-out both; }
+  .bm::before { content: ''; position: absolute; z-index: 3; top: -24px; left: 50%; width: 2px; height: calc(20% + 26px); margin-left: -1px; border-radius: 2px; background: #c9b7a0; }
   @keyframes rise { from { transform: translateY(30px); opacity: 0; } }
   .bookset.done .cover, .bookset.done .bm { animation: none; }
   .bm-in { position: absolute; inset: 0; transition: transform .6s; transform-style: preserve-3d; }
   .bm.flip .bm-in { transform: rotateY(180deg); }
   /* 감성 책갈피: 수채화·하늘 배경 위에 한 줄을 가운데에 */
   .bm-face { position: absolute; inset: 0; overflow: hidden; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 18px;
-    padding: 30px 16px 14px; display: flex; flex-direction: column; gap: 4px; color: var(--mi); background: var(--mood); box-shadow: 0 14px 26px -12px rgba(0,0,0,.6); }
+    padding: 54% 16px 16%; display: flex; flex-direction: column; gap: 6px; color: var(--mi); /* 위는 잠금화면 시계 자리, 저장 이미지와 같게 */ background: var(--mood); box-shadow: 0 14px 26px -12px rgba(0,0,0,.6); }
   .bm-face::after { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .22; mix-blend-mode: multiply;
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .45 0 0 0 0 .4 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
   .bm-face > * { position: relative; z-index: 1; }
-  .bm-face::before { content: ''; position: absolute; z-index: 2; top: 10px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 1px 3px rgba(0,0,0,.4); }
-  .bm-face.back { transform: rotateY(180deg); }
+  .bm-face::before { content: ''; position: absolute; z-index: 2; top: 20%; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--bg); box-shadow: inset 0 1px 3px rgba(0,0,0,.4); }
+  .bm-face.back { transform: rotateY(180deg); padding-top: 40%; padding-bottom: 8%; } /* 뒷면은 책방 5곳이 들어가게 */
   .bm .no { font-size: 0.5625rem; font-weight: 600; letter-spacing: .14em; text-align: center; opacity: .7; }
   .bm-png { display: block; width: min(15rem, 70vw); margin: 4px auto 0; border-radius: 22px; box-shadow: 0 16px 30px -14px rgba(0,0,0,.6); -webkit-touch-callout: default; }
   .bm .ln { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; margin: 4px 0; }
