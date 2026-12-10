@@ -8,14 +8,14 @@ const routes = [1, 2, 3, 4, 5, 6].map((g) => route(g));
 for (let k = 0; k < 6; k++) assert.equal(new Set(routes.map((r) => r[k].booth.id)).size, 6, `${k}번째 시간대 겹침`);
 for (const r of routes) assert.equal(new Set(r.map((x) => x.booth.id)).size, 6);
 assert.equal(routes[0][0].no, 1); assert.equal(routes[2][0].no, 3); assert.equal(routes[5][1].no, 1); // 6조는 6번 → 1번
-assert.deepEqual([routes[0][0].from, routes[0][0].until, routes[0][0].to, routes[0][5].to], ['10:12', '10:23', '10:25', '11:30']);
+assert.deepEqual([routes[0][0].from, routes[0][0].until, routes[0][0].to, routes[0][5].to], ['10:18', '10:29', '10:31', '11:36']);
 
 const at = (h, m, s = 0) => new Date(2026, 11, 10, h, m, s);
-assert.deepEqual(tourNow(at(10, 11)), { stop: -1, phase: 'before', left: 60 });
-assert.deepEqual(tourNow(at(10, 22, 30)), { stop: 0, phase: 'listen', left: 30 });
-assert.deepEqual(tourNow(at(10, 23)), { stop: 0, phase: 'move', left: 120 });
-assert.equal(tourNow(at(10, 25)).stop, 1);
-assert.equal(tourNow(at(11, 30)).phase, 'done');
+assert.deepEqual(tourNow(at(10, 17)), { stop: -1, phase: 'before', left: 60 });
+assert.deepEqual(tourNow(at(10, 28, 30)), { stop: 0, phase: 'listen', left: 30 });
+assert.deepEqual(tourNow(at(10, 29)), { stop: 0, phase: 'move', left: 120 });
+assert.equal(tourNow(at(10, 31)).stop, 1);
+assert.equal(tourNow(at(11, 36)).phase, 'done');
 
 // 조 편성: 60명이면 10명씩, 같은 공동체는 고르게, 뒤에 등록해도 앞사람 조는 그대로
 const crowd = Array.from({ length: 60 }, (_, i) => ({ id: 'p' + i, org: i < 36 ? 'b' + (1 + Math.floor(i / 6)) : 'public' }));

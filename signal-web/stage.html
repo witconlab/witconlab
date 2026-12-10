@@ -162,7 +162,7 @@ const SCENES = [
   { name: '오늘의 흐름', html: () => `<div class="scene in"><span class="tag">오늘의 흐름</span>
       <p class="script m">등록부터 테이블까지, 시그널이 이어져요</p>
       <div class="flow">${PROGRAM.map((p, i) => `<div class="st pop" style="--i:${i}"><b>${p.time}</b><strong>${esc(p.name)}</strong><span>${esc(p.concept)}</span></div>`).join('')}</div>
-      <p class="sub muted">부스에 보낸 시그널은 라이브월에 바로 떠요 · 11:30 서로 닿은 시그널과 내 테이블 공개</p></div>` },
+      <p class="sub muted">부스에 보낸 시그널은 라이브월에 바로 떠요 · 투어가 끝나면 서로 닿은 시그널과 내 테이블 공개</p></div>` },
   { name: '인사말씀', html: () => `${WAVES}${HEART}<div class="scene in"><span class="tag">인사말씀</span>
       <p class="who">광주여성가족재단<b>오미란 대표</b></p><p class="sub muted">${esc(EVENT.full)}</p></div>` },
   { name: '시그널 보내는 방법', html: () => `<div class="scene in"><span class="tag">시그널 보내는 방법</span>
@@ -177,7 +177,7 @@ const SCENES = [
       const r1 = route(1);
       const cells = Array.from({ length: TOUR.groups }, (_, g) => route(g + 1).map((x, k) => `<span class="c${k === 0 ? ' start' : ''}">${x.no} ${esc(x.booth.short)}</span>`).join('')
         .replace(/^/, `<span class="g">${g + 1}조</span>`)).join('');
-      return `<div class="scene in"><span class="tag">조별 부스 투어 · ${TOUR.start}~11:30</span>
+      return `<div class="scene in"><span class="tag">조별 부스 투어</span>
         <p class="script m">종이 울리면 내 조 번호의 부스로 출발!</p>
         <div class="grid"><span class="h">조</span>${r1.map((x) => `<span class="h">${x.from}</span>`).join('')}${cells}</div>
         <p class="sub muted">${TOUR.listen}분 듣고 · 종이 울리면 ${TOUR.move}분 안에 다음 번호 부스로 · 6번 다음은 1번</p></div>`;
@@ -188,7 +188,7 @@ const SCENES = [
       <p class="sub net-cap" id="netcap">${data.profiles.length}명 · 보낸 시그널 ${data.signals.length}개 · 내 테이블 번호는 휴대폰 [연결] 탭에서 확인해요</p></div>` },
   { name: '테이블 네트워크', html: () => {
       const st = seatTables(data.profiles, data.signals);
-      return `<div class="scene in"><span class="tag">테이블 네트워크 · 11:40~13:00</span><p class="script m">내 테이블은 휴대폰 [연결] 탭에</p>
+      return `<div class="scene in"><span class="tag">테이블 네트워크</span><p class="script m">내 테이블은 휴대폰 [연결] 탭에</p>
         <div class="tbl">${st.tables.map((t) => `<div class="box"><b>${t.no}번 테이블</b><span class="t">${esc(t.theme)}</span><span>${t.consultant ? esc(t.consultant) + ' 컨설턴트 · ' : ''}${t.people.length}명</span></div>`).join('')}</div></div>`;
     } },
   { name: '테이블 이야기', html: () => `${WAVES}${HEART}<div class="scene in"><span class="tag">테이블 이야기 · 돌아가며 한 사람씩</span>
@@ -255,7 +255,7 @@ function netPlay() {
 function clock() {
   const c = document.getElementById('clock'); if (c) c.textContent = new Date().toTimeString().slice(0, 5);
   const n = document.getElementById('now'), p = PROGRAM[sessionAt()]; // 지금 진행 중인 순서와 시간
-  if (n) n.innerHTML = p ? `<b>지금</b>${p.time}~${p.end} · ${esc(p.name)}` : '';
+  if (n) n.innerHTML = p ? `<b>지금</b>${esc(p.name)}` : '';
 }
 addEventListener('keydown', (e) => {
   if (['ArrowRight', ' ', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); show(at + 1); }
