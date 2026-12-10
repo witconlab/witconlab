@@ -29,7 +29,7 @@
   .hot { font-size: clamp(20px, 2vw, 32px); }
   /* 화면 맞춤: 내용이 길어도 스크롤 없이 화면 한 장에 (fit()이 zoom으로 줄이고 늘림) */
   html.fit, html.fit body { overflow: hidden; height: 100%; }
-  html.fit .stage { max-width: none; min-height: 0; margin: 0; padding: 3vh 3vw; }
+  html.fit .stage { max-width: none; min-height: 0; margin: 0; padding: 3vh 3vw 64px; } /* 아래 운영진 칸 자리 */
   /* 운영진 칸은 화면 아래에 떠 있고, 평소엔 거의 안 보이게 */
   .admin { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px 2vw; background: rgba(36,33,94,.92); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; opacity: .06; transition: opacity .2s; }
   .admin:focus-within, .admin:hover { opacity: 1; }
@@ -210,6 +210,7 @@ function fit() {
   stageEl.style.width = innerWidth / k + 'px'; stageEl.style.zoom = k;
 }
 addEventListener('resize', fit);
+setInterval(fit, 1000); // 공개·투어판처럼 내용이 바뀌면 1초 안에 다시 맞춤
 // 전체화면: 버튼, F 키, 화면 두 번 누르기
 const fsBtn = document.getElementById('fs');
 const toggleFs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {});
