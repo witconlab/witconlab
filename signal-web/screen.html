@@ -27,7 +27,11 @@
   .pair .t { color: #ff8cc0; font-weight: 800; font-size: clamp(20px, 2vw, 32px); }
   .pair .names { font-size: clamp(22px, 2.2vw, 36px); font-weight: 700; }
   .hot { font-size: clamp(20px, 2vw, 32px); }
-  .admin { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; opacity: .55; }
+  /* 화면 맞춤: 내용이 길어도 스크롤 없이 화면 한 장에 (fit()이 zoom으로 줄이고 늘림) */
+  html.fit, html.fit body { overflow: hidden; height: 100%; }
+  html.fit .stage { max-width: none; min-height: 0; margin: 0; padding: 3vh 3vw; }
+  /* 운영진 칸은 화면 아래에 떠 있고, 평소엔 거의 안 보이게 */
+  .admin { position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; padding: 10px 2vw; background: rgba(36,33,94,.92); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; opacity: .06; transition: opacity .2s; }
   .admin:focus-within, .admin:hover { opacity: 1; }
   .admin input { width: 200px; background: #332f7a; border-color: #4a4596; color: #f2f5f7; }
   .admin .btn.ghost { color: #f2f5f7; border-color: #4a4596; }
@@ -100,6 +104,7 @@
     <label class="small" for="tstart">투어 시작</label>
     <input type="time" id="tstart" style="width:130px">
     <button class="btn ghost" type="button" id="bell">종소리 켜기</button>
+    <button class="btn ghost" type="button" id="fs">전체화면 (F)</button>
     <button class="btn ghost" type="button" id="demo" hidden>연습: 예시 자료 넣기</button>
     <button class="btn ghost" type="button" id="wipe" hidden>연습: 모두 비우기</button>
     <span class="small" id="aerr" role="alert"></span>
@@ -195,7 +200,23 @@ function draw() {
   }
   main.replaceChildren(...parts);
 }
-async function tick() { try { data = await call('state'); } catch (e) {} draw(); drawTour(); }
+async function tick() { try { data = await call('state'); } catch (e) {} draw(); drawTour(); fit(); }
+// 화면 한 장에 맞추기: 넓이는 화면 가득, 높이가 넘치면 글자·칸을 함께 줄인다
+const stageEl = document.querySelector('.stage');
+document.documentElement.classList.add('fit');
+function fit() {
+  let k = 1;
+  for (let i = 0; i < 3; i++) { stageEl.style.zoom = 1; stageEl.style.width = innerWidth / k + 'px'; k = Math.max(.45, Math.min(1.6, innerHeight / stageEl.scrollHeight)); }
+  stageEl.style.width = innerWidth / k + 'px'; stageEl.style.zoom = k;
+}
+addEventListener('resize', fit);
+// 전체화면: 버튼, F 키, 화면 두 번 누르기
+const fsBtn = document.getElementById('fs');
+const toggleFs = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.().catch(() => {});
+fsBtn.addEventListener('click', toggleFs);
+stageEl.addEventListener('dblclick', toggleFs);
+addEventListener('keydown', (e) => { if ((e.key === 'f' || e.key === 'F') && !e.target.closest('input')) toggleFs(); });
+document.addEventListener('fullscreenchange', () => { fsBtn.textContent = document.fullscreenElement ? '전체화면 끄기 (F)' : '전체화면 (F)'; fit(); });
 
 // ---------- 조별 투어 보드 (1초마다) ----------
 const tourBox = document.getElementById('tour'), tstart = document.getElementById('tstart');
