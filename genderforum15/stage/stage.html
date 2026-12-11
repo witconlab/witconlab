@@ -14,10 +14,21 @@ html,body{height:100%;margin:0;background:#2e2878;overflow:hidden}
 #veil{position:absolute;inset:0;background:#f7ecfb;opacity:0;transition:opacity .8s}
 #stage.quiet #veil{opacity:.78}   /* 글이 많은 장면은 장식을 옅게 */
 #sc{position:absolute;inset:0}
-.in>*{animation:rise .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0) * .14s)}
+.in>*{animation:fadein .5s ease both}
+@keyframes fadein{from{opacity:0}}
+/* 장면마다 등장 효과를 바꿔 줌(--fx). 글 한 줄씩 차례로 */
+.in [style*="--d"]{animation:var(--fx,rise) .95s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(.2s + var(--d) * .16s)}
+@keyframes zoom{from{opacity:0;transform:scale(.55);filter:blur(12px)}to{opacity:1;transform:none;filter:none}}
+@keyframes left{from{opacity:0;transform:translateX(-140px)}to{opacity:1;transform:none}}
+@keyframes right{from{opacity:0;transform:translateX(140px)}to{opacity:1;transform:none}}
+@keyframes flip{from{opacity:0;transform:perspective(900px) rotateX(-85deg);transform-origin:50% 0}to{opacity:1;transform:none}}
+@keyframes drop{0%{opacity:0;transform:translateY(-110px)}65%{opacity:1;transform:translateY(12px)}100%{transform:none}}
+@keyframes swing{from{opacity:0;transform:rotate(-8deg) translateY(50px);transform-origin:0 100%}to{opacity:1;transform:none}}
+@keyframes focus{from{opacity:0;transform:scale(1.25);filter:blur(16px)}to{opacity:1;transform:none;filter:none}}
+#bg{transition:transform 1.8s cubic-bezier(.6,0,.2,1)}
 @keyframes rise{from{opacity:0;transform:translateY(34px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
 .out{animation:fade .45s ease forwards}
-@keyframes fade{to{opacity:0;transform:translateY(-14px)}}
+@keyframes fade{to{opacity:0;transform:scale(.96);filter:blur(6px)}}
 .L{position:absolute;left:110px;top:150px;width:900px}
 .C{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .t{font-size:calc(28px + 2pt);color:var(--purp);font-weight:800;letter-spacing:.06em}
@@ -144,6 +155,7 @@ const RESOL = ["전남·광주의 모든 젠더폭력 피해자가 상담부터 
   "청년·경력보유여성 대상 AI 직무교육을 상설화하고 공공 AI의 성별 편향 점검을 의무화하여 디지털 전환기의 역량 격차와 알고리즘 차별을 없앤다.",
   "생활권 내 성평등 거점 공간 조성과 명절 5대 실천원칙 보급, 가정 내 자원 절약 실천 등 성인지적 돌봄과 기후정의를 일상 정책에 반영한다.",
   "지역 여성운동사와 현장의 실천 경험을 체계적으로 채록·아카이빙하고 세대 간 연대를 강화하여 광주여성의 정체성을 확립하고 자긍심을 고취한다."];
+const FX = { wait: "focus", open1: "left", agenda1: "rise", thanks: "swing", title: "zoom", guest: "drop", speech: "zoom", photo: "focus", share: "right", lights: "zoom", top5: "drop", resol: "rise", agree: "zoom", nums: "flip", net: "swing", close: "focus" }; // 분과 발표는 왼쪽·오른쪽 번갈아
 const QUIET = new Set(["agenda1", "resol", "top5", "nums", "agree", "share"]);
 const d = (n, html) => html.replace(/^<(\w+)/, `<$1 style="--d:${n}"`);
 const nb = S => S.bungwa.length;
@@ -191,6 +203,10 @@ function countUp() {
 function show(S) {
   const c = S.scenes[S.scene];
   $("stage").classList.toggle("quiet", QUIET.has(c.id));
+  // 장면이 바뀔 때마다 배경 강줄기가 천천히 움직이고, 글 등장 효과도 바뀜
+  const k = S.scene;
+  $("bg").style.transform = `translate(${[0, -40, 30, -20, 45, -35][k % 6]}px, ${[0, 25, -20, 30, -15, 10][k % 6]}px) scale(${1 + [0, .05, .03, .07, .02, .06][k % 6]})`;
+  const fx = c.id === "bridge" ? (c.n % 2 ? "right" : "left") : FX[c.id] || ["rise", "left", "zoom", "right", "flip", "focus"][k % 6];
   // 분과 지점: 성과공유 구간에서만
   const bi = c.id === "bridge" ? c.n : c.id === "lights" ? nb(S) : -1;
   if (c.id === "bridge" || c.id === "share") points(nb(S), bi - 1, bi);
@@ -199,7 +215,7 @@ function show(S) {
   const old = $("sc"), html = VIEW[c.id] ? VIEW[c.id](S, c) : "";
   old.classList.add("out");
   setTimeout(() => {
-    old.className = "in"; old.innerHTML = html; countUp();
+    old.className = "in"; old.style.setProperty("--fx", fx); old.innerHTML = html; countUp();
     const v = $("vid");
     if (v) v.play().catch(() => { $("tap").hidden = false; document.body.onclick = () => { if ($("vid")) v.play(); if ($("tap")) $("tap").hidden = true; }; });
   }, cur.scene < 0 ? 0 : 450);
