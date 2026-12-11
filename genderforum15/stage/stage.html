@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>무대 스크린 · 광주젠더포럼</title><link rel="stylesheet" href="common.css">
+<title>무대 스크린 · 광주젠더포럼</title><link rel="stylesheet" href="common.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
 <style>
 /* 무대 메인 스크린: 관제에서 식순 장면을 넘기면 따라 바뀜. 1600x900 틀을 화면 크기에 맞춰 키움 */
 html,body{height:100%;margin:0;background:#2e2878;overflow:hidden}
@@ -85,9 +85,42 @@ iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .bars i.n{background:#c9a8dc}
 @keyframes grow{from{transform:scaleX(0)}}
 .pulse{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.06)}}
+/* ===== 영산강 이음 톤(12.11): 밤하늘 남색 · 보라→파랑 빛줄기 · 금색 강조 · 고운바탕 제목 ===== */
+:root{--night:#0b0d18;--night2:#141729;--ink2:#ecebf7;--muted2:#a3a3c2;--gj:#b49bff;--jn:#6fc3ff;--meet:#ffd48a;--line2:#272a47;--glass:rgba(20,23,41,.78)}
+html,body{background:var(--night)}
+#stage{background:var(--night);color:var(--ink2);font-family:"Noto Sans KR","Pretendard",sans-serif}
+#veil{background:var(--night)}#stage.quiet #veil{opacity:.55}
+.t{color:var(--muted2);font-weight:700;letter-spacing:.32em}
+.ttl,.nums b,.gmp .row b,.stamp{font-family:"Gowun Batang","Nanum Myeongjo","AppleMyungjo",serif!important;font-weight:700}
+.ttl{background:linear-gradient(100deg,#fff 0%,#ecebf7 45%,var(--meet) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px rgba(180,155,255,.35));letter-spacing:-.01em}
+.s,.res p,.res .sig,.gmp .m,.gmp .row span,.nums span,.join{color:var(--muted2)}
+.blue{color:var(--jn)!important}
+.who{background:transparent;border:2px solid var(--meet);color:var(--meet);font-weight:700}
+.items li{border-left-color:var(--line2);color:#6d6f96}.items li.on{border-color:var(--meet);color:var(--ink2);text-shadow:0 0 18px rgba(255,212,138,.35)}
+.join,.gmp,.nums div{background:var(--glass);border:1px solid var(--line2);box-shadow:0 0 40px rgba(111,195,255,.08);backdrop-filter:blur(6px)}
+.join b,.gmp .row b,.nums b,.live b{color:var(--meet)}
+.chips span{background:var(--glass);border:2px solid var(--gj);color:var(--ink2)}
+.chips span:nth-child(even){border-color:var(--jn)}
+.q{color:var(--ink2);border-left-color:var(--jn);font-family:"Gowun Batang",serif;font-weight:700}
+.live,.gmp .k,.res li b{color:var(--gj)}
+.top5 li{border-bottom-color:var(--line2);color:var(--ink2)}.top5 i{background:transparent;border:2px solid var(--meet);color:var(--meet)}
+.res h1{background:none;color:var(--ink2);-webkit-text-fill-color:currentColor}.res li{color:var(--ink2)}
+.gmp .big{color:var(--ink2)}.gmp .m .ok{color:#7ee0a6}.gmp .m .ng{color:#ff8a8a}
+.stamp{background:linear-gradient(90deg,var(--gj),var(--jn));color:var(--night)}.stamp.no{background:#4a4d73;color:var(--ink2)}
+.bars i{background:linear-gradient(90deg,var(--gj),var(--jn))}.bars i.n{background:#4a4d73}.bars p{color:var(--ink2)}
+/* 시그널: 강 위 지금 위치에서 물결이 계속 퍼지고, 장면이 바뀔 때 한 번 크게 번쩍 */
+.ring{fill:none;stroke:var(--jn);stroke-width:2.5;opacity:0;transform-box:fill-box;transform-origin:center;animation:ring 3.6s ease-out infinite}
+.ring.once{stroke:var(--meet);stroke-width:4;animation:ring1 1.8s ease-out both}
+@keyframes ring{0%{transform:scale(.3);opacity:.9}100%{transform:scale(5);opacity:0}}
+@keyframes ring1{0%{transform:scale(.2);opacity:1}100%{transform:scale(11);opacity:0}}
+.head{fill:#fff;filter:url(#glow);animation:hb 1.8s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes hb{50%{transform:scale(1.5)}}
+/* 제목 글자 위로 빛이 한 번 훑고 지나감 */
+.in .ttl{background-size:250% 100%;animation-name:var(--fx,rise),sheen;animation-duration:.95s,2.6s;animation-delay:calc(.2s + var(--d,0) * .16s),1s;animation-fill-mode:both,both}
+@keyframes sheen{from{background-position:100% 0}to{background-position:0 0}}
 /* 휴대폰(가로 760px 이하): 한 줄로 쌓고 스크롤 */
 @media (max-width:760px){
-html,body{height:auto;overflow:auto;background:var(--bg)}body#cursorhide{cursor:auto}
+html,body{height:auto;overflow:auto;background:var(--night)}body#cursorhide{cursor:auto}
 #stage{position:relative;left:auto;top:auto;width:100%;height:auto;min-height:100vh;transform:none!important}
 #sc{position:relative;inset:auto;min-height:100vh;padding:28px 18px 40px;display:flex;flex-direction:column;justify-content:center}
 .L,.C,.res{position:relative!important;inset:auto!important;width:auto!important;padding:0!important}
@@ -112,15 +145,20 @@ video,iframe{min-height:100vh}.tap{font-size:calc(13px + 2pt)}
     <defs>
       <radialGradient id="gb"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#7fd0f5"/><stop offset="1" stop-color="#3fb0ea" stop-opacity=".1"/></radialGradient>
       <radialGradient id="gy"><stop offset="0" stop-color="#fffbe8"/><stop offset=".25" stop-color="#f8cf62"/><stop offset="1" stop-color="#f5b935" stop-opacity=".1"/></radialGradient>
+      <linearGradient id="rv" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b49bff"/><stop offset="1" stop-color="#6fc3ff"/></linearGradient>
+      <radialGradient id="night" cx=".58" cy=".5" r=".75"><stop offset="0" stop-color="#1a1f3d"/><stop offset="1" stop-color="#0b0d18"/></radialGradient>
+      <filter id="rglow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
       <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
       <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
     </defs>
-    <g fill="none" stroke="#c9a8dc" stroke-width="3" stroke-linecap="round">
+    <rect width="1600" height="900" fill="url(#night)"/>
+    <g fill="none" stroke="#2f3363" stroke-width="2.5" stroke-linecap="round">
       <path class="draw" d="M1560 -20 C1450 60 1330 140 1260 230 C1200 300 1250 360 1215 430 C1180 500 1300 560 1290 640 C1280 720 1380 760 1620 790"/>
       <path class="draw" style="animation-delay:.3s" d="M-20 700 C80 640 120 600 200 620 C290 640 300 560 380 570 C450 578 470 660 560 650 C640 640 700 700 760 930"/>
     </g>
-    <path id="river" class="draw" d="M1480 -30 C1400 60 1240 120 1215 210 C1190 300 1290 330 1240 430 C1185 540 1130 600 1020 650 C900 705 760 720 640 700 C540 684 470 640 380 660 C300 680 250 760 230 930" fill="none" stroke="#352a8a" stroke-width="34" stroke-linecap="round"/>
-    <use href="#river" class="flow" stroke="#9fd8ff" stroke-width="10" filter="url(#glow)" opacity=".9" style="animation-delay:2.4s"/>
+    <path id="river" class="draw" d="M1480 -30 C1400 60 1240 120 1215 210 C1190 300 1290 330 1240 430 C1185 540 1130 600 1020 650 C900 705 760 720 640 700 C540 684 470 640 380 660 C300 680 250 760 230 930" fill="none" stroke="url(#rv)" stroke-width="7" filter="url(#rglow)" stroke-linecap="round"/>
+    <use href="#river" class="flow" stroke="#fff" stroke-width="5" filter="url(#glow)" opacity=".85" style="animation-delay:2.4s"/>
+    <g id="sig"></g>
     <g id="stars"></g>
     <g id="pts" class="pts"></g>
   </svg>
@@ -147,7 +185,7 @@ function points(n, upto, cur) { // upto까지 불 켜짐, cur는 지금 발표 �
   $("pts").innerHTML = Array.from({ length: n }, (_, i) => {
     const p = spot(i, n), on = i <= upto;
     if (i === cur) return star(p.x, p.y, 70, "gy", "burst");
-    return `<circle cx="${p.x}" cy="${p.y}" r="${on ? 15 : 11}" fill="${on ? "#f5b935" : "#fff"}" stroke="#352a8a" stroke-width="4"/>`;
+    return `<circle cx="${p.x}" cy="${p.y}" r="${on ? 15 : 11}" fill="${on ? "#ffd48a" : "#141729"}" stroke="${on ? "#ffd48a" : "#6fc3ff"}" stroke-width="3"/>`;
   }).join("");
 }
 const RESOL = ["전남·광주의 모든 젠더폭력 피해자가 상담부터 자립까지 끊김 없이 지원받도록 지역 간 지원 인프라 격차와 제도적 사각지대를 없앤다.",
@@ -207,6 +245,8 @@ function show(S) {
   // 장면이 바뀔 때마다 배경 강줄기가 천천히 움직이고, 글 등장 효과도 바뀜
   const k = S.scene;
   $("bg").style.transform = `translate(${[0, -40, 30, -20, 45, -35][k % 6]}px, ${[0, 25, -20, 30, -15, 10][k % 6]}px) scale(${1 + [0, .05, .03, .07, .02, .06][k % 6]})`;
+  const sp = river.getPointAtLength(LEN * (0.06 + 0.88 * S.scene / Math.max(1, S.scenes.length - 1)));
+  $("sig").innerHTML = `<g transform="translate(${sp.x} ${sp.y})"><circle class="ring once" r="40"/><circle class="ring" r="40"/><circle class="ring" r="40" style="animation-delay:1.2s"/><circle class="ring" r="40" style="animation-delay:2.4s"/><circle class="head" r="11"/></g>`;
   const fx = c.id === "bridge" ? (c.n % 2 ? "right" : "left") : FX[c.id] || ["rise", "left", "zoom", "right", "flip", "focus"][k % 6];
   // 분과 지점: 성과공유 구간에서만
   const bi = c.id === "bridge" ? c.n : c.id === "lights" ? nb(S) : -1;
