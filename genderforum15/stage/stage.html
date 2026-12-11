@@ -230,12 +230,12 @@ else fetch("state.json", { cache: "no-store" }).then(r => r.json()).then(S0 => {
   let at = Math.max(0, steps.findIndex(([i]) => i === (parseInt(location.hash.slice(1), 10) || 1) - 1));
   const go = k => { at = Math.min(steps.length - 1, Math.max(0, k)); [S.scene, S.sub] = steps[at]; history.replaceState(null, "", "#" + (S.scene + 1)); onS({ data: JSON.stringify(S) }); };
   addEventListener("keydown", e => {
-    if (["ArrowRight", " ", "PageDown", "Enter"].includes(e.key)) { e.preventDefault(); go(at + 1); }
-    if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); go(at - 1); }
+    if (["ArrowRight", "ArrowDown", " ", "PageDown", "Enter", "."].includes(e.key)) { e.preventDefault(); go(at + 1); }
+    if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); go(at - 1); }
     if (e.key === "Home") go(0);
     if (e.key === "f") document.documentElement.requestFullscreen?.();
   });
-  addEventListener("click", e => { if (!$("vid")) go(at + (e.clientX < innerWidth / 4 ? -1 : 1)); }); // 왼쪽 4분의 1을 누르면 뒤로
+  addEventListener("click", e => go(at + (e.clientX < innerWidth / 4 ? -1 : 1))); // 영상 장면에서도 넘어가게 // 왼쪽 4분의 1을 누르면 뒤로
   go(at);
 });
 </script></body></html>
