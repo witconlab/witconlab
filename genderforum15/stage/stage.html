@@ -1,0 +1,241 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>무대 스크린 · 광주젠더포럼</title><link rel="stylesheet" href="common.css">
+<style>
+/* 무대 메인 스크린: 관제에서 식순 장면을 넘기면 따라 바뀜. 1600x900 틀을 화면 크기에 맞춰 키움 */
+html,body{height:100%;margin:0;background:#2e2878;overflow:hidden}
+#stage{width:1600px;height:900px;position:absolute;left:50%;top:50%;transform-origin:center;background:var(--bg);color:var(--ink);overflow:hidden}
+#bg{position:absolute;inset:0}
+.flow{stroke-dasharray:120 1800;animation:flow 7s linear infinite}
+@keyframes flow{from{stroke-dashoffset:1920}to{stroke-dashoffset:0}}
+.draw{stroke-dasharray:3000;stroke-dashoffset:3000;animation:draw 2.4s cubic-bezier(.6,0,.2,1) forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.star{transform-box:fill-box;transform-origin:center;animation:tw 3.2s ease-in-out infinite}
+@keyframes tw{0%,100%{transform:scale(.86) rotate(0);opacity:.85}50%{transform:scale(1.08) rotate(14deg);opacity:1}}
+#veil{position:absolute;inset:0;background:#f7ecfb;opacity:0;transition:opacity .8s}
+#stage.quiet #veil{opacity:.78}   /* 글이 많은 장면은 장식을 옅게 */
+#sc{position:absolute;inset:0}
+.in>*{animation:rise .9s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d,0) * .14s)}
+@keyframes rise{from{opacity:0;transform:translateY(34px);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.out{animation:fade .45s ease forwards}
+@keyframes fade{to{opacity:0;transform:translateY(-14px)}}
+.L{position:absolute;left:110px;top:150px;width:900px}
+.C{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.t{font-size:calc(28px + 2pt);color:var(--purp);font-weight:800;letter-spacing:.06em}
+.ttl{font-family:"GFTitle",sans-serif;font-weight:400;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.h1{font-size:calc(86px + 2pt);margin-top:14px}.hx{font-size:calc(132px + 2pt)}.h2{font-size:calc(60px + 2pt);margin-top:10px}
+.s{font-size:calc(32px + 2pt);color:#5a5290;margin-top:22px}
+.who{display:inline-block;margin-top:30px;background:var(--navy);color:#fff;border-radius:999px;padding:8px 26px;font-size:calc(28px + 2pt);font-weight:800}
+.blue{color:#1d8fcc}
+.items{margin-top:34px;list-style:none;padding:0}
+.items li{font-size:calc(36px + 2pt);font-weight:800;padding:14px 0 14px 26px;border-left:8px solid #2e287822;color:#8a83b8;transition:all .5s}
+.items li.on{border-color:var(--gold);color:var(--ink);transform:translateX(12px)}
+.lower{position:absolute;left:110px;bottom:120px;background:var(--navy);color:#fff;border-left:12px solid var(--gold);border-radius:0 22px 22px 0;padding:24px 46px;animation:slide .7s cubic-bezier(.2,.7,.2,1) both}
+.lower small{display:block;font-size:calc(26px + 2pt);color:var(--gold);font-weight:800}.lower b{font-size:calc(56px + 2pt)}
+@keyframes slide{from{opacity:0;transform:translateX(-80px)}to{opacity:1;transform:none}}
+.join{position:absolute;right:70px;top:60px;background:#fffffff0;border-radius:22px;padding:16px 26px;text-align:right;font-size:calc(22px + 2pt);color:#5a5290;box-shadow:0 8px 30px #2e287822}
+.join b{display:block;font-size:calc(34px + 2pt);color:var(--navy)}
+.chips{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+.chips span{background:#fff;border:3px solid var(--navy);color:var(--navy);border-radius:999px;padding:6px 20px;font-size:calc(26px + 2pt);font-weight:800}
+.q{font-size:calc(36px + 2pt);font-weight:800;color:var(--ink);margin-top:26px;border-left:8px solid var(--blue);padding-left:22px}
+.live{margin-top:26px;font-size:calc(28px + 2pt);color:var(--purp);font-weight:800}
+.live b{font-size:calc(44px + 2pt);color:var(--navy)}
+.pts circle{transition:all .6s}
+.burst{transform-box:fill-box;transform-origin:center;animation:burst 1.6s cubic-bezier(.2,.7,.2,1) both,tw 3.2s 1.6s ease-in-out infinite}
+@keyframes burst{0%{transform:scale(0) rotate(-90deg);opacity:0}60%{transform:scale(1.35) rotate(10deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+.top5{list-style:none;padding:0;margin-top:30px}
+.top5 li{display:flex;gap:26px;align-items:center;font-size:calc(40px + 2pt);font-weight:800;padding:14px 0;border-bottom:2px solid #2e28781a}
+.top5 i{font-style:normal;flex:none;width:62px;height:62px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:calc(32px + 2pt)}
+.res{position:absolute;left:130px;right:130px;top:56px}
+.res h1{font-size:calc(46px + 2pt);text-align:center;margin:6px 0 20px}
+.res p{font-size:calc(23px + 2pt);color:#5a5290;margin:0 0 16px}
+.res ul{list-style:none;padding:0;margin:0}
+.res li{font-size:calc(25px + 2pt);margin:0 0 12px;padding-left:74px;text-indent:-74px}
+.res li b{color:var(--purp)}
+.res .sig{text-align:right;font-size:calc(23px + 2pt);color:#5a5290}
+.nums{display:grid;grid-template-columns:repeat(5,1fr);gap:24px;margin-top:40px;width:1360px}
+.nums div{background:#fff;border-radius:24px;padding:34px 10px;text-align:center;box-shadow:0 8px 30px #2e287822}
+.nums b{display:block;font-family:"GFTitle",sans-serif;font-weight:400;font-size:calc(84px + 2pt);color:var(--navy)}
+.nums span{font-size:calc(28px + 2pt);color:#5a5290}
+video{position:absolute;inset:0;width:100%;height:100%;background:#000;object-fit:contain}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.tap{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);background:#000a;color:#fff;padding:10px 22px;border-radius:999px;font-size:calc(20px + 2pt)}
+#cursorhide{cursor:none}
+.gmp{position:absolute;right:90px;top:170px;width:520px;background:#fff;border-radius:28px;padding:34px 38px;box-shadow:0 12px 40px #2e287830;text-align:center}
+.gmp .k{font-size:calc(24px + 2pt);color:var(--purp);font-weight:800}
+.gmp .row{display:flex;justify-content:space-around;margin:18px 0 6px}
+.gmp .row b{display:block;font-family:"GFTitle",sans-serif;font-weight:400;font-size:calc(64px + 2pt);color:var(--navy)}
+.gmp .row span{font-size:calc(22px + 2pt);color:#5a5290}
+.gmp .m{font-size:calc(21px + 2pt);color:#5a5290;margin-top:10px}.gmp .m .ok{color:var(--green)}.gmp .m .ng{color:#c33}
+.gmp .big{font-size:calc(29px + 2pt);font-weight:800;margin-top:12px}
+.stamp{display:inline-block;margin-top:14px;font-family:"GFTitle",sans-serif;font-size:calc(72px + 2pt);color:#fff;background:var(--grad);border-radius:20px;padding:6px 34px;animation:stamp .7s cubic-bezier(.2,.7,.2,1.4) both .3s}
+.stamp.no{background:#8a83b8}
+@keyframes stamp{from{transform:scale(2.4) rotate(-8deg);opacity:0}to{transform:none;opacity:1}}
+.bars{margin-top:20px;text-align:left}
+.bars p{font-size:calc(26px + 2pt);font-weight:800;margin:12px 0 6px;display:flex;justify-content:space-between}
+.bars i{display:block;height:26px;border-radius:13px;background:var(--grad);animation:grow 1.4s cubic-bezier(.2,.7,.2,1) both .2s;transform-origin:left}
+.bars i.n{background:#c9a8dc}
+@keyframes grow{from{transform:scaleX(0)}}
+.pulse{animation:pulse 1.4s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.06)}}
+/* 휴대폰(가로 760px 이하): 한 줄로 쌓고 스크롤 */
+@media (max-width:760px){
+html,body{height:auto;overflow:auto;background:var(--bg)}body#cursorhide{cursor:auto}
+#stage{position:relative;left:auto;top:auto;width:100%;height:auto;min-height:100vh;transform:none!important}
+#sc{position:relative;inset:auto;min-height:100vh;padding:28px 18px 40px;display:flex;flex-direction:column;justify-content:center}
+.L,.C,.res{position:relative!important;inset:auto!important;width:auto!important;padding:0!important}
+.t{font-size:calc(13px + 2pt)}.h1{font-size:calc(30px + 2pt)}.hx{font-size:calc(38px + 2pt)!important}.h2{font-size:calc(26px + 2pt)}.s{font-size:calc(15px + 2pt);margin-top:12px}
+.who{font-size:calc(14px + 2pt)!important;margin-top:16px;padding:6px 16px}
+.items{margin-top:16px}.items li{font-size:calc(16px + 2pt);padding:8px 0 8px 14px;border-left-width:5px}.items li.on{transform:translateX(6px)}
+.lower{position:relative;left:auto;bottom:auto;margin-top:24px;padding:14px 20px;border-left-width:8px}.lower small{font-size:calc(13px + 2pt)}.lower b{font-size:calc(24px + 2pt)}
+.join{position:relative;right:auto;top:auto;margin-top:24px;text-align:left;font-size:calc(13px + 2pt);padding:12px 16px;border-radius:14px}.join b{font-size:calc(17px + 2pt)}
+.chips{gap:6px;margin-top:16px}.chips span{font-size:calc(13px + 2pt);padding:4px 12px;border-width:2px}
+.q{font-size:calc(17px + 2pt);margin-top:14px;border-left-width:5px;padding-left:12px}.live{font-size:calc(14px + 2pt);margin-top:14px}.live b{font-size:calc(22px + 2pt)}
+.top5{margin-top:14px}.top5 li{font-size:calc(17px + 2pt);gap:12px;padding:8px 0}.top5 i{width:34px;height:34px;font-size:calc(15px + 2pt)}
+.res h1{font-size:calc(22px + 2pt);margin:4px 0 12px}.res p,.res .sig{font-size:calc(14px + 2pt)}.res li{font-size:calc(15px + 2pt);padding-left:52px;text-indent:-52px}
+.nums{grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px;width:100%}.nums div{padding:16px 6px;border-radius:14px}.nums b{font-size:calc(34px + 2pt)}.nums span{font-size:calc(13px + 2pt)}
+.gmp{position:relative;right:auto;top:auto;width:auto;margin-top:22px;padding:20px 18px;border-radius:18px}
+.gmp .k{font-size:calc(14px + 2pt)}.gmp .row b{font-size:calc(34px + 2pt)}.gmp .row span,.gmp .m{font-size:calc(13px + 2pt)}.gmp .big{font-size:calc(17px + 2pt)}
+.stamp{font-size:calc(36px + 2pt);padding:4px 22px;border-radius:14px}.bars p{font-size:calc(15px + 2pt)}.bars i{height:16px}
+video,iframe{min-height:100vh}.tap{font-size:calc(13px + 2pt)}
+}
+</style></head><body id="cursorhide">
+<div id="stage">
+  <svg id="bg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+    <defs>
+      <radialGradient id="gb"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#7fd0f5"/><stop offset="1" stop-color="#3fb0ea" stop-opacity=".1"/></radialGradient>
+      <radialGradient id="gy"><stop offset="0" stop-color="#fffbe8"/><stop offset=".25" stop-color="#f8cf62"/><stop offset="1" stop-color="#f5b935" stop-opacity=".1"/></radialGradient>
+      <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+      <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+    </defs>
+    <g fill="none" stroke="#c9a8dc" stroke-width="3" stroke-linecap="round">
+      <path class="draw" d="M1560 -20 C1450 60 1330 140 1260 230 C1200 300 1250 360 1215 430 C1180 500 1300 560 1290 640 C1280 720 1380 760 1620 790"/>
+      <path class="draw" style="animation-delay:.3s" d="M-20 700 C80 640 120 600 200 620 C290 640 300 560 380 570 C450 578 470 660 560 650 C640 640 700 700 760 930"/>
+    </g>
+    <path id="river" class="draw" d="M1480 -30 C1400 60 1240 120 1215 210 C1190 300 1290 330 1240 430 C1185 540 1130 600 1020 650 C900 705 760 720 640 700 C540 684 470 640 380 660 C300 680 250 760 230 930" fill="none" stroke="#352a8a" stroke-width="34" stroke-linecap="round"/>
+    <use href="#river" class="flow" stroke="#9fd8ff" stroke-width="10" filter="url(#glow)" opacity=".9" style="animation-delay:2.4s"/>
+    <g id="stars"></g>
+    <g id="pts" class="pts"></g>
+  </svg>
+  <div id="veil"></div>
+  <div id="sc"></div>
+</div>
+<script src="live.js"></script>
+<script>
+const $ = id => document.getElementById(id), NS = "http://www.w3.org/2000/svg";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// 화면 크기에 맞춰 1600x900 틀을 키움
+const fit = () => { const k = Math.min(innerWidth / 1600, innerHeight / 900); $("stage").style.transform = `translate(-50%,-50%) scale(${k})`; };
+addEventListener("resize", fit); fit();
+// 포스터의 꽃 모양 별
+const star = (cx, cy, R, g, cls = "star", delay = 0) => {
+  const pts = n => Array.from({ length: 16 }, (_, i) => { const a = Math.PI * i / 8 + (n ? Math.PI / 8 : 0), r = i % 2 ? R * (n ? .5 : .34) * (n ? .62 : 1) : R * (n ? .62 : 1); return `${cx + r * Math.sin(a)},${cy - r * Math.cos(a)}`; }).join(" ");
+  return `<g class="${cls}" style="animation-delay:${delay}s" filter="url(#soft)"><polygon points="${pts(0)}" fill="url(#${g})"/><polygon points="${pts(1)}" fill="url(#${g})" opacity=".8"/></g>`;
+};
+$("stars").innerHTML = star(1235, 250, 95, "gb", "star", 0) + star(660, 700, 90, "gy", "star", 1.1) + star(120, 120, 70, "gb", "star", .6) + star(470, 60, 60, "gy", "star", 1.8);
+// 강줄기 위 분과 지점(8곳): 위(담양 쪽)에서 아래로
+const river = $("river"), LEN = river.getTotalLength();
+const spot = (i, n) => river.getPointAtLength(LEN * (0.1 + 0.8 * i / Math.max(1, n - 1)));
+function points(n, upto, cur) { // upto까지 불 켜짐, cur는 지금 발표 중(큰 별)
+  $("pts").innerHTML = Array.from({ length: n }, (_, i) => {
+    const p = spot(i, n), on = i <= upto;
+    if (i === cur) return star(p.x, p.y, 70, "gy", "burst");
+    return `<circle cx="${p.x}" cy="${p.y}" r="${on ? 15 : 11}" fill="${on ? "#f5b935" : "#fff"}" stroke="#352a8a" stroke-width="4"/>`;
+  }).join("");
+}
+const RESOL = ["전남·광주의 모든 젠더폭력 피해자가 상담부터 자립까지 끊김 없이 지원받도록 지역 간 지원 인프라 격차와 제도적 사각지대를 없앤다.",
+  "주민자치회를 비롯한 지역 의사결정 기구의 여성 대표성을 확대하고, 현장의 전문성이 반영되는 민·관·정 상시 거버넌스를 구성·운영하며 이를 정책에 반영한다.",
+  "청년·경력보유여성 대상 AI 직무교육을 상설화하고 공공 AI의 성별 편향 점검을 의무화하여 디지털 전환기의 역량 격차와 알고리즘 차별을 없앤다.",
+  "생활권 내 성평등 거점 공간 조성과 명절 5대 실천원칙 보급, 가정 내 자원 절약 실천 등 성인지적 돌봄과 기후정의를 일상 정책에 반영한다.",
+  "지역 여성운동사와 현장의 실천 경험을 체계적으로 채록·아카이빙하고 세대 간 연대를 강화하여 광주여성의 정체성을 확립하고 자긍심을 고취한다."];
+const QUIET = new Set(["agenda1", "resol", "top5", "nums", "agree", "share"]);
+const d = (n, html) => html.replace(/^<(\w+)/, `<$1 style="--d:${n}"`);
+const nb = S => S.bungwa.length;
+const cheers = S => S.counts.slice(0, nb(S)).reduce((a, b) => a + b, 0);
+const joinBox = S => !S.join ? "" : `<div class="join">휴대폰으로 참여<b>${esc(S.join.replace("http://", ""))}</b>또는 테이블의 QR</div>`;
+
+const VIEW = {
+  wait: S => `<div class="L" style="top:170px">${d(0, `<p class="t">제15회 정기총회 및 성과공유회</p>`)}${d(1, `<p class="s blue" style="font-weight:800;margin-top:10px">다양한 의제를 잇고, 함께 여는 성평등한 미래</p>`)}${d(2, `<h1 class="ttl hx">광주젠더포럼</h1>`)}${d(3, `<p class="s">2026. 12. 15.(화) 16:00 – 18:00 · L7 충장 바이 롯데호텔</p>`)}</div>${joinBox(S)}`,
+  open1: (S, c) => `<div class="L" style="top:210px">${d(0, `<p class="t">1부 · 정기총회</p>`)}${d(1, `<h1 class="ttl h1">개회선언 · 인사말씀</h1>`)}${d(2, `<span class="who">${esc(c.who)}</span>`)}</div>`,
+  agenda1: (S, c) => `<div class="L" style="top:130px;width:820px">${d(0, `<p class="t">1부 · 제15차 정기총회</p>`)}${d(1, `<h1 class="ttl h2">성원보고 · 안건 의결</h1>`)}${d(2, `<ul class="items">${c.items.map((x, i) => `<li class="${i === S.sub ? "on" : ""}">${esc(x)}</li>`).join("")}</ul>`)}${d(3, `<span class="who" style="font-size:calc(24px + 2pt)">진행 ${esc(c.who)}</span>`)}</div><div id="gmp">${gmp(S)}</div>`,
+  thanks: () => `<div class="L" style="top:230px">${d(0, `<p class="t">1부 · 정기총회</p>`)}${d(1, `<h1 class="ttl h1">감사패 전달<br>임원진 소개</h1>`)}</div>`,
+  video: () => `<video id="vid" src="/intro.mp4" autoplay playsinline></video><p class="tap" id="tap" hidden>화면을 한 번 누르면 소리와 함께 재생됩니다</p>`,
+  title: () => `<div class="C">${d(0, `<p class="t">2부</p>`)}${d(1, `<h1 class="ttl hx">성과공유회</h1>`)}${d(2, `<p class="s">다양한 의제를 잇고, 함께 여는 성평등한 미래</p>`)}</div>`,
+  guest: (S, c) => `<div class="L" style="top:150px">${d(0, `<p class="t">2부 · 성과공유회</p>`)}${d(1, `<h1 class="ttl h2">주요 내·외빈 소개</h1>`)}</div>${lower(c.items[S.sub])}`,
+  speech: () => `<div class="C">${d(0, `<p class="t">2부 · 성과공유회</p>`)}${d(1, `<h1 class="ttl hx">축사</h1>`)}</div>`,
+  photo: () => `<div class="C" style="justify-content:flex-start;padding-top:150px">${d(0, `<p class="t">광주젠더포럼 제15회 정기총회 및 성과공유회</p>`)}${d(1, `<h1 class="ttl hx" style="font-size:calc(118px + 2pt)">잇고, 함께 열다</h1>`)}${d(2, `<p class="s">2026. 12. 15. · L7 충장 바이 롯데호텔</p>`)}</div>`,
+  share: S => `<div class="L" style="top:130px;width:1000px">${d(0, `<p class="t">분과별 성과공유 · ${nb(S)}개 분과</p>`)}${d(1, `<h1 class="ttl h1">발표마다 응원을<br>보내 주세요</h1>`)}${d(2, `<p class="s">휴대폰에서 하트와 한 줄 응원(40자)을 보낼 수 있어요.<br>마음에 닿는 정책 제안에는 ‘공감’을 눌러 주세요.</p>`)}${d(3, `<div class="chips">${S.bungwa.map(b => `<span>${esc(b)}</span>`).join("")}</div>`)}</div>${joinBox(S)}`,
+  bridge: (S, c) => `<div class="L" style="top:110px;width:880px">${d(0, `<p class="t">분과별 성과공유 · ${c.n + 1} / ${nb(S)}</p>`)}${d(1, `<h1 class="ttl h1">${esc(c.b)} 분과</h1>`)}${d(2, `<p class="q">${esc(c.q)}</p>`)}${d(3, `<span class="who" style="font-size:calc(24px + 2pt)">분과장 ${esc(c.lead)} · 회원 ${c.m}명</span>`)}${d(4, `<p class="live">♥ 한 줄 응원 <b id="lc">${S.counts[c.board]}</b>개</p>`)}</div>`,
+  lights: S => `<div class="L" style="top:150px">${d(0, `<p class="t">분과별 성과공유</p>`)}${d(1, `<h1 class="ttl h1">${nb(S)}개 분과의 불빛이<br>모두 켜졌습니다</h1>`)}${d(2, `<p class="live">함께 보낸 한 줄 응원 <b id="lc">${cheers(S)}</b>개</p>`)}</div>`,
+  top5: S => `<div class="L" style="top:110px;width:1000px">${d(0, `<p class="t">여러분의 공감으로 정한 토크쇼 의제</p>`)}${d(1, `<h1 class="ttl h2">여성정책토크쇼</h1>`)}<ol class="top5">${S.talk.map((x, i) => d(i + 2, `<li><i>${i + 1}</i>${esc(x)}</li>`)).join("")}</ol></div>`,
+  talk: () => `<iframe src="/main.html" title="토크쇼 화면"></iframe>`,
+  resol: () => `<div class="res">${d(0, `<p class="t" style="text-align:center">결의안</p>`)}${d(1, `<h1 class="ttl">2026 전남·광주 성평등 정책 실현을 위한 공동 결의문</h1>`)}${d(2, `<p>우리는 통합특별시의 새로운 도약 앞에서, 성평등이 지역 발전과 시민 일상의 핵심 가치임을 확인한다. 이에 현장의 목소리와 분과 논의를 모아 전남·광주 전역에 실질적인 성평등 정책이 뿌리내리도록 다음과 같이 결의한다.</p>`)}<ul>${RESOL.map((x, i) => d(i + 3, `<li><b>하나.</b>&nbsp; ${x}</li>`)).join("")}</ul>${d(9, `<p class="sig">2026년 12월 15일 · 광주젠더포럼 회원 일동</p>`)}</div>`,
+  agree: S => `<div class="C">${d(0, `<p class="t">공동 결의문</p>`)}${d(1, `<h1 class="ttl hx" style="font-size:calc(110px + 2pt)">동의해 주세요</h1>`)}${d(2, `<p class="s">휴대폰에서 ‘동의하기’를 눌러 주세요 · 1분 동안 받습니다</p>`)}</div>${joinBox(S)}`,
+  nums: S => `<div class="C">${d(0, `<p class="t">오늘 우리가 함께 만든 숫자</p>`)}${d(1, `<h1 class="ttl h2">잇고, 함께 열다</h1>`)}${d(2, `<div class="nums"><div><b data-n="${nb(S)}">0</b><span>분과 발표</span></div><div><b data-n="${cheers(S)}">0</b><span>한 줄 응원</span></div><div><b data-n="${S.hearts}">0</b><span>공감 ♥</span></div><div><b data-n="${S.counts.slice(nb(S)).reduce((a, b) => a + b, 0)}">0</b><span>토크쇼 질문·의견</span></div><div><b data-n="323">0</b><span>포럼 회원</span></div></div>`)}</div>`,
+  net: () => `<div class="L" style="top:200px">${d(0, `<p class="t">3부</p>`)}${d(1, `<h1 class="ttl h1">분과별·협력<br>네트워킹</h1>`)}${d(2, `<p class="s">지금 앉으신 테이블에서 2027년을 함께 이야기해 주세요</p>`)}</div>`,
+  close: () => `<div class="C">${d(0, `<h1 class="ttl hx">고맙습니다</h1>`)}${d(1, `<p class="s">2027년에도 함께 잇겠습니다 · 광주젠더포럼</p>`)}</div>`,
+};
+function gmp(S) { // 총회 오른쪽 판: 성원(재적·출석) + 안건마다 찬반 표결(진행 중엔 참여 수만, 마감 뒤 결과)
+  const g = S.gm, it = g.items[S.sub];
+  const quo = it.q ? `<div class="row"><div><b>${g.members}</b><span>재적</span></div><div><b>${g.present || "—"}</b><span>출석(위임 포함)</span></div></div><p class="m">개회 기준 재적 4분의 1 · ${g.quorum}명${g.present ? ` · <b class="${g.ok ? "ok" : "ng"}">${g.ok ? "성원" : "미달"}</b>` : ""}</p>` : "";
+  if (it.open) return `<div class="gmp"><p class="k">${it.q ? "성원보고 · " : ""}표결 중</p>${quo}<p class="big">휴대폰에서<br>찬성 · 반대를 눌러 주세요</p><div class="row pulse"><div><b>${it.total}</b><span>명 참여</span></div></div><p class="m">회원만 · 한 사람 한 번</p></div>`;
+  if (!it.done) return `<div class="gmp in"><p class="k">${it.q ? "성원보고" : "표결 안건"}</p>${quo}<p class="big">${esc(it.name.split(" · ")[1] || it.name)}</p><p class="m">찬반 표결 · 출석 과반수 찬성으로 의결</p></div>`;
+  const w = n => it.total ? Math.max(2, Math.round(100 * n / it.total)) : 0;
+  return `<div class="gmp in"><p class="k">${it.q ? "성원보고 · " : ""}표결 결과</p>${quo}<div class="bars"><p><span>찬성</span><span>${it.yes}</span></p><i style="width:${w(it.yes)}%"></i><p><span>반대</span><span>${it.no}</span></p><i class="n" style="width:${w(it.no)}%"></i></div><p class="m">가결 기준 ${it.need}표 (출석 ${g.present || it.total}명의 과반수)</p><span class="stamp${it.passed ? "" : " no"}">${it.passed ? "가결" : "부결"}</span></div>`;
+}
+const lower = name => `<div class="lower" id="low"><small>내빈 소개</small><b>${esc(name || "")}</b></div>`;
+
+let cur = { scene: -1, sub: -1 }, lastGm = "";
+function countUp() {
+  document.querySelectorAll("[data-n]").forEach(el => {
+    const to = +el.dataset.n, t0 = performance.now(), dur = 1800;
+    const step = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(to * e).toLocaleString("ko-KR"); if (k < 1) requestAnimationFrame(step); };
+    setTimeout(() => requestAnimationFrame(step), 500);
+  });
+}
+function show(S) {
+  const c = S.scenes[S.scene];
+  $("stage").classList.toggle("quiet", QUIET.has(c.id));
+  // 분과 지점: 성과공유 구간에서만
+  const bi = c.id === "bridge" ? c.n : c.id === "lights" ? nb(S) : -1;
+  if (c.id === "bridge" || c.id === "share") points(nb(S), bi - 1, bi);
+  else if (c.id === "lights") { $("pts").innerHTML = ""; for (let i = 0; i < nb(S); i++) setTimeout(() => points(nb(S), i, -1), 300 + i * 260); }
+  else $("pts").innerHTML = "";
+  const old = $("sc"), html = VIEW[c.id] ? VIEW[c.id](S, c) : "";
+  old.classList.add("out");
+  setTimeout(() => {
+    old.className = "in"; old.innerHTML = html; countUp();
+    const v = $("vid");
+    if (v) v.play().catch(() => { $("tap").hidden = false; document.body.onclick = () => { v.play(); $("tap").hidden = true; }; });
+  }, cur.scene < 0 ? 0 : 450);
+}
+// 혼자 넘기기(서버 없이): ?solo 또는 깃허브 페이지에서 열면 state.json 장면을 → · 스페이스 · 클릭으로 넘김
+const SOLO = /[?&]solo/.test(location.search) || location.hostname.endsWith("github.io");
+const onS = e => {
+  const S = JSON.parse(e.data), c = S.scenes[S.scene];
+  if (S.scene !== cur.scene) show(S);
+  else if (S.sub !== cur.sub) { // 같은 장면 안에서 호명·안건만 넘김
+    if (c.id === "guest") { const l = $("low"); if (l) l.outerHTML = lower(c.items[S.sub]); }
+    if (c.id === "agenda1") { document.querySelectorAll(".items li").forEach((li, i) => li.classList.toggle("on", i === S.sub)); lastGm = gmp(S); const p = $("gmp"); if (p) p.innerHTML = lastGm; }
+  } else if (c.id === "agenda1") { // 출석·표 수가 바뀌면 오른쪽 판만
+    const h = gmp(S), p = $("gmp"); if (p && h !== lastGm) { p.innerHTML = h; lastGm = h; }
+  } else { // 응원 수만 갱신(다시 움직이지 않게)
+    const lc = $("lc");
+    if (lc) lc.textContent = c.id === "lights" ? cheers(S) : S.counts[c.board];
+  }
+  cur = { scene: S.scene, sub: S.sub };
+};
+if (!SOLO) live("/events").onmessage = onS;
+else fetch("state.json", { cache: "no-store" }).then(r => r.json()).then(S0 => {
+  const S = { ...S0, join: "" }, n = S.scenes.length;
+  const steps = S.scenes.flatMap((c, i) => (c.items || [0]).map((_, j) => [i, j])); // 내빈·안건은 한 칸씩
+  let at = Math.max(0, steps.findIndex(([i]) => i === (parseInt(location.hash.slice(1), 10) || 1) - 1));
+  const go = k => { at = Math.min(steps.length - 1, Math.max(0, k)); [S.scene, S.sub] = steps[at]; history.replaceState(null, "", "#" + (S.scene + 1)); onS({ data: JSON.stringify(S) }); };
+  addEventListener("keydown", e => {
+    if (["ArrowRight", " ", "PageDown", "Enter"].includes(e.key)) { e.preventDefault(); go(at + 1); }
+    if (["ArrowLeft", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); go(at - 1); }
+    if (e.key === "Home") go(0);
+    if (e.key === "f") document.documentElement.requestFullscreen?.();
+  });
+  addEventListener("click", e => { if (!$("vid")) go(at + (e.clientX < innerWidth / 4 ? -1 : 1)); }); // 왼쪽 4분의 1을 누르면 뒤로
+  go(at);
+});
+</script></body></html>
