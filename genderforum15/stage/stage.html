@@ -29,8 +29,6 @@ html,body{height:100%;margin:0;background:#2e2878;overflow:hidden}
 .items{margin-top:34px;list-style:none;padding:0}
 .items li{font-size:calc(36px + 2pt);font-weight:800;padding:14px 0 14px 26px;border-left:8px solid #2e287822;color:#8a83b8;transition:all .5s}
 .items li.on{border-color:var(--gold);color:var(--ink);transform:translateX(12px)}
-.lower{position:absolute;left:110px;bottom:120px;background:var(--navy);color:#fff;border-left:12px solid var(--gold);border-radius:0 22px 22px 0;padding:24px 46px;animation:slide .7s cubic-bezier(.2,.7,.2,1) both}
-.lower small{display:block;font-size:calc(26px + 2pt);color:var(--gold);font-weight:800}.lower b{font-size:calc(56px + 2pt)}
 @keyframes slide{from{opacity:0;transform:translateX(-80px)}to{opacity:1;transform:none}}
 .join{position:absolute;right:70px;top:60px;background:#fffffff0;border-radius:22px;padding:16px 26px;text-align:right;font-size:calc(22px + 2pt);color:#5a5290;box-shadow:0 8px 30px #2e287822}
 .join b{display:block;font-size:calc(34px + 2pt);color:var(--navy)}
@@ -85,7 +83,7 @@ html,body{height:auto;overflow:auto;background:var(--bg)}body#cursorhide{cursor:
 .t{font-size:calc(13px + 2pt)}.h1{font-size:calc(30px + 2pt)}.hx{font-size:calc(38px + 2pt)!important}.h2{font-size:calc(26px + 2pt)}.s{font-size:calc(15px + 2pt);margin-top:12px}
 .who{font-size:calc(14px + 2pt)!important;margin-top:16px;padding:6px 16px}
 .items{margin-top:16px}.items li{font-size:calc(16px + 2pt);padding:8px 0 8px 14px;border-left-width:5px}.items li.on{transform:translateX(6px)}
-.lower{position:relative;left:auto;bottom:auto;margin-top:24px;padding:14px 20px;border-left-width:8px}.lower small{font-size:calc(13px + 2pt)}.lower b{font-size:calc(24px + 2pt)}
+
 .join{position:relative;right:auto;top:auto;margin-top:24px;text-align:left;font-size:calc(13px + 2pt);padding:12px 16px;border-radius:14px}.join b{font-size:calc(17px + 2pt)}
 .chips{gap:6px;margin-top:16px}.chips span{font-size:calc(13px + 2pt);padding:4px 12px;border-width:2px}
 .q{font-size:calc(17px + 2pt);margin-top:14px;border-left-width:5px;padding-left:12px}.live{font-size:calc(14px + 2pt);margin-top:14px}.live b{font-size:calc(22px + 2pt)}
@@ -157,16 +155,16 @@ const VIEW = {
   open1: (S, c) => `<div class="L" style="top:210px">${d(0, `<p class="t">1부 · 정기총회</p>`)}${d(1, `<h1 class="ttl h1">개회선언 · 인사말씀</h1>`)}${d(2, `<span class="who">${esc(c.who)}</span>`)}</div>`,
   agenda1: (S, c) => `<div class="L" style="top:130px;width:820px">${d(0, `<p class="t">1부 · 제15차 정기총회</p>`)}${d(1, `<h1 class="ttl h2">성원보고 · 안건 의결</h1>`)}${d(2, `<ul class="items">${c.items.map((x, i) => `<li class="${i === S.sub ? "on" : ""}">${esc(x)}</li>`).join("")}</ul>`)}${d(3, `<span class="who" style="font-size:calc(24px + 2pt)">진행 ${esc(c.who)}</span>`)}</div><div id="gmp">${gmp(S)}</div>`,
   thanks: () => `<div class="L" style="top:230px">${d(0, `<p class="t">1부 · 정기총회</p>`)}${d(1, `<h1 class="ttl h1">감사패 전달<br>임원진 소개</h1>`)}</div>`,
-  video: () => `<video id="vid" src="/intro.mp4" autoplay playsinline></video><p class="tap" id="tap" hidden>화면을 한 번 누르면 소리와 함께 재생됩니다</p>`,
+  video: () => `<video id="vid" src="intro.mp4" autoplay playsinline></video><p class="tap" id="tap" hidden>화면을 한 번 누르면 소리와 함께 재생됩니다</p>`,
   title: () => `<div class="C">${d(0, `<p class="t">2부</p>`)}${d(1, `<h1 class="ttl hx">성과공유회</h1>`)}${d(2, `<p class="s">다양한 의제를 잇고, 함께 여는 성평등한 미래</p>`)}</div>`,
-  guest: (S, c) => `<div class="L" style="top:150px">${d(0, `<p class="t">2부 · 성과공유회</p>`)}${d(1, `<h1 class="ttl h2">주요 내·외빈 소개</h1>`)}</div>${lower(c.items[S.sub])}`,
+  guest: () => `<div class="C">${d(0, `<p class="t">2부 · 성과공유회</p>`)}${d(1, `<h1 class="ttl hx">내·외빈 소개</h1>`)}</div>`,
   speech: () => `<div class="C">${d(0, `<p class="t">2부 · 성과공유회</p>`)}${d(1, `<h1 class="ttl hx">축사</h1>`)}</div>`,
   photo: () => `<div class="C" style="justify-content:flex-start;padding-top:150px">${d(0, `<p class="t">광주젠더포럼 제15회 정기총회 및 성과공유회</p>`)}${d(1, `<h1 class="ttl hx" style="font-size:calc(118px + 2pt)">잇고, 함께 열다</h1>`)}${d(2, `<p class="s">2026. 12. 15. · L7 충장 바이 롯데호텔</p>`)}</div>`,
   share: S => `<div class="L" style="top:130px;width:1000px">${d(0, `<p class="t">분과별 성과공유 · ${nb(S)}개 분과</p>`)}${d(1, `<h1 class="ttl h1">발표마다 응원을<br>보내 주세요</h1>`)}${d(2, `<p class="s">휴대폰에서 하트와 한 줄 응원(40자)을 보낼 수 있어요.<br>마음에 닿는 정책 제안에는 ‘공감’을 눌러 주세요.</p>`)}${d(3, `<div class="chips">${S.bungwa.map(b => `<span>${esc(b)}</span>`).join("")}</div>`)}</div>${joinBox(S)}`,
   bridge: (S, c) => `<div class="L" style="top:110px;width:880px">${d(0, `<p class="t">분과별 성과공유 · ${c.n + 1} / ${nb(S)}</p>`)}${d(1, `<h1 class="ttl h1">${esc(c.b)} 분과</h1>`)}${d(2, `<p class="q">${esc(c.q)}</p>`)}${d(3, `<span class="who" style="font-size:calc(24px + 2pt)">분과장 ${esc(c.lead)} · 회원 ${c.m}명</span>`)}${d(4, `<p class="live">♥ 한 줄 응원 <b id="lc">${S.counts[c.board]}</b>개</p>`)}</div>`,
   lights: S => `<div class="L" style="top:150px">${d(0, `<p class="t">분과별 성과공유</p>`)}${d(1, `<h1 class="ttl h1">${nb(S)}개 분과의 불빛이<br>모두 켜졌습니다</h1>`)}${d(2, `<p class="live">함께 보낸 한 줄 응원 <b id="lc">${cheers(S)}</b>개</p>`)}</div>`,
   top5: S => `<div class="L" style="top:110px;width:1000px">${d(0, `<p class="t">여러분의 공감으로 정한 토크쇼 의제</p>`)}${d(1, `<h1 class="ttl h2">여성정책토크쇼</h1>`)}<ol class="top5">${S.talk.map((x, i) => d(i + 2, `<li><i>${i + 1}</i>${esc(x)}</li>`)).join("")}</ol></div>`,
-  talk: () => `<iframe src="/main.html" title="토크쇼 화면"></iframe>`,
+  talk: () => SOLO ? `<div class="C">${d(0, `<p class="t">2부 · 성과공유회</p>`)}${d(1, `<h1 class="ttl hx">여성정책토크쇼</h1>`)}</div>` : `<iframe src="main.html" title="토크쇼 화면"></iframe>`,
   resol: () => `<div class="res">${d(0, `<p class="t" style="text-align:center">결의안</p>`)}${d(1, `<h1 class="ttl">2026 전남·광주 성평등 정책 실현을 위한 공동 결의문</h1>`)}${d(2, `<p>우리는 통합특별시의 새로운 도약 앞에서, 성평등이 지역 발전과 시민 일상의 핵심 가치임을 확인한다. 이에 현장의 목소리와 분과 논의를 모아 전남·광주 전역에 실질적인 성평등 정책이 뿌리내리도록 다음과 같이 결의한다.</p>`)}<ul>${RESOL.map((x, i) => d(i + 3, `<li><b>하나.</b>&nbsp; ${x}</li>`)).join("")}</ul>${d(9, `<p class="sig">2026년 12월 15일 · 광주젠더포럼 회원 일동</p>`)}</div>`,
   agree: S => `<div class="C">${d(0, `<p class="t">공동 결의문</p>`)}${d(1, `<h1 class="ttl hx" style="font-size:calc(110px + 2pt)">동의해 주세요</h1>`)}${d(2, `<p class="s">휴대폰에서 ‘동의하기’를 눌러 주세요 · 1분 동안 받습니다</p>`)}</div>${joinBox(S)}`,
   nums: S => `<div class="C">${d(0, `<p class="t">오늘 우리가 함께 만든 숫자</p>`)}${d(1, `<h1 class="ttl h2">잇고, 함께 열다</h1>`)}${d(2, `<div class="nums"><div><b data-n="${nb(S)}">0</b><span>분과 발표</span></div><div><b data-n="${cheers(S)}">0</b><span>한 줄 응원</span></div><div><b data-n="${S.hearts}">0</b><span>공감 ♥</span></div><div><b data-n="${S.counts.slice(nb(S)).reduce((a, b) => a + b, 0)}">0</b><span>토크쇼 질문·의견</span></div><div><b data-n="323">0</b><span>포럼 회원</span></div></div>`)}</div>`,
@@ -181,7 +179,6 @@ function gmp(S) { // 총회 오른쪽 판: 성원(재적·출석) + 안건마다
   const w = n => it.total ? Math.max(2, Math.round(100 * n / it.total)) : 0;
   return `<div class="gmp in"><p class="k">${it.q ? "성원보고 · " : ""}표결 결과</p>${quo}<div class="bars"><p><span>찬성</span><span>${it.yes}</span></p><i style="width:${w(it.yes)}%"></i><p><span>반대</span><span>${it.no}</span></p><i class="n" style="width:${w(it.no)}%"></i></div><p class="m">가결 기준 ${it.need}표 (출석 ${g.present || it.total}명의 과반수)</p><span class="stamp${it.passed ? "" : " no"}">${it.passed ? "가결" : "부결"}</span></div>`;
 }
-const lower = name => `<div class="lower" id="low"><small>내빈 소개</small><b>${esc(name || "")}</b></div>`;
 
 let cur = { scene: -1, sub: -1 }, lastGm = "";
 function countUp() {
@@ -213,7 +210,6 @@ const onS = e => {
   const S = JSON.parse(e.data), c = S.scenes[S.scene];
   if (S.scene !== cur.scene) show(S);
   else if (S.sub !== cur.sub) { // 같은 장면 안에서 호명·안건만 넘김
-    if (c.id === "guest") { const l = $("low"); if (l) l.outerHTML = lower(c.items[S.sub]); }
     if (c.id === "agenda1") { document.querySelectorAll(".items li").forEach((li, i) => li.classList.toggle("on", i === S.sub)); lastGm = gmp(S); const p = $("gmp"); if (p) p.innerHTML = lastGm; }
   } else if (c.id === "agenda1") { // 출석·표 수가 바뀌면 오른쪽 판만
     const h = gmp(S), p = $("gmp"); if (p && h !== lastGm) { p.innerHTML = h; lastGm = h; }
