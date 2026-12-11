@@ -235,7 +235,10 @@ else fetch("state.json", { cache: "no-store" }).then(r => r.json()).then(S0 => {
     if (e.key === "Home") go(0);
     if (e.key === "f") document.documentElement.requestFullscreen?.();
   });
-  addEventListener("click", e => go(at + (e.clientX < innerWidth / 4 ? -1 : 1))); // 영상 장면에서도 넘어가게 // 왼쪽 4분의 1을 누르면 뒤로
+  // 아이폰 사파리는 빈 화면 누름에 click을 안 보내서 pointer로 받음. 스크롤(10px 넘게 움직임)은 넘기지 않음
+  let p0 = null;
+  addEventListener("pointerdown", e => { p0 = [e.clientX, e.clientY]; });
+  addEventListener("pointerup", e => { if (p0 && Math.hypot(e.clientX - p0[0], e.clientY - p0[1]) < 10) go(at + (e.clientX < innerWidth / 4 ? -1 : 1)); p0 = null; }); // 왼쪽 4분의 1을 누르면 뒤로
   go(at);
 });
 </script></body></html>
