@@ -6,14 +6,15 @@
 <script>
 const practice = location.search.includes("practice"), API = "https://script.google.com/macros/s/AKfycbziZLzUms6Zf3P9dUxgUXMUo47yepaKJK7ZKWcFV7nXp-_no7LCskpZxVmM8XVJCiScRg/exec?m=" + (practice ? "practice" : "day");
 const get = u => fetch(u, { cache: "no-store" }).then(r => r.json()).then(x => x.url);
-const go = url => /^https:\/\//.test(url) && (location.replace(url), true);
+// 끊긴 주소로 보내지 않게, 살아 있는지 먼저 물어본 뒤 이동
+const go = async url => /^https:\/\//.test(url) && await fetch(url + "/state", { cache: "no-store", signal: AbortSignal.timeout(8000) }).then(r => r.ok, () => false) && (location.replace(url), true);
 (async function open() {
   let err = false;
-  try { if (go(await get(API))) return; } catch { err = true; }
-  if (!practice) try { if (go(await get("live.json?t=" + Date.now()))) return; } catch { err = true; }
+  try { if (await go(await get(API))) return; } catch { err = true; }
+  if (!practice) try { if (await go(await get("live.json?t=" + Date.now()))) return; } catch { err = true; }
   if (err) show("연결이 잠시 끊겼어요", "잠시 뒤 저절로 다시 연결합니다.");
   else show("아직 열리기 전이에요", practice ? "직원 연습용이 켜지면 저절로 열립니다." : "12월 15일(화) 행사장에서 열립니다.");
-  setTimeout(open, 8000);
+  setTimeout(open, 5000);
 })();
 function show(h, p) { document.getElementById("h").textContent = h; document.getElementById("p").textContent = p; document.getElementById("b").hidden = false; }
 </script></body></html>
