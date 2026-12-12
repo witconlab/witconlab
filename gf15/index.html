@@ -1,0 +1,19 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>참여 · 광주젠더포럼 제15회</title>
+<!-- 인쇄한 QR이 가리키는 고정 주소. 서버를 켜면 그때의 접속 주소가 자동으로 등록된다(?practice = 연습용). 자동 등록이 안 되면 live.json의 url에 직접 적는다(당일용만) -->
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;background:#48214b;color:#fff;font:18px/1.6 "Apple SD Gothic Neo","Noto Sans KR",sans-serif;padding:24px}h1{font-size:28px;margin:0 0 8px}button{margin-top:20px;padding:14px 28px;border:0;border-radius:99px;background:#42b0e8;color:#1d0f2b;font:700 18px inherit}</style></head><body>
+<h1 id="h">연결하는 중…</h1><p id="p">광주젠더포럼 제15회 정기총회·성과공유회</p><button id="b" hidden onclick="location.reload()">다시 열기</button>
+<script>
+const practice = location.search.includes("practice"), API = "https://script.google.com/macros/s/AKfycbziZLzUms6Zf3P9dUxgUXMUo47yepaKJK7ZKWcFV7nXp-_no7LCskpZxVmM8XVJCiScRg/exec?m=" + (practice ? "practice" : "day");
+const get = u => fetch(u, { cache: "no-store" }).then(r => r.json()).then(x => x.url);
+const go = url => /^https:\/\//.test(url) && (location.replace(url), true);
+(async function open() {
+  let err = false;
+  try { if (go(await get(API))) return; } catch { err = true; }
+  if (!practice) try { if (go(await get("live.json?t=" + Date.now()))) return; } catch { err = true; }
+  if (err) show("연결이 잠시 끊겼어요", "잠시 뒤 저절로 다시 연결합니다.");
+  else show("아직 열리기 전이에요", practice ? "직원 연습용이 켜지면 저절로 열립니다." : "12월 15일(화) 행사장에서 열립니다.");
+  setTimeout(open, 8000);
+})();
+function show(h, p) { document.getElementById("h").textContent = h; document.getElementById("p").textContent = p; document.getElementById("b").hidden = false; }
+</script></body></html>
