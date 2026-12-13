@@ -127,7 +127,7 @@ function render() {
   document.documentElement.style.setProperty('--c', S.c ? cs().color : '#1d1d1b');
   if (!S.c) return home();
   if (!S.t && S.view === 'board') S.view = 'case';
-  $app.innerHTML = top() + '<div class="wrap" id="body"></div>';
+  $app.innerHTML = header() + '<div class="wrap" id="body"></div>';
   ({ case: caseView, board: boardView, all: allView, team: teamPick })[S.view]();
 }
 
@@ -215,15 +215,15 @@ function bind(root) {
     e.addEventListener(e.type === 'checkbox' ? 'change' : 'input', function () { queue(e.dataset.f, e.type === 'checkbox' ? (e.checked ? '1' : '') : e.value); });
   });
 }
-function status(t) { var s = document.getElementById('save'); if (s) s.textContent = t; }
+function setStatus(t) { var s = document.getElementById('save'); if (s) s.textContent = t; }
 function queue(f, v) {
-  S.pending[f] = v; clearTimeout(S.timers[f]); status('저장 중…');
+  S.pending[f] = v; clearTimeout(S.timers[f]); setStatus('저장 중…');
   S.timers[f] = setTimeout(function () {
     var c = S.c, t = S.t;
     put(c, t, f, v).then(function () {
       if (S.pending[f] === v) delete S.pending[f];
-      S.data[f] = v; status('저장됨 ✓ ' + new Date().toTimeString().slice(0, 5));
-    }).catch(function () { status('저장 실패 · 인터넷 연결을 확인해 주세요 (다시 쓰면 다시 보냄)'); });
+      S.data[f] = v; setStatus('저장됨 ✓ ' + new Date().toTimeString().slice(0, 5));
+    }).catch(function () { setStatus('저장 실패 · 인터넷 연결을 확인해 주세요 (다시 쓰면 다시 보냄)'); });
   }, 900);
 }
 function maxStage(d) { var m = 0; Object.keys(d).forEach(function (f) { var x = /^p(\d)_/.exec(f); if (x && d[f]) m = Math.max(m, +x[1]); }); return m; }
@@ -241,7 +241,7 @@ async function load() {
       if (e.type === 'checkbox') e.checked = v === '1';
       else if (e.value !== v) { e.value = v; e.classList.remove('got'); void e.offsetWidth; e.classList.add('got'); }
     });
-  } catch (err) { status('불러오기 실패 · 인터넷 연결을 확인해 주세요'); }
+  } catch (err) { setStatus('불러오기 실패 · 인터넷 연결을 확인해 주세요'); }
 }
 
 // ── 모든 팀 보기 ──
