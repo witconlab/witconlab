@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>사전 설문 · 클로드로 바꾸는 우리 업무</title>
+<meta name="description" content="AX 워크숍 사전 설문">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="사전 설문: 클로드로 바꾸는 우리 업무">
+<meta property="og:description" content="약 5분. 워크숍을 여러분의 실제 업무에 맞춰 준비합니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+  :root { --ink:#14306B; --body:#3D4F6B; --blue:#1E6BE6; --green:#17945A; --cyan:#4AD4E2; --yellow:#F7D94C; --line:#BFE6EE; --white:#FCFEFD; --err:#C2410C; }
+  * { box-sizing:border-box; margin:0; }
+  body { font-family:'Noto Sans KR', sans-serif; color:var(--ink); word-break:keep-all; min-height:100vh;
+         background:linear-gradient(180deg,#D8F1FA 0%,#EEF9F1 50%,#E2F4D9 100%) fixed; }
+  .wrap { max-width:560px; margin:0 auto; padding:28px 16px 56px; }
+  .top { display:inline-flex; border:2px solid var(--ink); border-radius:30px; overflow:hidden; background:var(--white); font-weight:900; font-size:14px; }
+  .top span { padding:5px 12px; } .top .c { background:var(--cyan); border-left:2px solid var(--ink); }
+  h1 { font-family:'Black Han Sans', sans-serif; font-weight:400; font-size:40px; line-height:1.15; margin-top:14px;
+       text-shadow:2px 0 #FCFEFD,-2px 0 #FCFEFD,0 2px #FCFEFD,0 -2px #FCFEFD,0 6px 12px rgba(20,48,107,.18); }
+  h1 .g { color:var(--green); } h1 .b { color:var(--blue); }
+  .lead { margin-top:12px; font-size:16px; line-height:1.65; color:var(--body); }
+  .lead b { color:var(--ink); }
+  .meta { display:inline-block; margin-top:12px; font-size:14px; font-weight:700; background:var(--yellow); border:2px solid var(--ink); border-radius:20px; padding:3px 12px; }
+
+  form { margin-top:24px; display:flex; flex-direction:column; gap:14px; }
+  fieldset, .q { border:2px solid var(--line); background:var(--white); border-radius:20px; padding:18px 16px; box-shadow:0 6px 16px rgba(20,48,107,.07); }
+  legend, .q > label.t { float:left; width:100%; font-size:17px; font-weight:900; line-height:1.4; margin-bottom:12px; padding:0; }
+  .num { display:inline-block; min-width:26px; height:26px; line-height:26px; text-align:center; border-radius:13px; background:var(--blue); color:var(--white); font-size:14px; margin-right:6px; }
+  .opt-tag { font-size:13px; font-weight:500; color:var(--body); margin-left:4px; }
+  .hint { clear:both; font-size:14px; color:var(--body); margin:-4px 0 10px; }
+  .choices { clear:both; display:flex; flex-direction:column; gap:8px; }
+  .choice { position:relative; display:flex; align-items:center; gap:10px; min-height:48px; padding:10px 14px; border:2px solid #DCEBF2; border-radius:14px; font-size:16px; cursor:pointer; background:#F7FBFD; }
+  .choice input { width:22px; height:22px; accent-color:var(--blue); flex:none; }
+  .choice:has(input:checked) { border-color:var(--blue); background:#EAF2FF; font-weight:700; }
+  .choice:has(input:focus-visible) { outline:3px solid var(--cyan); outline-offset:2px; }
+  input[type=text], textarea { clear:both; display:block; width:100%; font:inherit; font-size:16px; color:var(--ink); border:2px solid #DCEBF2; border-radius:14px; padding:12px 14px; background:#F7FBFD; }
+  textarea { min-height:96px; resize:vertical; line-height:1.55; }
+  input[type=text]:focus, textarea:focus { outline:none; border-color:var(--blue); background:var(--white); }
+  .other { margin-top:8px; }
+  .err { clear:both; display:none; color:var(--err); font-size:14px; font-weight:700; margin-top:8px; }
+  .invalid .err { display:block; } .invalid { border-color:#F3B49A; }
+  .hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+
+  .submit { margin-top:6px; min-height:56px; font:inherit; font-size:18px; font-weight:900; color:var(--ink); background:var(--yellow); border:2px solid var(--ink); border-radius:30px; box-shadow:0 5px 0 rgba(20,48,107,.25); cursor:pointer; }
+  .submit:active { transform:translateY(3px); box-shadow:0 2px 0 rgba(20,48,107,.25); }
+  .submit[disabled] { opacity:.6; cursor:wait; }
+  .status { font-size:15px; font-weight:700; color:var(--err); text-align:center; min-height:1.5em; }
+  .privacy { font-size:13px; color:var(--body); text-align:center; line-height:1.6; }
+
+  .done { display:none; margin-top:24px; background:var(--white); border:2px solid var(--line); border-radius:24px; padding:24px 18px; box-shadow:0 6px 16px rgba(20,48,107,.07); }
+  .done h2 { font-size:28px; font-weight:900; color:var(--green); }
+  .done p { margin-top:10px; font-size:16px; line-height:1.65; color:var(--body); }
+  .todo { margin-top:16px; background:#FFF8D6; border:2px solid var(--yellow); border-radius:16px; padding:14px 16px; }
+  .todo h3 { font-size:16px; font-weight:900; }
+  .todo ol { margin-top:8px; padding-left:20px; font-size:15px; line-height:1.75; color:var(--ink); }
+  .stores { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  .stores a { flex:1; min-width:140px; text-align:center; font-size:15px; font-weight:700; color:var(--white); background:var(--blue); border-radius:12px; padding:11px 8px; text-decoration:none; }
+  body.sent form { display:none; } body.sent .done { display:block; }
+  .foot { margin-top:28px; text-align:center; font-size:13px; color:var(--body); }
+  .hint.warn { color:var(--err); font-weight:700; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top"><span>AX 워크숍</span><span class="c">사전 설문</span></div>
+  <h1><span class="g">클로드</span>로 바꾸는<br><span class="b">우리 업무</span></h1>
+  <p class="lead">워크숍을 여러분의 <b>실제 업무에 맞춰</b> 준비하기 위한 설문입니다. AI를 잘 몰라도 괜찮습니다. 답변은 워크숍 준비에만 쓰며, 기관에 공유할 때는 이름을 빼고 정리합니다.</p>
+  <p class="meta">약 5분 · 10문항</p>
+
+  <form id="f" novalidate>
+    <div class="q" data-required data-key="name">
+      <label class="t" for="name"><span class="num">1</span>이름과 담당 업무</label>
+      <input type="text" id="name" name="name" maxlength="30" autocomplete="name" placeholder="이름">
+      <input type="text" id="role" name="role" maxlength="50" placeholder="담당 업무 (예: 교육사업 운영)" style="margin-top:8px">
+      <p class="err">이름과 담당 업무를 모두 적어주세요.</p>
+    </div>
+    <fieldset data-required data-key="outputs">
+      <legend><span class="num">2</span>자주 만드는 결과물은?</legend>
+      <p class="hint">해당하는 것을 모두 골라주세요.</p>
+      <div class="choices">
+        <label class="choice"><input type="checkbox" name="outputs" value="결과보고서">결과보고서</label>
+        <label class="choice"><input type="checkbox" name="outputs" value="계획서·제안서">계획서·제안서</label>
+        <label class="choice"><input type="checkbox" name="outputs" value="교육자료">교육자료</label>
+        <label class="choice"><input type="checkbox" name="outputs" value="회의록">회의록</label>
+        <label class="choice"><input type="checkbox" name="outputs" value="정산·증빙 서류">정산·증빙 서류</label>
+        <label class="choice"><input type="checkbox" name="outputs" value="홍보물">홍보물</label>
+        <label class="choice"><input type="checkbox" name="outputs" value="만족도 조사 분석">만족도 조사 분석</label>
+        <label class="choice"><input type="checkbox" name="outputs" value="기타" data-other="outputsOther">기타</label>
+      </div>
+      <input type="text" class="other" id="outputsOther" name="outputsOther" maxlength="100" placeholder="어떤 것인지 적어주세요" hidden>
+      <p class="err">하나 이상 골라주세요.</p>
+    </fieldset>
+    <fieldset data-required data-max="2" data-key="hardest">
+      <legend><span class="num">3</span>사업이 끝난 뒤 결과물을 정리할 때 가장 힘든 단계는?</legend>
+      <p class="hint">최대 2개까지 골라주세요.</p>
+      <div class="choices">
+        <label class="choice"><input type="checkbox" name="hardest" value="흩어진 자료 모으기">흩어진 자료 모으기</label>
+        <label class="choice"><input type="checkbox" name="hardest" value="사진·영상 정리">사진·영상 정리</label>
+        <label class="choice"><input type="checkbox" name="hardest" value="설문·출석 데이터 정리">설문·출석 데이터 정리</label>
+        <label class="choice"><input type="checkbox" name="hardest" value="보고서 초안 쓰기">보고서 초안 쓰기</label>
+        <label class="choice"><input type="checkbox" name="hardest" value="양식 맞추기">양식 맞추기</label>
+        <label class="choice"><input type="checkbox" name="hardest" value="성과를 글로 표현하기">성과를 글로 표현하기</label>
+        <label class="choice"><input type="checkbox" name="hardest" value="검토·수정 반복">검토·수정 반복</label>
+        <label class="choice"><input type="checkbox" name="hardest" value="기타" data-other="hardestOther">기타</label>
+      </div>
+      <input type="text" class="other" id="hardestOther" name="hardestOther" maxlength="100" placeholder="어떤 것인지 적어주세요" hidden>
+      <p class="err">하나 이상 골라주세요.</p>
+    </fieldset>
+    <div class="q" data-required data-key="recent">
+      <label class="t" for="recent"><span class="num">4</span>최근 가장 번거로웠던 정리 업무와 걸린 시간</label>
+      <textarea id="recent" name="recent" maxlength="1000" placeholder="예: 교육 10회분 사진과 만족도 조사를 모아 보고서로 만드는 데 3일"></textarea>
+      <p class="err">짧게라도 적어주세요.</p>
+    </div>
+    <fieldset data-required data-key="aiExp">
+      <legend><span class="num">5</span>생성형 AI(챗GPT, 클로드 등)를 써본 경험은?</legend>
+      <div class="choices">
+        <label class="choice"><input type="radio" name="aiExp" value="써본 적 없음">써본 적 없음</label>
+        <label class="choice"><input type="radio" name="aiExp" value="몇 번 써봄">몇 번 써봄</label>
+        <label class="choice"><input type="radio" name="aiExp" value="주 1~2회">주 1~2회</label>
+        <label class="choice"><input type="radio" name="aiExp" value="거의 매일">거의 매일</label>
+      </div>
+      <p class="err">하나를 골라주세요.</p>
+    </fieldset>
+    <div class="q" data-key="aiUse">
+      <label class="t" for="aiUse"><span class="num">6</span>AI를 써봤다면 어떤 일에 썼고, 무엇이 아쉬웠나요?<span class="opt-tag">(선택)</span></label>
+      <textarea id="aiUse" name="aiUse" maxlength="1000" placeholder="예: 회의록 요약에 써봤는데 우리 기관 말투와 달라서 다시 고쳤어요"></textarea>
+    </div>
+    <fieldset data-required data-max="2" data-key="worries">
+      <legend><span class="num">7</span>AI를 업무에 쓸 때 걱정되는 점은?</legend>
+      <p class="hint">최대 2개까지 골라주세요.</p>
+      <div class="choices">
+        <label class="choice"><input type="checkbox" name="worries" value="무엇을 시킬지 모르겠음">무엇을 시킬지 모르겠음</label>
+        <label class="choice"><input type="checkbox" name="worries" value="질문하는 법이 어려움">질문하는 법이 어려움</label>
+        <label class="choice"><input type="checkbox" name="worries" value="결과가 틀릴까 걱정">결과가 틀릴까 걱정</label>
+        <label class="choice"><input type="checkbox" name="worries" value="문체가 어색함">문체가 어색함</label>
+        <label class="choice"><input type="checkbox" name="worries" value="개인정보·보안">개인정보·보안</label>
+        <label class="choice"><input type="checkbox" name="worries" value="한글 양식에 옮기기 번거로움">한글 양식에 옮기기 번거로움</label>
+        <label class="choice"><input type="checkbox" name="worries" value="기타" data-other="worriesOther">기타</label>
+      </div>
+      <input type="text" class="other" id="worriesOther" name="worriesOther" maxlength="100" placeholder="어떤 것인지 적어주세요" hidden>
+      <p class="err">하나 이상 골라주세요.</p>
+    </fieldset>
+    <fieldset data-required data-max="2" data-key="wants">
+      <legend><span class="num">8</span>클로드로 해보고 싶은 업무는?</legend>
+      <p class="hint">최대 2개까지 골라주세요.</p>
+      <div class="choices">
+        <label class="choice"><input type="checkbox" name="wants" value="자료를 모아 보고서 초안 만들기">자료를 모아 보고서 초안 만들기</label>
+        <label class="choice"><input type="checkbox" name="wants" value="회의·교육 녹취 요약">회의·교육 녹취 요약</label>
+        <label class="choice"><input type="checkbox" name="wants" value="만족도 조사 분석">만족도 조사 분석</label>
+        <label class="choice"><input type="checkbox" name="wants" value="발표자료 만들기">발표자료 만들기</label>
+        <label class="choice"><input type="checkbox" name="wants" value="교육안·교재 만들기">교육안·교재 만들기</label>
+        <label class="choice"><input type="checkbox" name="wants" value="우리 기관용 보고서 틀 만들기">우리 기관용 보고서 틀 만들기</label>
+        <label class="choice"><input type="checkbox" name="wants" value="기타" data-other="wantsOther">기타</label>
+      </div>
+      <input type="text" class="other" id="wantsOther" name="wantsOther" maxlength="100" placeholder="어떤 것인지 적어주세요" hidden>
+      <p class="err">하나 이상 골라주세요.</p>
+    </fieldset>
+    <div class="q" data-required data-key="takeaway">
+      <label class="t" for="takeaway"><span class="num">9</span>워크숍이 끝났을 때 꼭 가져가고 싶은 것 한 가지</label>
+      <textarea id="takeaway" name="takeaway" maxlength="1000" placeholder="예: 다음 달 결과보고서에 바로 쓸 수 있는 클로드 사용 순서"></textarea>
+      <p class="err">짧게라도 적어주세요.</p>
+    </div>
+    <fieldset data-key="prep">
+      <legend><span class="num">10</span>실습 준비 상황</legend>
+      <p class="hint">해당하는 것을 모두 골라주세요.</p>
+      <div class="choices">
+        <label class="choice"><input type="checkbox" name="prep" value="노트북 지참 가능">노트북 지참 가능</label>
+        <label class="choice"><input type="checkbox" name="prep" value="클로드 계정 있음">클로드 계정 있음</label>
+        <label class="choice"><input type="checkbox" name="prep" value="실습에 쓸 내 자료 있음(개인정보 삭제 가능)">실습에 쓸 내 자료 있음(개인정보 삭제 가능)</label>
+        <label class="choice"><input type="checkbox" name="prep" value="준비에 도움 필요">준비에 도움 필요</label>
+      </div>
+      <p class="err">하나 이상 골라주세요.</p>
+    </fieldset>
+    <fieldset data-required data-key="consent">
+      <legend>개인정보 수집·이용 동의 <span class="opt-tag">(필수)</span></legend>
+      <p class="hint">수집 항목: 이름, 담당 업무, 설문 응답<br>목적: 워크숍 준비 및 운영<br>보유 기간: 워크숍 종료 후 1개월 이내 파기<br>동의를 거부할 수 있으며, 이 경우 설문 참여가 제한됩니다.</p>
+      <div class="choices">
+        <label class="choice"><input type="checkbox" name="consent" value="동의">동의합니다</label>
+      </div>
+      <p class="err">동의해야 설문을 보낼 수 있어요.</p>
+    </fieldset>
+
+    <div class="hp" aria-hidden="true"><label>비워두세요 <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+    <button class="submit" type="submit">설문 보내기</button>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </form>
+
+  <section class="done" aria-live="polite">
+    <h2>고맙습니다!</h2>
+    <p>보내주신 답을 보고 여러분 업무에 맞는 실습을 준비할게요.</p>
+    <div class="todo">
+      <h3>워크숍 전에 부탁드려요</h3>
+      <ol>
+        <li>가능하면 <b>노트북</b>을 가져와 주세요.</li>
+        <li>실습에 써보고 싶은 자료가 있다면 <b>개인정보를 지운 사본</b>으로 준비해 주세요.</li>
+      </ol>
+    </div>
+  </section>
+
+  <p class="foot">위트콘텐츠연구소</p>
+</main>
+
+<script>
+// 응답 저장 주소: apps-script/Code.gs 를 웹 앱으로 배포한 /exec 주소
+const ENDPOINT = 'https://script.google.com/macros/s/AKfycbyovwaJIRtYqWbzHwTyO3OWsx1LyIjRSvgVqmDeSvh5QJbIfKKPPIH6AP4aoAFaWd1T/exec';
+
+const form = document.getElementById('f');
+const statusEl = document.getElementById('status');
+
+form.addEventListener('change', (e) => {
+  const t = e.target;
+  // '최대 2개' 문항: 넘게 고르면 방금 고른 것을 되돌림
+  const box = t.closest('[data-max]');
+  if (box && t.checked && box.querySelectorAll('input[type=checkbox]:checked').length > +box.dataset.max) {
+    t.checked = false;
+    box.querySelector('.hint').classList.add('warn');
+    return;
+  }
+  if (box) box.querySelector('.hint').classList.remove('warn');
+  if (t.dataset.other) {
+    const o = document.getElementById(t.dataset.other);
+    o.hidden = !t.checked;
+    if (t.checked) o.focus();
+  }
+  const b = t.closest('[data-required]');
+  if (b) b.classList.remove('invalid');
+});
+form.addEventListener('input', (e) => { const b = e.target.closest('[data-required]'); if (b) b.classList.remove('invalid'); });
+
+const fd = () => new FormData(form);
+const txt = (f, k) => (f.get(k) || '').trim();
+const multi = (f, k) => {
+  const other = txt(f, k + 'Other');
+  return f.getAll(k).map(v => v === '기타' && other ? '기타: ' + other : v).join(', ');
+};
+
+function collect() {
+  const f = fd();
+  return {
+    name: txt(f, 'name'), role: txt(f, 'role'),
+    outputs: multi(f, 'outputs'), hardest: multi(f, 'hardest'), recent: txt(f, 'recent'),
+    aiExp: f.get('aiExp') || '', aiUse: txt(f, 'aiUse'),
+    worries: multi(f, 'worries'), wants: multi(f, 'wants'), takeaway: txt(f, 'takeaway'),
+    prep: multi(f, 'prep'), consent: f.get('consent') || '',
+    website: f.get('website') || '',
+  };
+}
+
+function validate(d) {
+  const bad = [];
+  form.querySelectorAll('[data-required]').forEach((b) => {
+    const k = b.dataset.key;
+    const empty = k === 'name' ? !(d.name && d.role) : !d[k];
+    b.classList.toggle('invalid', empty);
+    if (empty) bad.push(b);
+  });
+  return bad;
+}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const data = collect();
+  const bad = validate(data);
+  if (bad.length) {
+    statusEl.textContent = '빠진 문항이 있어요.';
+    bad[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  const btn = form.querySelector('.submit');
+  btn.disabled = true; btn.textContent = '보내는 중…'; statusEl.textContent = '';
+  try {
+    // Content-Type 을 지정하지 않아 text/plain 단순 요청으로 보낸다 (Apps Script CORS 사전 요청 회피)
+    const res = await fetch(ENDPOINT, { method: 'POST', body: JSON.stringify(data) });
+    const out = await res.json();
+    if (!out.ok) throw new Error(out.error || '저장하지 못했어요.');
+    document.body.classList.add('sent');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  } catch (err) {
+    statusEl.textContent = '전송에 실패했어요. 잠시 뒤 다시 눌러주세요. (' + err.message + ')';
+    btn.disabled = false; btn.textContent = '설문 보내기';
+  }
+});
+</script>
+</body>
+</html>
