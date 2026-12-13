@@ -103,13 +103,27 @@ localStorage.setItem('wd-dev', DEV);
 function demoRows() { try { return JSON.parse(localStorage.getItem('wd-demo') || '{}'); } catch (e) { return {}; } }
 async function put(c, t, f, v) {
   if (DEMO) { var d = demoRows(); d[TODAY + '|' + c + '|' + t + '|' + f] = { t: Date.now(), d: TODAY, c: '' + c, team: '' + t, f: f, v: v }; localStorage.setItem('wd-demo', JSON.stringify(d)); return; }
-  var r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ c: c, t: t, f: f, v: v, id: DEV }) });
-  var j = await r.json(); if (j.error) throw new Error(j.error);
+  var j = await getJSON(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ c: c, t: t, f: f, v: v, id: DEV }) });
+  if (j.error) throw new Error(j.error);
 }
+// 구글 쪽이 잠깐 막히거나 느릴 때를 위해 두 번 더 시도. 실패하면 원인을 짧게 알려 줌.
+async function getJSON(url, opt) {
+  var why = '';
+  for (var i = 0; i < 3; i++) {
+    if (i) await new Promise(function (r) { setTimeout(r, i * 1500); });
+    try {
+      var r = await fetch(url, opt);
+      if (!r.ok) { why = '서버 응답 ' + r.status; continue; }
+      var txt = await r.text();
+      try { return JSON.parse(txt); } catch (e) { why = '구글 서버가 잠시 응답하지 않음'; }
+    } catch (e) { why = navigator.onLine === false ? '인터넷 끊김' : '연결 차단(와이파이·브라우저 설정)'; }
+  }
+  throw new Error(why);
+}
+function failMsg(e) { return '불러오기 실패: ' + ((e && e.message) || '알 수 없음') + ' · 잠시 뒤 자동으로 다시 시도해요'; }
 async function list(c) {
   if (DEMO) { var d = demoRows(); return Object.keys(d).map(function (k) { return d[k]; }).filter(function (r) { return !c || r.c == c; }); }
-  var r = await fetch(API + '?action=list' + (c ? '&c=' + c : '') + '&_=' + Date.now(), { cache: 'no-store' });
-  return (await r.json()).rows || [];
+  return (await getJSON(API + '?action=list' + (c ? '&c=' + c : '') + '&_=' + Date.now(), { cache: 'no-store' })).rows || [];
 }
 
 // ── 화면 ──
@@ -219,7 +233,7 @@ function queue(f, v) {
     put(c, t, f, v).then(function () {
       if (S.pending[f] === v) delete S.pending[f];
       S.data[f] = v; setStatus('저장됨 ✓ ' + new Date().toTimeString().slice(0, 5));
-    }).catch(function () { setStatus('저장 실패 · 인터넷 연결을 확인해 주세요 (다시 쓰면 다시 보냄)'); });
+    }).catch(function (e) { setStatus('저장 실패: ' + e.message + ' · 다시 쓰면 다시 보내요'); });
   }, 900);
 }
 function maxStage(d) { var m = 0; Object.keys(d).forEach(function (f) { var x = /^p(\d)_/.exec(f); if (x && d[f]) m = Math.max(m, +x[1]); }); return m; }
@@ -237,7 +251,7 @@ async function load() {
       if (e.type === 'checkbox') e.checked = v === '1';
       else if (e.value !== v) { e.value = v; e.classList.remove('got'); void e.offsetWidth; e.classList.add('got'); }
     });
-  } catch (err) { setStatus('불러오기 실패 · 인터넷 연결을 확인해 주세요'); }
+  } catch (err) { setStatus(failMsg(err)); }
 }
 
 // ── 모든 팀 보기 ──
@@ -266,7 +280,12 @@ async function allView() {
   var b = document.getElementById('body'), view = S.view, day = S.d || TODAY;
   if (!b.querySelector('#teams')) b.innerHTML = '<div class="filter" id="flt"></div><div id="teams"><p class="empty">불러오는 중…</p></div><div class="tools"><button onclick="print()">인쇄 · PDF</button></div>';
   var rows;
-  try { rows = await list(); } catch (e) { document.getElementById('teams').innerHTML = '<p class="empty">불러오기 실패 · 인터넷 연결을 확인해 주세요</p>'; return; }
+  try { rows = await list(); } catch (e) {
+    var tm = document.getElementById('teams');
+    if (tm && !tm.querySelector('section')) tm.innerHTML = '<p class="empty">' + esc(failMsg(e)) + '</p>'; else setStatus(failMsg(e));
+    return;
+  }
+  setStatus('');
   if (S.view !== view || !document.getElementById('teams')) return;
   var by = byCase(rows, day), cs_ = CASES.filter(function (k) { return by[k.no]; });
   if (S.filter && !by[S.filter]) S.filter = 0;
@@ -282,7 +301,7 @@ async function resultsView() {
     return allView();
   }
   $app.innerHTML = '<div class="wrap"><h1>워크숍 설계실습 · 지난 결과</h1><p class="sub">날짜를 고르면 그날 팀들이 쓴 설계판을 모아 봅니다.</p><div id="days"><p class="empty">불러오는 중…</p></div></div>';
-  var rows; try { rows = await list(); } catch (e) { document.getElementById('days').innerHTML = '<p class="empty">불러오기 실패 · 인터넷 연결을 확인해 주세요</p>'; return; }
+  var rows; try { rows = await list(); } catch (e) { document.getElementById('days').innerHTML = '<p class="empty">' + esc(failMsg(e)) + '</p>'; setTimeout(function () { if (S.view === 'results' && !S.d) resultsView(); }, 8000); return; }
   var days = {}; rows.forEach(function (r) { if (r.v && r.d) (days[r.d] = days[r.d] || {})[r.c] = 1; });
   var ds = Object.keys(days).sort().reverse();
   document.getElementById('days').innerHTML = ds.length ? '<div class="cases">' + ds.map(function (d) {
@@ -293,7 +312,7 @@ setInterval(function () {
   if (document.hidden) return;
   if (S.view === 'board') load();
   else if ((S.view === 'all' || (S.view === 'results' && S.d)) && !window.getSelection().toString()) allView();
-}, 6000);
+}, 8000);
 
 parse();
 </script>
