@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>워크숍 설계실습</title>
+<style>
+@font-face{font-family:P;font-weight:400;src:url(../gongron3/fonts/Pretendard-Regular.woff2)}
+@font-face{font-family:P;font-weight:600;src:url(../gongron3/fonts/Pretendard-SemiBold.woff2)}
+@font-face{font-family:P;font-weight:700;src:url(../gongron3/fonts/Pretendard-Bold.woff2)}
+:root{--ink:#1d1d1b;--paper:#f6f3ec;--line:#e2ddd2;--mute:#6b675f;--c:#F2B705}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 P,-apple-system,sans-serif;word-break:keep-all}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 80px}
+h1{font-size:26px;line-height:1.3;margin:8px 0 4px}
+.sub{color:var(--mute);margin:0 0 20px}
+.cases{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.case{border:0;text-align:left;background:#fff;border-radius:16px;padding:18px;border-top:8px solid var(--cc);box-shadow:0 1px 3px #0001}
+.case b{display:block;font-size:13px;color:var(--cc);letter-spacing:.04em}
+.case strong{display:block;font-size:21px;margin:2px 0 6px}
+.case span{font-size:14px;color:var(--mute)}
+.teams{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}
+.teams button{border:2px solid var(--c);background:#fff;border-radius:14px;padding:16px 0;font-size:20px;font-weight:700}
+.teams button.on{background:var(--c);color:#fff}
+.back{border:0;background:none;color:var(--mute);padding:4px 0;font-size:15px}
+/* 사례 안 */
+.top{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--line)}
+.top .wrap{padding:10px 16px 0}
+.title{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.badge{background:var(--c);color:#fff;font-weight:700;border-radius:8px;padding:2px 10px;font-size:14px}
+.title strong{font-size:18px}
+.title .who{margin-left:auto;font-size:14px;color:var(--mute)}
+.title .who button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:2px 8px;font-size:13px}
+.tabs{display:flex;gap:4px;margin-top:8px}
+.tabs button{flex:1;border:0;background:none;padding:10px 4px;font-weight:700;color:var(--mute);border-bottom:3px solid transparent}
+.tabs button.on{color:var(--ink);border-color:var(--c)}
+.save{font-size:13px;color:var(--mute);text-align:right;min-height:20px;margin-top:6px}
+section{background:#fff;border-radius:16px;padding:18px;margin:14px 0;box-shadow:0 1px 3px #0001}
+section h2{font-size:18px;margin:0 0 4px}
+section h2 em{font-style:normal;color:var(--c);margin-right:6px}
+.hint{color:var(--mute);font-size:14px;margin:0 0 12px}
+/* 의뢰서 */
+.info{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0}
+.info dt{color:var(--mute)}.info dd{margin:0;font-weight:600}
+.doc p{margin:0 0 8px}
+.doc ul{margin:0;padding-left:20px}.doc li{margin:2px 0}
+.quote li{list-style:none;margin:0 0 8px -20px;padding:8px 12px;background:var(--paper);border-left:4px solid var(--c);border-radius:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;list-style:none;padding:0!important}
+.chips li{background:var(--paper);border-radius:20px;padding:4px 12px;margin:0}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{color:var(--mute);font-weight:600}
+.note{font-size:13px;color:var(--mute)}
+/* 설계판 */
+label.q{display:block;margin:14px 0 0;font-weight:700}
+label.q small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+textarea{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;min-height:72px;resize:vertical;background:#fffdf8;margin-top:6px}
+textarea:focus{outline:none;border-color:var(--c);background:#fff}
+textarea.got{animation:got 1.2s}
+@keyframes got{from{background:#fff3c4}}
+.stage{border:1.5px solid var(--line);border-radius:12px;padding:12px;margin:12px 0}
+.stage h3{margin:0;font-size:16px}
+.stage .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stage textarea{min-height:48px}
+.stage .row2 textarea{min-height:44px}
+.add{width:100%;border:1.5px dashed var(--c);background:none;border-radius:12px;padding:12px;font-weight:700;color:var(--ink)}
+.check{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);font-weight:600}
+.check input{width:22px;height:22px;flex:none;margin-top:2px;accent-color:var(--c)}
+.tools{display:flex;gap:8px;justify-content:flex-end;margin-top:10px}
+.tools button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:8px 14px}
+/* 모든 팀 */
+.filter{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.filter button{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:4px 14px}
+.filter button.on{background:var(--c);border-color:var(--c);color:#fff;font-weight:700}
+.team h2{display:flex;align-items:center;gap:8px}
+.team h3{font-size:15px;margin:16px 0 6px;color:var(--c)}
+.team td,.team th{white-space:pre-wrap}
+.team .kv th{width:28%}
+.empty{color:var(--mute);text-align:center;padding:30px 0}
+.demo{background:#fff3c4;border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:12px}
+@media (max-width:520px){.stage .row2{grid-template-columns:1fr 1fr}.teams{grid-template-columns:repeat(4,1fr)}}
+@media print{
+  body{background:#fff;font-size:12px}.top,.tools,.add,.filter,.save,.noprint,.demo{display:none!important}
+  section{box-shadow:none;border:1px solid #ccc;break-inside:avoid-page;padding:10px;margin:8px 0}
+  .team{break-before:page}.team:first-of-type{break-before:auto}
+  textarea{border:0;border-bottom:1px solid #ccc;border-radius:0;min-height:0;resize:none;background:none}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="config.js"></script>
+<script src="cases.js"></script>
+<script>
+// ── 저장: 칸마다 한 줄씩 보내고, 불러올 때는 칸마다 마지막 값 ──
+var API = (window.WD_API || '').trim(), DEMO = !API;
+var DEV = localStorage.getItem('wd-dev') || Math.random().toString(36).slice(2, 10);
+localStorage.setItem('wd-dev', DEV);
+function demoRows() { try { return JSON.parse(localStorage.getItem('wd-demo') || '{}'); } catch (e) { return {}; } }
+async function put(c, t, f, v) {
+  if (DEMO) { var d = demoRows(); d[c + '|' + t + '|' + f] = { t: Date.now(), c: '' + c, team: '' + t, f: f, v: v }; localStorage.setItem('wd-demo', JSON.stringify(d)); return; }
+  var r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ c: c, t: t, f: f, v: v, id: DEV }) });
+  var j = await r.json(); if (j.error) throw new Error(j.error);
+}
+async function list(c) {
+  if (DEMO) { var d = demoRows(); return Object.keys(d).map(function (k) { return d[k]; }).filter(function (r) { return r.c == c; }); }
+  var r = await fetch(API + '?action=list&c=' + c + '&_=' + Date.now(), { cache: 'no-store' });
+  return (await r.json()).rows || [];
+}
+
+// ── 화면 ──
+var S = { c: 0, t: 0, view: 'case', show: 0, data: {}, pending: {}, timers: {}, filter: 0 };
+var $app = document.getElementById('app');
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); }
+function cs() { return CASES[S.c - 1]; }
+function go(h) { location.hash = h; }
+function parse() {
+  var p = new URLSearchParams(location.hash.slice(1));
+  S.c = +p.get('c') || 0; S.t = +p.get('t') || 0; S.view = p.get('v') || (S.t ? 'board' : 'case');
+  if (S.c) localStorage.setItem('wd-last', location.hash);
+  render();
+}
+window.addEventListener('hashchange', parse);
+
+function render() {
+  document.documentElement.style.setProperty('--c', S.c ? cs().color : '#1d1d1b');
+  if (!S.c) return home();
+  if (!S.t && S.view === 'board') S.view = 'case';
+  $app.innerHTML = top() + '<div class="wrap" id="body"></div>';
+  ({ case: caseView, board: boardView, all: allView, team: teamPick })[S.view]();
+}
+
+function home() {
+  var last = localStorage.getItem('wd-last');
+  $app.innerHTML = '<div class="wrap"><h1>워크숍 설계실습</h1><p class="sub">여러분은 의뢰기관으로부터 워크숍 기획과 진행을 요청받은 퍼실리테이터입니다.<br>우리 팀이 맡은 사례를 고르세요.</p>' +
+    (DEMO ? '<div class="demo">연습 모드: 이 휴대폰에만 저장됩니다.</div>' : '') +
+    '<div class="cases">' + CASES.map(function (k) {
+      return '<button class="case" style="--cc:' + k.color + '" onclick="go(\'c=' + k.no + '&v=team\')"><b>CASE 0' + k.no + '</b><strong>' + k.title + '</strong><span>' + esc(k.info[2][1]) + ' · ' + esc(k.info[3][1]) + '<br>' + esc(k.info[0][1]) + '</span></button>';
+    }).join('') + '</div>' +
+    (last ? '<p style="margin-top:24px"><button class="back" onclick="go(\'' + last.slice(1) + '\')">← 방금 보던 곳으로 돌아가기</button></p>' : '') + '</div>';
+}
+
+function top() {
+  var k = cs();
+  return '<div class="top"><div class="wrap"><div class="title"><button class="back" onclick="go(\'\')">←</button><span class="badge">CASE 0' + k.no + '</span><strong>' + k.title + '</strong>' +
+    '<span class="who">' + (S.t ? S.t + '팀 ' : '') + '<button onclick="go(\'c=' + S.c + '&v=team\')">' + (S.t ? '팀 바꾸기' : '팀 고르기') + '</button></span></div>' +
+    '<div class="tabs">' + [['case', '① 의뢰서 읽기'], ['board', '② 우리 팀 설계판'], ['all', '③ 모든 팀 보기']].map(function (x) {
+      var h = 'c=' + S.c + (S.t ? '&t=' + S.t : '') + '&v=' + (x[0] === 'board' && !S.t ? 'team' : x[0]);
+      return '<button class="' + (S.view === x[0] ? 'on' : '') + '" onclick="go(\'' + h + '\')">' + x[1] + '</button>';
+    }).join('') + '</div><div class="save" id="save"></div></div></div>';
+}
+
+function teamPick() {
+  var b = document.getElementById('body');
+  b.innerHTML = '<section><h2>우리 팀 번호를 고르세요</h2><p class="hint">같은 팀은 같은 번호를 고르면, 여러 휴대폰에서 한 설계판을 함께 씁니다.</p><div class="teams">' +
+    Array.from({ length: TEAMS }, function (_, i) { return '<button class="' + (S.t === i + 1 ? 'on' : '') + '" onclick="go(\'c=' + S.c + '&t=' + (i + 1) + '&v=case\')">' + (i + 1) + '팀</button>'; }).join('') +
+    '</div><button class="back" onclick="go(\'c=' + S.c + '&v=case\')">팀 없이 의뢰서만 보기 →</button></section>';
+}
+
+function ul(a, cls) { return '<ul class="' + (cls || '') + '">' + a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; }
+function caseView() {
+  var k = cs(), n = 1, h = '';
+  h += '<section class="doc"><p class="hint">사전 인터뷰 정리서</p><h2 style="font-size:21px">' + esc(k.topic) + '</h2><dl class="info" style="margin-top:12px">' + k.info.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + esc(x[1]) + '</dd>'; }).join('') + '</dl></section>';
+  h += '<section class="doc"><h2><em>' + (++n) + '</em>의뢰 배경</h2>' + k.background.map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') + '</section>';
+  h += '<section class="doc"><h2><em>' + (++n) + '</em>참여자 특성</h2>' + (k.table ? '<table style="margin-bottom:10px"><tr>' + k.table.head.map(function (x) { return '<th>' + x + '</th>'; }).join('') + '</tr>' + k.table.rows.map(function (r) { return '<tr>' + r.map(function (x) { return '<td>' + esc(x) + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>' : '') + ul(k.people) + '</section>';
+  h += '<section class="doc"><h2><em>' + (++n) + '</em>기관 담당자의 요구사항</h2>' + ul(k.quote ? k.asks.map(function (x) { return '“' + x + '”'; }) : k.asks, 'quote') + '</section>';
+  if (k.extra) h += '<section class="doc"><h2><em>' + (++n) + '</em>' + k.extra.title + '</h2>' + ul(k.extra.items, k.extra.chips ? 'chips' : '') + (k.extra.after ? '<p class="note" style="margin-top:8px">' + esc(k.extra.after) + '</p>' : '') + '</section>';
+  h += '<section class="doc"><h2><em>' + (++n) + '</em>기대하는 결과물</h2>' + ul(k.outputs) + '</section>';
+  h += '<section class="doc"><h2><em>' + (++n) + '</em>운영 조건 및 유의사항</h2>' + ul(k.conditions) + '</section>';
+  h += '<p class="note">※ ' + esc(k.note) + '</p>';
+  h += S.t ? '<button class="add" onclick="go(\'c=' + S.c + '&t=' + S.t + '&v=board\')">다 읽었으면 → ② 우리 팀 설계판 쓰기</button>' : '<button class="add" onclick="go(\'c=' + S.c + '&v=team\')">팀 고르고 설계판 쓰기 →</button>';
+  document.getElementById('body').innerHTML = h; scrollTo(0, 0);
+}
+
+// ── 설계판 ──
+function ta(f, label, hint) {
+  return (label ? '<label class="q" for="f_' + f + '">' + label + (hint ? '<small>' + hint + '</small>' : '') + '</label>' : '') +
+    '<textarea id="f_' + f + '" data-f="' + f + '" placeholder="' + (label ? '' : esc(hint)) + '"></textarea>';
+}
+function boardView() {
+  var h = (DEMO ? '<div class="demo">연습 모드: 이 휴대폰에만 저장됩니다. 팀원과 함께 쓰려면 진행자에게 알려 주세요.</div>' : '') +
+    '<p class="hint" style="margin-top:12px">쓰는 대로 저장되고, 같은 팀 휴대폰에도 몇 초 뒤에 나타납니다. 칸은 나눠서 쓰면 좋아요.</p>';
+  h += '<section><h2><em>STEP 1</em>의뢰 내용 분석</h2><p class="hint">의뢰서를 읽고 짧게 적어요.</p>' + STEP1.map(function (x) { return ta(x[0], x[1], x[2]); }).join('') + '</section>';
+  h += '<section><h2><em>STEP 2</em>워크숍 설계</h2><p class="hint">워크숍 전체 그림을 그려요.</p>' + STEP2.map(function (x) { return ta(x[0], x[1], x[2]); }).join('') + '</section>';
+  h += '<section><h2><em>STEP 3</em>세부 프로세스 설계</h2><p class="hint">여는 순서부터 마무리까지, 단계마다 한 칸씩. 운영시간: <b>' + cs().info[3][1] + '</b></p><div id="stages"></div><button class="add" id="addStage">+ 단계 추가</button></section>';
+  h += '<section><h2><em>STEP 4</em>설계안 점검</h2><p class="hint">다 쓰고 나서 하나씩 확인해요. 아니면 STEP 2·3으로 돌아가 고쳐요.</p>' +
+    STEP4.map(function (x) { return '<label class="check"><input type="checkbox" data-f="' + x[0] + '">' + x[1] + '</label>'; }).join('') +
+    ta('s4', '점검하며 고친 점·남은 고민', '') + '</section>';
+  h += '<div class="tools"><button onclick="print()">인쇄 · PDF</button></div>';
+  document.getElementById('body').innerHTML = h;
+  S.show = 3; drawStages();
+  document.getElementById('addStage').onclick = function () { S.show = Math.min(STEP3_ROWS, S.show + 1); drawStages(); };
+  bind(document.getElementById('body'));
+  load();
+}
+function drawStages() {
+  var box = document.getElementById('stages'), old = {};
+  box.querySelectorAll('[data-f]').forEach(function (e) { old[e.dataset.f] = e.value; });
+  var html = '';
+  for (var i = 1; i <= S.show; i++) {
+    var p = 'p' + i + '_';
+    html += '<div class="stage"><h3>' + i + '단계</h3><div class="row2">' + ta(p + 'time', '', '시각 (예: 14:00)') + ta(p + 'dur', '', '소요시간 (예: 15분)') + '</div>' +
+      ta(p + 'goal', '', '단계별 목표 · 이 단계에서 이룰 것') + ta(p + 'act', '', '주요 활동 및 질문 · 무엇을 하고, 어떤 질문을 던지나요?') +
+      '<div class="row2">' + ta(p + 'out', '', '결과물') + ta(p + 'prep', '', '준비물') + '</div></div>';
+  }
+  box.innerHTML = html;
+  box.querySelectorAll('[data-f]').forEach(function (e) { var f = e.dataset.f; e.value = old[f] != null ? old[f] : (S.data[f] || ''); });
+  bind(box);
+  document.getElementById('addStage').style.display = S.show >= STEP3_ROWS ? 'none' : '';
+}
+function bind(root) {
+  root.querySelectorAll('[data-f]').forEach(function (e) {
+    if (e.dataset.b) return; e.dataset.b = 1;
+    e.addEventListener(e.type === 'checkbox' ? 'change' : 'input', function () { queue(e.dataset.f, e.type === 'checkbox' ? (e.checked ? '1' : '') : e.value); });
+  });
+}
+function status(t) { var s = document.getElementById('save'); if (s) s.textContent = t; }
+function queue(f, v) {
+  S.pending[f] = v; clearTimeout(S.timers[f]); status('저장 중…');
+  S.timers[f] = setTimeout(function () {
+    var c = S.c, t = S.t;
+    put(c, t, f, v).then(function () {
+      if (S.pending[f] === v) delete S.pending[f];
+      S.data[f] = v; status('저장됨 ✓ ' + new Date().toTimeString().slice(0, 5));
+    }).catch(function () { status('저장 실패 · 인터넷 연결을 확인해 주세요 (다시 쓰면 다시 보냄)'); });
+  }, 900);
+}
+function maxStage(d) { var m = 0; Object.keys(d).forEach(function (f) { var x = /^p(\d)_/.exec(f); if (x && d[f]) m = Math.max(m, +x[1]); }); return m; }
+async function load() {
+  var c = S.c, t = S.t;
+  try {
+    var rows = await list(c);
+    if (c !== S.c || t !== S.t || S.view !== 'board') return;
+    var d = {}; rows.forEach(function (r) { if (+r.team === t) d[r.f] = r.v; });
+    S.data = d;
+    var need = Math.max(3, maxStage(d) + 1); if (need > S.show) { S.show = Math.min(STEP3_ROWS, need); drawStages(); }
+    document.querySelectorAll('#body [data-f]').forEach(function (e) {
+      var f = e.dataset.f; if (e === document.activeElement || f in S.pending) return;
+      var v = d[f] || '';
+      if (e.type === 'checkbox') e.checked = v === '1';
+      else if (e.value !== v) { e.value = v; e.classList.remove('got'); void e.offsetWidth; e.classList.add('got'); }
+    });
+  } catch (err) { status('불러오기 실패 · 인터넷 연결을 확인해 주세요'); }
+}
+
+// ── 모든 팀 보기 ──
+function row(label, v) { return v ? '<tr><th>' + label + '</th><td>' + esc(v) + '</td></tr>' : ''; }
+async function allView() {
+  var b = document.getElementById('body');
+  b.innerHTML = '<div class="filter" id="flt"></div><div id="teams"><p class="empty">불러오는 중…</p></div><div class="tools"><button onclick="print()">인쇄 · PDF</button></div>';
+  var c = S.c, rows;
+  try { rows = await list(c); } catch (e) { document.getElementById('teams').innerHTML = '<p class="empty">불러오기 실패 · 인터넷 연결을 확인해 주세요</p>'; return; }
+  if (c !== S.c || S.view !== 'all') return;
+  var by = {}; rows.forEach(function (r) { if (r.v) (by[r.team] = by[r.team] || {})[r.f] = r.v; });
+  var ts = Object.keys(by).map(Number).sort(function (a, b) { return a - b; });
+  if (S.filter && ts.indexOf(S.filter) < 0) S.filter = 0;
+  document.getElementById('flt').innerHTML = ts.length ? ['전체'].concat(ts).map(function (x, i) { var v = i ? x : 0; return '<button class="' + (S.filter === v ? 'on' : '') + '" onclick="S.filter=' + v + ';allView()">' + (i ? x + '팀' : '전체') + '</button>'; }).join('') : '';
+  var show = S.filter ? [S.filter] : ts;
+  document.getElementById('teams').innerHTML = show.length ? show.map(function (t) {
+    var d = by[t], h = '<section class="team"><h2><span class="badge">' + t + '팀</span>' + esc(d.topic || '(주제 아직 없음)') + '</h2>';
+    var s1 = STEP1.map(function (x) { return row(x[1], d[x[0]]); }).join('');
+    if (s1) h += '<h3>STEP 1 의뢰 내용 분석</h3><table class="kv">' + s1 + '</table>';
+    var s2 = STEP2.slice(1).map(function (x) { return row(x[1], d[x[0]]); }).join('');
+    if (s2) h += '<h3>STEP 2 워크숍 설계</h3><table class="kv">' + s2 + '</table>';
+    var st = ''; for (var i = 1; i <= STEP3_ROWS; i++) {
+      var p = 'p' + i + '_'; if (!STEP3.some(function (x) { return d[p + x[0]]; })) continue;
+      st += '<tr>' + STEP3.map(function (x) { return '<td>' + esc(d[p + x[0]] || '') + '</td>'; }).join('') + '</tr>';
+    }
+    if (st) h += '<h3>STEP 3 세부 프로세스</h3><div style="overflow-x:auto"><table style="min-width:640px"><tr>' + STEP3.map(function (x) { return '<th>' + x[1] + '</th>'; }).join('') + '</tr>' + st + '</table></div>';
+    var ok = STEP4.filter(function (x) { return d[x[0]] === '1'; }).length;
+    if (ok || d.s4) h += '<h3>STEP 4 점검 (' + ok + '/' + STEP4.length + ')</h3>' + (d.s4 ? '<p style="white-space:pre-wrap;margin:0">' + esc(d.s4) + '</p>' : '');
+    return h + '</section>';
+  }).join('') : '<p class="empty">아직 쓴 팀이 없어요.</p>';
+}
+setInterval(function () {
+  if (document.hidden) return;
+  if (S.view === 'board') load();
+  else if (S.view === 'all' && !window.getSelection().toString()) allView();
+}, 6000);
+
+parse();
+</script>
+</body>
+</html>
