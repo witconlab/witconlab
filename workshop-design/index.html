@@ -123,7 +123,9 @@ async function getJSON(url, opt) {
 function failMsg(e) { return '불러오기 실패: ' + ((e && e.message) || '알 수 없음') + ' · 잠시 뒤 자동으로 다시 시도해요'; }
 async function list(c) {
   if (DEMO) { var d = demoRows(); return Object.keys(d).map(function (k) { return d[k]; }).filter(function (r) { return !c || r.c == c; }); }
-  return (await getJSON(API + '?action=list' + (c ? '&c=' + c : '') + '&_=' + Date.now(), { cache: 'no-store' })).rows || [];
+  // 사례 번호를 주소에 붙이면 구글이 '파일을 열 수 없음'으로 막는 경우가 있어(c=3) 늘 전체를 받아 여기서 거름
+  var rows = (await getJSON(API + '?action=list&_=' + Date.now(), { cache: 'no-store' })).rows || [];
+  return rows.filter(function (r) { return !c || r.c == c; });
 }
 
 // ── 화면 ──
