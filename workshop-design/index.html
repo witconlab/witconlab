@@ -91,52 +91,55 @@ textarea.got{animation:got 1.2s}
 <body>
 <div id="app"></div>
 <script src="config.js"></script>
+<script>if (/[?&]results\b/.test(location.search)) window.RESULTS = 1;</script>
 <script src="cases.js"></script>
 <script>
-// ── 저장: 칸마다 한 줄씩 보내고, 불러올 때는 칸마다 마지막 값 ──
+// ── 저장: 칸마다 한 줄씩 보내고, 불러올 때는 날짜·칸마다 마지막 값 ──
+// 사례 하나 = 팀 하나 (같은 사례를 고른 사람끼리 설계판 하나를 함께 씀). 시트의 팀 칸은 늘 1.
+var TODAY = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10); // 한국 날짜 = 회차
 var API = (window.WD_API || '').trim(), DEMO = !API;
 var DEV = localStorage.getItem('wd-dev') || Math.random().toString(36).slice(2, 10);
 localStorage.setItem('wd-dev', DEV);
 function demoRows() { try { return JSON.parse(localStorage.getItem('wd-demo') || '{}'); } catch (e) { return {}; } }
 async function put(c, t, f, v) {
-  if (DEMO) { var d = demoRows(); d[c + '|' + t + '|' + f] = { t: Date.now(), c: '' + c, team: '' + t, f: f, v: v }; localStorage.setItem('wd-demo', JSON.stringify(d)); return; }
+  if (DEMO) { var d = demoRows(); d[TODAY + '|' + c + '|' + t + '|' + f] = { t: Date.now(), d: TODAY, c: '' + c, team: '' + t, f: f, v: v }; localStorage.setItem('wd-demo', JSON.stringify(d)); return; }
   var r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ c: c, t: t, f: f, v: v, id: DEV }) });
   var j = await r.json(); if (j.error) throw new Error(j.error);
 }
 async function list(c) {
-  if (DEMO) { var d = demoRows(); return Object.keys(d).map(function (k) { return d[k]; }).filter(function (r) { return r.c == c; }); }
-  var r = await fetch(API + '?action=list&c=' + c + '&_=' + Date.now(), { cache: 'no-store' });
+  if (DEMO) { var d = demoRows(); return Object.keys(d).map(function (k) { return d[k]; }).filter(function (r) { return !c || r.c == c; }); }
+  var r = await fetch(API + '?action=list' + (c ? '&c=' + c : '') + '&_=' + Date.now(), { cache: 'no-store' });
   return (await r.json()).rows || [];
 }
 
 // ── 화면 ──
-var S = { c: 0, t: 0, view: 'case', show: 0, data: {}, pending: {}, timers: {}, filter: 0 };
+var S = { c: 0, t: 0, d: '', view: 'case', show: 0, data: {}, pending: {}, timers: {}, filter: 0 };
 var $app = document.getElementById('app');
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (m) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]; }); }
 function cs() { return CASES[S.c - 1]; }
 function go(h) { location.hash = h; }
 function parse() {
   var p = new URLSearchParams(location.hash.slice(1));
-  S.c = +p.get('c') || 0; S.t = +p.get('t') || 0; S.view = p.get('v') || (S.t ? 'board' : 'case');
-  if (S.c) localStorage.setItem('wd-last', location.hash);
+  S.c = +p.get('c') || 0; S.t = S.c ? 1 : 0; S.d = p.get('d') || ''; S.view = p.get('v') || (window.RESULTS ? 'results' : 'case');
+  if (S.c && S.view !== 'results') localStorage.setItem('wd-last', location.hash);
   render();
 }
 window.addEventListener('hashchange', parse);
 
 function render() {
   document.documentElement.style.setProperty('--c', S.c ? cs().color : '#1d1d1b');
+  if (S.view === 'results') return resultsView();
   if (!S.c) return home();
-  if (!S.t && S.view === 'board') S.view = 'case';
   $app.innerHTML = header() + '<div class="wrap" id="body"></div>';
-  ({ case: caseView, board: boardView, all: allView, team: teamPick })[S.view]();
+  ({ case: caseView, board: boardView, all: allView })[S.view]();
 }
 
 function home() {
   var last = localStorage.getItem('wd-last');
-  $app.innerHTML = '<div class="wrap"><h1>워크숍 설계실습</h1><p class="sub">여러분은 의뢰기관으로부터 워크숍 기획과 진행을 요청받은 퍼실리테이터입니다.<br>우리 팀이 맡은 사례를 고르세요.</p>' +
+  $app.innerHTML = '<div class="wrap"><h1>워크숍 설계실습</h1><p class="sub">여러분은 의뢰기관으로부터 워크숍 기획과 진행을 요청받은 퍼실리테이터입니다.<br>우리 팀이 맡은 사례를 고르세요. 같은 사례를 고른 사람끼리 설계판 하나를 함께 씁니다.</p>' +
     (DEMO ? '<div class="demo">연습 모드: 이 휴대폰에만 저장됩니다.</div>' : '') +
     '<div class="cases">' + CASES.map(function (k) {
-      return '<button class="case" style="--cc:' + k.color + '" onclick="go(\'c=' + k.no + '&v=team\')"><b>CASE 0' + k.no + '</b><strong>' + k.title + '</strong><span>' + esc(k.info[2][1]) + ' · ' + esc(k.info[3][1]) + '<br>' + esc(k.info[0][1]) + '</span></button>';
+      return '<button class="case" style="--cc:' + k.color + '" onclick="go(\'c=' + k.no + '&v=case\')"><b>CASE 0' + k.no + '</b><strong>' + k.title + '</strong><span>' + esc(k.info[2][1]) + ' · ' + esc(k.info[3][1]) + '<br>' + esc(k.info[0][1]) + '</span></button>';
     }).join('') + '</div>' +
     (last ? '<p style="margin-top:24px"><button class="back" onclick="go(\'' + last.slice(1) + '\')">← 방금 보던 곳으로 돌아가기</button></p>' : '') + '</div>';
 }
@@ -144,18 +147,11 @@ function home() {
 function header() {
   var k = cs();
   return '<div class="top"><div class="wrap"><div class="title"><button class="back" onclick="go(\'\')">←</button><span class="badge">CASE 0' + k.no + '</span><strong>' + k.title + '</strong>' +
-    '<span class="who">' + (S.t ? S.t + '팀 ' : '') + '<button onclick="go(\'c=' + S.c + '&v=team\')">' + (S.t ? '팀 바꾸기' : '팀 고르기') + '</button></span></div>' +
+    '</div>' +
     '<div class="tabs">' + [['case', '① 의뢰서'], ['board', '② 우리 팀 설계판'], ['all', '③ 모든 팀']].map(function (x) {
-      var h = 'c=' + S.c + (S.t ? '&t=' + S.t : '') + '&v=' + (x[0] === 'board' && !S.t ? 'team' : x[0]);
+      var h = 'c=' + S.c + '&v=' + x[0];
       return '<button class="' + (S.view === x[0] ? 'on' : '') + '" onclick="go(\'' + h + '\')">' + x[1] + '</button>';
     }).join('') + '</div><div class="save" id="save"></div></div></div>';
-}
-
-function teamPick() {
-  var b = document.getElementById('body');
-  b.innerHTML = '<section><h2>우리 팀 번호를 고르세요</h2><p class="hint">같은 팀은 같은 번호를 고르면, 여러 휴대폰에서 한 설계판을 함께 씁니다.</p><div class="teams">' +
-    Array.from({ length: TEAMS }, function (_, i) { return '<button class="' + (S.t === i + 1 ? 'on' : '') + '" onclick="go(\'c=' + S.c + '&t=' + (i + 1) + '&v=case\')">' + (i + 1) + '팀</button>'; }).join('') +
-    '</div><button class="back" onclick="go(\'c=' + S.c + '&v=case\')">팀 없이 의뢰서만 보기 →</button></section>';
 }
 
 function ul(a, cls) { return '<ul class="' + (cls || '') + '">' + a.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>'; }
@@ -169,7 +165,7 @@ function caseView() {
   h += '<section class="doc"><h2><em>' + (++n) + '</em>기대하는 결과물</h2>' + ul(k.outputs) + '</section>';
   h += '<section class="doc"><h2><em>' + (++n) + '</em>운영 조건 및 유의사항</h2>' + ul(k.conditions) + '</section>';
   h += '<p class="note">※ ' + esc(k.note) + '</p>';
-  h += S.t ? '<button class="add" onclick="go(\'c=' + S.c + '&t=' + S.t + '&v=board\')">다 읽었으면 → ② 우리 팀 설계판 쓰기</button>' : '<button class="add" onclick="go(\'c=' + S.c + '&v=team\')">팀 고르고 설계판 쓰기 →</button>';
+  h += '<button class="add" onclick="go(\'c=' + S.c + '&v=board\')">다 읽었으면 → ② 우리 팀 설계판 쓰기</button>';
   document.getElementById('body').innerHTML = h; scrollTo(0, 0);
 }
 
@@ -179,8 +175,8 @@ function ta(f, label, hint) {
     '<textarea id="f_' + f + '" data-f="' + f + '" placeholder="' + (label ? '' : esc(hint)) + '"></textarea>';
 }
 function boardView() {
-  var h = (DEMO ? '<div class="demo">연습 모드: 이 휴대폰에만 저장됩니다. 팀원과 함께 쓰려면 진행자에게 알려 주세요.</div>' : '') +
-    '<p class="hint" style="margin-top:12px">쓰는 대로 저장되고, 같은 팀 휴대폰에도 몇 초 뒤에 나타납니다. 칸은 나눠서 쓰면 좋아요.</p>';
+  var h = (DEMO ? '<div class="demo">연습 모드: 이 휴대폰에만 저장됩니다.</div>' : '') +
+    '<p class="hint" style="margin-top:12px">쓰는 대로 저장되고, 같은 사례를 고른 팀원 휴대폰에도 몇 초 뒤에 나타납니다. 칸을 나눠 맡아 쓰면 좋아요.</p>';
   h += '<section><h2><em>STEP 1</em>의뢰 내용 분석</h2><p class="hint">의뢰서를 읽고 짧게 적어요.</p>' + STEP1.map(function (x) { return ta(x[0], x[1], x[2]); }).join('') + '</section>';
   h += '<section><h2><em>STEP 2</em>워크숍 설계</h2><p class="hint">워크숍 전체 그림을 그려요.</p>' + STEP2.map(function (x) { return ta(x[0], x[1], x[2]); }).join('') + '</section>';
   h += '<section><h2><em>STEP 3</em>세부 프로세스 설계</h2><p class="hint">여는 순서부터 마무리까지, 단계마다 한 칸씩. 운영시간: <b>' + cs().info[3][1] + '</b></p><div id="stages"></div><button class="add" id="addStage">+ 단계 추가</button></section>';
@@ -232,7 +228,7 @@ async function load() {
   try {
     var rows = await list(c);
     if (c !== S.c || t !== S.t || S.view !== 'board') return;
-    var d = {}; rows.forEach(function (r) { if (+r.team === t) d[r.f] = r.v; });
+    var d = {}; rows.forEach(function (r) { if (+r.team === t && (r.d || TODAY) === TODAY) d[r.f] = r.v; });
     S.data = d;
     var need = Math.max(3, maxStage(d) + 1); if (need > S.show) { S.show = Math.min(STEP3_ROWS, need); drawStages(); }
     document.querySelectorAll('#body [data-f]').forEach(function (e) {
@@ -246,37 +242,57 @@ async function load() {
 
 // ── 모든 팀 보기 ──
 function row(label, v) { return v ? '<tr><th>' + label + '</th><td>' + esc(v) + '</td></tr>' : ''; }
+function teamCard(k, d) {
+  var h = '<section class="team" style="--c:' + k.color + '"><h2><span class="badge">CASE 0' + k.no + '</span>' + k.title + '</h2><p class="hint">' + esc(d.topic ? '주제: ' + d.topic : k.topic) + '</p>';
+  var s1 = STEP1.map(function (x) { return row(x[1], d[x[0]]); }).join('');
+  if (s1) h += '<h3>STEP 1 의뢰 내용 분석</h3><table class="kv">' + s1 + '</table>';
+  var s2 = STEP2.map(function (x) { return row(x[1], d[x[0]]); }).join('');
+  if (s2) h += '<h3>STEP 2 워크숍 설계</h3><table class="kv">' + s2 + '</table>';
+  var st = ''; for (var i = 1; i <= STEP3_ROWS; i++) {
+    var p = 'p' + i + '_'; if (!STEP3.some(function (x) { return d[p + x[0]]; })) continue;
+    st += '<tr>' + STEP3.map(function (x) { return '<td>' + esc(d[p + x[0]] || '') + '</td>'; }).join('') + '</tr>';
+  }
+  if (st) h += '<h3>STEP 3 세부 프로세스</h3><div style="overflow-x:auto"><table style="min-width:640px"><tr>' + STEP3.map(function (x) { return '<th>' + x[1] + '</th>'; }).join('') + '</tr>' + st + '</table></div>';
+  var ok = STEP4.filter(function (x) { return d[x[0]] === '1'; }).length;
+  if (ok || d.s4) h += '<h3>STEP 4 점검 (' + ok + '/' + STEP4.length + ')</h3>' + (d.s4 ? '<p style="white-space:pre-wrap;margin:0">' + esc(d.s4) + '</p>' : '');
+  return h + '</section>';
+}
+// 날짜 하나의 사례별 칸 값 {c: {f: v}}
+function byCase(rows, day) {
+  var by = {}; rows.forEach(function (r) { if (r.v && (r.d || TODAY) === day) (by[r.c] = by[r.c] || {})[r.f] = r.v; });
+  return by;
+}
 async function allView() {
-  var b = document.getElementById('body');
-  b.innerHTML = '<div class="filter" id="flt"></div><div id="teams"><p class="empty">불러오는 중…</p></div><div class="tools"><button onclick="print()">인쇄 · PDF</button></div>';
-  var c = S.c, rows;
-  try { rows = await list(c); } catch (e) { document.getElementById('teams').innerHTML = '<p class="empty">불러오기 실패 · 인터넷 연결을 확인해 주세요</p>'; return; }
-  if (c !== S.c || S.view !== 'all') return;
-  var by = {}; rows.forEach(function (r) { if (r.v) (by[r.team] = by[r.team] || {})[r.f] = r.v; });
-  var ts = Object.keys(by).map(Number).sort(function (a, b) { return a - b; });
-  if (S.filter && ts.indexOf(S.filter) < 0) S.filter = 0;
-  document.getElementById('flt').innerHTML = ts.length ? ['전체'].concat(ts).map(function (x, i) { var v = i ? x : 0; return '<button class="' + (S.filter === v ? 'on' : '') + '" onclick="S.filter=' + v + ';allView()">' + (i ? x + '팀' : '전체') + '</button>'; }).join('') : '';
-  var show = S.filter ? [S.filter] : ts;
-  document.getElementById('teams').innerHTML = show.length ? show.map(function (t) {
-    var d = by[t], h = '<section class="team"><h2><span class="badge">' + t + '팀</span>' + esc(d.topic || '(주제 아직 없음)') + '</h2>';
-    var s1 = STEP1.map(function (x) { return row(x[1], d[x[0]]); }).join('');
-    if (s1) h += '<h3>STEP 1 의뢰 내용 분석</h3><table class="kv">' + s1 + '</table>';
-    var s2 = STEP2.slice(1).map(function (x) { return row(x[1], d[x[0]]); }).join('');
-    if (s2) h += '<h3>STEP 2 워크숍 설계</h3><table class="kv">' + s2 + '</table>';
-    var st = ''; for (var i = 1; i <= STEP3_ROWS; i++) {
-      var p = 'p' + i + '_'; if (!STEP3.some(function (x) { return d[p + x[0]]; })) continue;
-      st += '<tr>' + STEP3.map(function (x) { return '<td>' + esc(d[p + x[0]] || '') + '</td>'; }).join('') + '</tr>';
-    }
-    if (st) h += '<h3>STEP 3 세부 프로세스</h3><div style="overflow-x:auto"><table style="min-width:640px"><tr>' + STEP3.map(function (x) { return '<th>' + x[1] + '</th>'; }).join('') + '</tr>' + st + '</table></div>';
-    var ok = STEP4.filter(function (x) { return d[x[0]] === '1'; }).length;
-    if (ok || d.s4) h += '<h3>STEP 4 점검 (' + ok + '/' + STEP4.length + ')</h3>' + (d.s4 ? '<p style="white-space:pre-wrap;margin:0">' + esc(d.s4) + '</p>' : '');
-    return h + '</section>';
-  }).join('') : '<p class="empty">아직 쓴 팀이 없어요.</p>';
+  var b = document.getElementById('body'), view = S.view, day = S.d || TODAY;
+  if (!b.querySelector('#teams')) b.innerHTML = '<div class="filter" id="flt"></div><div id="teams"><p class="empty">불러오는 중…</p></div><div class="tools"><button onclick="print()">인쇄 · PDF</button></div>';
+  var rows;
+  try { rows = await list(); } catch (e) { document.getElementById('teams').innerHTML = '<p class="empty">불러오기 실패 · 인터넷 연결을 확인해 주세요</p>'; return; }
+  if (S.view !== view || !document.getElementById('teams')) return;
+  var by = byCase(rows, day), cs_ = CASES.filter(function (k) { return by[k.no]; });
+  if (S.filter && !by[S.filter]) S.filter = 0;
+  document.getElementById('flt').innerHTML = cs_.length > 1 ? [{ no: 0 }].concat(cs_).map(function (k) { return '<button class="' + (S.filter === k.no ? 'on' : '') + '" onclick="S.filter=' + k.no + ';allView()">' + (k.no ? 'CASE 0' + k.no : '전체') + '</button>'; }).join('') : '';
+  var show = cs_.filter(function (k) { return !S.filter || k.no === S.filter; });
+  document.getElementById('teams').innerHTML = show.length ? show.map(function (k) { return teamCard(k, by[k.no]); }).join('') : '<p class="empty">' + (S.d ? '이 날 쓴 팀이 없어요.' : '오늘 아직 쓴 팀이 없어요.') + '</p>';
+}
+// ── 지난 결과 (results.html): 날짜(회차) 고르기 → 그날 모든 팀 ──
+async function resultsView() {
+  document.documentElement.style.setProperty('--c', '#1d1d1b');
+  if (S.d) {
+    $app.innerHTML = '<div class="top"><div class="wrap" style="padding-bottom:10px"><div class="title"><button class="back" onclick="go(\'v=results\')">←</button><strong>' + S.d.replace(/-/g, '. ') + '. 결과</strong></div></div></div><div class="wrap" id="body"></div>';
+    return allView();
+  }
+  $app.innerHTML = '<div class="wrap"><h1>워크숍 설계실습 · 지난 결과</h1><p class="sub">날짜를 고르면 그날 팀들이 쓴 설계판을 모아 봅니다.</p><div id="days"><p class="empty">불러오는 중…</p></div></div>';
+  var rows; try { rows = await list(); } catch (e) { document.getElementById('days').innerHTML = '<p class="empty">불러오기 실패 · 인터넷 연결을 확인해 주세요</p>'; return; }
+  var days = {}; rows.forEach(function (r) { if (r.v && r.d) (days[r.d] = days[r.d] || {})[r.c] = 1; });
+  var ds = Object.keys(days).sort().reverse();
+  document.getElementById('days').innerHTML = ds.length ? '<div class="cases">' + ds.map(function (d) {
+    return '<button class="case" style="--cc:#1d1d1b" onclick="go(\'v=results&d=' + d + '\')"><b>' + d.replace(/-/g, '. ') + '.</b><strong>' + Object.keys(days[d]).length + '개 팀</strong><span>' + Object.keys(days[d]).sort().map(function (c) { return CASES[c - 1] ? CASES[c - 1].title : ''; }).join(' · ') + '</span></button>';
+  }).join('') + '</div>' : '<p class="empty">아직 쌓인 결과가 없어요.</p>';
 }
 setInterval(function () {
   if (document.hidden) return;
   if (S.view === 'board') load();
-  else if (S.view === 'all' && !window.getSelection().toString()) allView();
+  else if ((S.view === 'all' || (S.view === 'results' && S.d)) && !window.getSelection().toString()) allView();
 }, 6000);
 
 parse();
