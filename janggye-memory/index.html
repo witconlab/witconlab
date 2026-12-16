@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>장계 기억곳간지기 · 입학증</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.css">
+<style>
+:root{--ink:#111;--yellow:#ffe9a8;--sky:#dbeefa;--lime:#e4f1d0;--cream:#f6efdc;--red:#d5392c}
+*{box-sizing:border-box}html{font-size:20px}body{margin:0;font-family:Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);line-height:1.5;word-break:keep-all;background:#fff}
+header{background:var(--ink);color:#fff;padding:.6rem 1rem;display:flex;justify-content:space-between;align-items:center;gap:.6rem;font-weight:800}
+header button{font:700 .8rem/1.3 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:none;color:var(--yellow);border:1px solid #777;min-height:44px;padding:.3rem .6rem}
+main{padding:1rem;max-width:560px;margin:auto}h1{font-size:1.5rem;line-height:1.3;margin:.3rem 0 .6rem;letter-spacing:-.03em;font-weight:900}p{margin:0 0 .8rem}
+label,.lab{display:block;font-weight:800;margin:.9rem 0 .3rem}input[type=text],select,textarea{width:100%;font:700 1.15rem/1.5 Pretendard,sans-serif;font-family:inherit;padding:.6rem .7rem;border:3px solid var(--ink);border-radius:0;background:#fff;color:var(--ink);min-height:58px}
+.go{display:block;width:100%;min-height:64px;margin-top:1.1rem;border:0;background:var(--ink);color:#fff;font:900 1.2rem/1.3 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}.go:disabled{opacity:.35}.sub{display:block;width:100%;min-height:52px;margin-top:.6rem;background:#fff;border:3px solid var(--ink);font:800 1rem/1.3 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink)}
+.ck{display:flex;gap:.6rem;align-items:flex-start;font-weight:600;font-size:.9rem;background:var(--cream);padding:.7rem}.ck input{width:28px;height:28px;flex:none;margin:0}
+.opt{display:grid;gap:.6rem}.opt button{min-height:64px;border:3px solid var(--ink);background:#fff;font:800 1.15rem/1.3 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);padding:.5rem}.opt button[aria-pressed=true]{background:var(--yellow);box-shadow:inset 0 0 0 3px var(--ink)}.opt.three{grid-template-columns:repeat(3,1fr)}.opt.three button{font-size:1rem}
+.cert{border:3px solid var(--ink);outline:2px solid var(--ink);outline-offset:-10px;background:var(--cream);padding:1.3rem 1.2rem;margin-bottom:1rem}.cert h2{text-align:center;font-size:1.7rem;letter-spacing:.35em;margin:0 0 .5rem;text-indent:.35em;line-height:1.3}.cert dl{display:grid;grid-template-columns:auto 1fr;gap:.1rem .8rem;margin:0 0 .5rem}.cert dt{color:#555}.cert dd{margin:0;font-weight:900}.cert p{font-size:.9rem;margin:0 0 .4rem}.cert .d{text-align:center;font-weight:700}
+.sig{position:relative;background:#fff;border:3px dashed var(--ink);aspect-ratio:5/2}.sig canvas{width:100%;height:100%;display:block;touch-action:none}.sig span{position:absolute;inset:0;display:grid;place-items:center;color:#767676;pointer-events:none;font-weight:700}
+.sv{display:block;width:100%;aspect-ratio:5/2}.ok{background:var(--lime);padding:.8rem;font-weight:800;margin:1rem 0 0}.bad{background:#ffd3cc;padding:.8rem;font-weight:800;margin:1rem 0 0}.hint{font-size:.9rem;color:#444}
+.mine{list-style:none;margin:1rem 0 0;padding:0}.mine li{border-top:2px solid var(--ink);padding:.5rem 0;font-weight:700}.mine b{margin-right:.5rem;color:var(--red)}
+#move{position:sticky;top:0;z-index:2;width:100%;border:0;background:var(--red);color:#fff;min-height:60px;font:900 1.05rem/1.3 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+nav{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:2rem;padding-top:.8rem;border-top:1px solid #bbb}nav span{width:100%;font-size:.8rem;color:#555}nav button{min-height:44px;border:2px solid var(--ink);background:#fff;font:700 .8rem/1.3 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);padding:.2rem .6rem}nav button[aria-current=true]{background:var(--ink);color:#fff}
+:focus-visible{outline:4px solid #2f6fb3;outline-offset:2px}[hidden]{display:none!important}
+</style></head><body>
+<header><span>장계 기억곳간지기</span><button id="other" type="button" hidden>다른 분 것 쓰기</button></header>
+<button id="move" type="button" hidden></button>
+<main id="m" aria-live="polite"></main>
+<script src="config.js"></script>
+<script>
+(function () {
+  var API = window.JG_API, $ = function (s) { return document.querySelector(s); }, m = $('#m');
+  var VILL = ['장계리(면 소재지)', '원금곡', '동정', '원무농', '망남', '위동', '침동', '호덕', '서변', '신기', '도장', '풍저', '탑동', '남산', '금정', '원명덕', '양삼', '동명', '반송', '평지', '원오동', '양천', '성곡', '주촌', '호수', '그 밖의 곳'];
+  var STEPS = { join: '입학증', word: '떠오르는 것', sign: '사인', song: '길쌈노래', date: '다음 날짜', piece: '기억 조각', line: '한 문장' };
+  var S, step = '', server = null;
+  function fresh() { var a = ''; crypto.getRandomValues(new Uint8Array(12)).forEach(function (b) { a += (b % 36).toString(36); }); return { id: a, done: {}, pieces: [] }; }
+  try { S = JSON.parse(localStorage.jg); } catch (e) {}
+  if (!S || !S.id) S = fresh();
+  function keep() { try { localStorage.jg = JSON.stringify(S); } catch (e) {} }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+
+  // 저장: 두 번 더 시도. 구글이 가끔 JSON 대신 오류 화면을 준다.
+  async function send(kind, v, n, tag, village) {
+    if (!API) throw new Error('저장 주소가 아직 없어요');
+    for (var i = 0; i < 3; i++) {
+      if (i) await new Promise(function (r) { setTimeout(r, i * 1500); });
+      var o = null;
+      try { o = await (await fetch(API, { method: 'POST', body: JSON.stringify({ id: S.id, kind: kind, v: v || '', n: n || 0, tag: tag || '', name: S.name, village: village || S.village }) })).json(); } catch (e) {}
+      if (o && o.ok) return;
+      if (o && /^(bad|no|empty)/.test(o.error)) break;
+    }
+    throw new Error('인터넷이 느려요');
+  }
+  function submit(btn, kind, v, n, tag, village, after) {
+    var t = btn.textContent, box = $('#msg'); btn.disabled = true; btn.textContent = '보내는 중…';
+    send(kind, v, n, tag, village).then(function () { S.done[kind] = v || true; if (after) after(); keep(); show(step, true); if (kind === 'join') now(); })
+      .catch(function (e) { btn.disabled = false; btn.textContent = t; box.className = 'bad'; box.textContent = e.message + '. 한 번 더 눌러 주세요. 안 되면 선생님을 불러 주세요.'; });
+  }
+  function opts(sel) { return '<option value="">골라 주세요</option>' + VILL.map(function (v) { return '<option' + (v === sel ? ' selected' : '') + '>' + v + '</option>'; }).join(''); }
+  function svg(v) { return '<svg class="sv" viewBox="0 0 500 200" role="img" aria-label="사인"><g fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">' + v.split(';').map(function (p) { return '<polyline points="' + esc(p) + '"/>'; }).join('') + '</g></svg>'; }
+  function cert(sig) {
+    return '<div class="cert"><h2>입학증</h2><dl><dt>이름</dt><dd>' + esc(S.name) + '</dd><dt>마을</dt><dd>' + esc(S.village) + '</dd></dl><p>위 사람은 장계 기억곳간지기 기록가 과정에 입학하여, 잘 듣고, 허락받고, 들은 그대로 적고, 함께 나눌 것을 다짐합니다.</p><p class="d">' + today() + '</p>' + sig + '</div>';
+  }
+  function today() { var d = new Date(); return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
+  var okMsg = '<p class="ok" id="msg">보냈어요! 앞 화면을 봐 주세요.</p>', noMsg = '<p id="msg" role="status"></p>';
+
+  var V = {
+    join: function () {
+      m.innerHTML = '<h1>입학증을 써 볼까요?</h1><label for="nm">이름</label><input id="nm" type="text" maxlength="20" autocomplete="name" value="' + esc(S.name || '') + '"><label for="vl">사는 마을</label><select id="vl">' + opts(S.village) + '</select><p></p><label class="ck"><input id="ag" type="checkbox"' + (S.ok ? ' checked' : '') + '><span>내 이름·마을·사인과 적은 글이 <b>앞 화면에 보이고</b>, 이 과정의 기록으로 남는 것에 동의해요. 원하면 언제든 지워 드려요.</span></label><button class="go" id="g">' + (S.done.join ? '고쳐서 다시 보내기' : '입학증 만들기') + '</button>' + (S.done.join ? '<p class="ok" id="msg">입학증을 만들었어요! 사인은 조금 뒤에 해요.</p>' : noMsg);
+      var g = $('#g'), nm = $('#nm'), vl = $('#vl'), ag = $('#ag');
+      function ch() { g.disabled = !(nm.value.trim() && vl.value && ag.checked); }
+      nm.oninput = vl.onchange = ag.onchange = ch; ch();
+      g.onclick = function () { S.name = nm.value.trim(); S.village = vl.value; S.ok = true; step = 'join'; submit(g, 'join'); };
+    },
+    word: function () { textStep('word', '‘장계’ 하면<br>무엇이 떠오르세요?', '단어 하나면 돼요. 예) 사과, 장날, 눈', 20); },
+    line: function () { textStep('line', '내가 남기고 싶은<br>장계는 ______ 이에요.', '빈칸에 들어갈 말만 적어 주세요.', 40); },
+    song: function () { pick('song', '오동리 길쌈노래,<br>알고 계세요?', ['불러 봤어요', '들어 봤어요', '처음 들어요']); },
+    date: function () { pick('date', '다음 시간 12월 24일(목)<br>오후 2시, 어떠세요?', ['괜찮아요', '다른 날이 좋아요']); },
+    sign: function () {
+      if (typeof S.done.sign === 'string') { m.innerHTML = '<h1>입학을 축하합니다!</h1>' + cert(svg(S.done.sign)) + '<p class="hint">이 화면을 캡처하면 간직할 수 있어요.</p>' + okMsg + '<button class="sub" id="re">사인 다시 하기</button>'; $('#re').onclick = function () { delete S.done.sign; keep(); show('sign', true); }; return; }
+      m.innerHTML = '<h1>마지막으로 사인해 주세요.</h1>' + cert('<div class="sig"><canvas width="1000" height="400" aria-label="사인 칸"></canvas><span>여기에 손가락으로 쓰세요</span></div>') + '<button class="go" id="g" disabled>사인 마치기</button><button class="sub" id="cl">지우고 다시 쓰기</button>' + noMsg;
+      var c = $('canvas'), x = c.getContext('2d'), L = [], cur = null; x.lineWidth = 12; x.lineCap = x.lineJoin = 'round';
+      function pt(e) { var r = c.getBoundingClientRect(); return [Math.max(0, Math.min(500, Math.round((e.clientX - r.left) / r.width * 500))), Math.max(0, Math.min(200, Math.round((e.clientY - r.top) / r.height * 200)))]; }
+      function seg(a, b) { x.beginPath(); x.moveTo(a[0] * 2, a[1] * 2); x.lineTo(b[0] * 2, b[1] * 2); x.stroke(); }
+      c.onpointerdown = function (e) { e.preventDefault(); c.setPointerCapture(e.pointerId); $('.sig span').hidden = true; cur = [pt(e)]; L.push(cur); seg(cur[0], cur[0]); $('#g').disabled = false; };
+      c.onpointermove = function (e) { if (!cur) return; var p = pt(e), q = cur[cur.length - 1]; if (Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) < 4) return; seg(q, p); cur.push(p); };
+      c.onpointerup = c.onpointercancel = function () { cur = null; };
+      $('#cl').onclick = function () { show('sign', true); };
+      $('#g').onclick = function () {
+        var s = L.map(function (l) { return (l.length < 2 ? [l[0], l[0]] : l).map(function (p) { return p.join(','); }).join(' '); }).join(';');
+        if (s.length > 9000) { $('#msg').className = 'bad'; $('#msg').textContent = '사인이 너무 길어요. 지우고 조금 짧게 써 주세요.'; return; }
+        submit(this, 'sign', s);
+      };
+    },
+    piece: function () {
+      var T = [['사람', '솜씨 좋은 분, 옛일을 아는 분'], ['장소', '지금은 없는 곳, 사연 있는 곳'], ['맛·솜씨', '우리 집, 우리 마을만 하던 것']], tag = S.tag || '사람';
+      m.innerHTML = '<h1>장계의 기억 한 조각을<br>적어 주세요.</h1><div class="opt three">' + T.map(function (t) { return '<button type="button" data-t="' + t[0] + '">' + t[0] + '</button>'; }).join('') + '</div><p class="hint" id="h"></p><label for="vl">어느 마을 이야기예요?</label><select id="vl">' + opts(S.pv || S.village) + '</select><label for="tx">기억 조각</label><textarea id="tx" rows="2" maxlength="60" placeholder="예) 마을 앞 빨래터">' + esc(S.draft || '') + '</textarea><button class="go" id="g">앞 지도에 붙이기</button>' + (S.pieces.length ? '<p class="ok" id="msg">붙였어요! 더 적어도 돼요.</p><ul class="mine">' + S.pieces.map(function (p) { return '<li><b>' + esc(p[0]) + '</b>' + esc(p[1]) + '</li>'; }).join('') + '</ul>' : noMsg);
+      var g = $('#g'), tx = $('#tx');
+      function ch() { g.disabled = !(tx.value.trim() && $('#vl').value) || S.pieces.length > 28; m.querySelectorAll('[data-t]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.t === tag); }); $('#h').textContent = T.filter(function (t) { return t[0] === tag; })[0][1]; S.draft = tx.value; }
+      m.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { tag = S.tag = b.dataset.t; ch(); }; });
+      tx.oninput = $('#vl').onchange = ch; ch();
+      g.onclick = function () {
+        var v = tx.value.trim(); S.pv = $('#vl').value;
+        submit(g, 'piece', v, S.pieces.length, tag, S.pv, function () { S.pieces.push([tag, v]); S.draft = ''; });
+      };
+    }
+  };
+  function textStep(k, h, hint, max) {
+    var had = S.done[k];
+    m.innerHTML = '<h1>' + h + '</h1><label class="hint" for="tx">' + hint + '</label><input id="tx" type="text" maxlength="' + max + '" value="' + esc(had || '') + '"><button class="go" id="g">' + (had ? '고쳐서 다시 보내기' : '앞 화면에 띄우기') + '</button>' + (had ? okMsg : noMsg);
+    var g = $('#g'), t = $('#tx'); (t.oninput = function () { g.disabled = !t.value.trim(); })(); g.onclick = function () { submit(g, k, t.value.trim()); };
+  }
+  function pick(k, h, A) {
+    m.innerHTML = '<h1>' + h + '</h1><div class="opt">' + A.map(function (a) { return '<button type="button" aria-pressed="' + (S.done[k] === a) + '">' + a + '</button>'; }).join('') + '</div>' + (S.done[k] ? okMsg : noMsg);
+    m.querySelectorAll('.opt button').forEach(function (b) { b.onclick = function () { submit(b, k, b.textContent); }; });
+  }
+  function show(k, again) {
+    if (!S.done.join) k = 'join';
+    if (k === step && !again) return;
+    step = k; $('#other').hidden = !S.done.join; $('#move').hidden = true;
+    if (V[k]) V[k](); else m.innerHTML = '<h1>앞 화면을 봐 주세요.</h1><p>적을 차례가 되면 이 화면이 저절로 바뀌어요.</p>';
+    if (S.done.join) {
+      m.insertAdjacentHTML('beforeend', '<nav><span>저절로 안 바뀌면 여기를 눌러 주세요</span>' + Object.keys(STEPS).map(function (s) { return '<button type="button" data-s="' + s + '" aria-current="' + (s === k) + '">' + STEPS[s] + '</button>'; }).join('') + '</nav>');
+      m.querySelectorAll('[data-s]').forEach(function (b) { b.onclick = function () { show(b.dataset.s, true); scrollTo(0, 0); }; });
+    }
+  }
+  function busy() { // 쓰는 중에는 화면을 바꾸지 않고 위에 알림만
+    var t = $('#tx'), g = $('#g');
+    return (t && t.value.trim() && t.value.trim() !== (S.done[step] || '')) || (step === 'sign' && g && !g.disabled) || (g && /보내는/.test(g.textContent)) || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+  }
+  async function now() {
+    if (document.hidden || !API || !S.done.join) return;
+    var o; try { o = await (await fetch(API + '?action=now&t=' + Date.now())).json(); } catch (e) { return; }
+    if (o.step == null || o.step === server) return;
+    server = o.step;
+    if (server === step) return;
+    if (busy()) { if (server) { var b = $('#move'); b.hidden = false; b.textContent = '앞 화면이 넘어갔어요 → ' + STEPS[server]; b.onclick = function () { show(server); scrollTo(0, 0); }; } }
+    else { show(server); scrollTo(0, 0); }
+  }
+  $('#other').onclick = function () { if (confirm('휴대폰이 없는 다른 분 것을 새로 쓸까요?\n지금까지 쓴 내용은 이미 저장됐어요.')) { S = fresh(); keep(); server = null; show('join', true); } };
+  show(''); now(); setInterval(now, 5000); document.addEventListener('visibilitychange', now);
+})();
+</script></body></html>
