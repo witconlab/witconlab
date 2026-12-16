@@ -14,7 +14,7 @@ label,.lab{display:block;font-weight:800;margin:.9rem 0 .3rem}input[type=text],s
 .opt{display:grid;gap:.6rem}.opt button{min-height:64px;border:3px solid var(--ink);background:#fff;font:800 1.15rem/1.3 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);padding:.5rem}.opt button[aria-pressed=true]{background:var(--yellow);box-shadow:inset 0 0 0 3px var(--ink)}.opt.three{grid-template-columns:repeat(3,1fr)}.opt.three button{font-size:1rem}
 .cert{border:3px solid var(--ink);outline:2px solid var(--ink);outline-offset:-10px;background:var(--cream);padding:1.3rem 1.2rem;margin-bottom:1rem}.cert h2{text-align:center;font-size:1.7rem;letter-spacing:.35em;margin:0 0 .5rem;text-indent:.35em;line-height:1.3}.cert dl{display:grid;grid-template-columns:auto 1fr;gap:.1rem .8rem;margin:0 0 .5rem}.cert dt{color:#555}.cert dd{margin:0;font-weight:900}.cert p{font-size:.9rem;margin:0 0 .4rem}.cert .d{text-align:center;font-weight:700}
 .sig{position:relative;background:#fff;border:3px dashed var(--ink);aspect-ratio:5/2}.sig canvas{width:100%;height:100%;display:block;touch-action:none}.sig span{position:absolute;inset:0;display:grid;place-items:center;color:#767676;pointer-events:none;font-weight:700}
-.sv{display:block;width:100%;aspect-ratio:5/2}.ok{background:var(--lime);padding:.8rem;font-weight:800;margin:1rem 0 0}.bad{background:#ffd3cc;padding:.8rem;font-weight:800;margin:1rem 0 0}.hint{font-size:.9rem;color:#444}
+.shot{display:block;width:100%;border:0}.sv{display:block;width:100%;aspect-ratio:5/2}.ok{background:var(--lime);padding:.8rem;font-weight:800;margin:1rem 0 0}.bad{background:#ffd3cc;padding:.8rem;font-weight:800;margin:1rem 0 0}.hint{font-size:.9rem;color:#444}
 .mine{list-style:none;margin:1rem 0 0;padding:0}.mine li{border-top:2px solid var(--ink);padding:.5rem 0;font-weight:700}.mine b{margin-right:.5rem;color:var(--red)}
 #move{position:sticky;top:0;z-index:2;width:100%;border:0;background:var(--red);color:#fff;min-height:60px;font:900 1.05rem/1.3 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 nav{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:2rem;padding-top:.8rem;border-top:1px solid #bbb}nav span{width:100%;font-size:.8rem;color:#555}nav button{min-height:44px;border:2px solid var(--ink);background:#fff;font:700 .8rem/1.3 Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;color:var(--ink);padding:.2rem .6rem}nav button[aria-current=true]{background:var(--ink);color:#fff}
@@ -27,7 +27,7 @@ nav{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:2rem;padding-top:.8rem;bord
 <script>
 (function () {
   var API = window.JG_API, $ = function (s) { return document.querySelector(s); }, m = $('#m');
-  var STEPS = { join: '입학증', word: '떠오르는 것', sign: '사인', song: '길쌈노래', why: '왜 기록할까', next: '기록의 앞날', 'do': '해 보고 싶은 것', date: '다음 날짜', piece: '기억 조각' };
+  var STEPS = { join: '입학증', word: '떠오르는 것', sign: '사인·입학증 저장', song: '길쌈노래', why: '왜 기록할까', next: '기록의 앞날', 'do': '해 보고 싶은 것', date: '다음 날짜', piece: '기억 조각' };
   var S, step = '', server = null;
   function fresh() { var a = ''; crypto.getRandomValues(new Uint8Array(12)).forEach(function (b) { a += (b % 36).toString(36); }); return { id: a, done: {}, pieces: [] }; }
   try { S = JSON.parse(localStorage.jg); } catch (e) {}
@@ -57,6 +57,23 @@ nav{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:2rem;padding-top:.8rem;bord
   function cert(sig) {
     return '<div class="cert"><h2>입학증</h2><dl><dt>이름</dt><dd>' + esc(S.name) + '</dd><dt>마을</dt><dd>' + esc(S.village) + '</dd></dl><p>위 사람은 장계 기억곳간지기 기록가 과정에 입학하여, 잘 듣고, 허락받고, 들은 그대로 적고, 함께 나눌 것을 다짐합니다.</p><p class="d">' + today() + '</p>' + sig + '</div>';
   }
+  async function photo() { // 입학증을 1080×1440 사진으로 그린다
+    var F = 'Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif', body = ['위 사람은 장계 기억곳간지기 기록가 과정에', '입학하여, 잘 듣고, 허락받고, 들은 그대로 적고,', '함께 나눌 것을 다짐합니다.'], foot = '장계 기억곳간지기', name = S.name, vil = S.village, sig = S.done.sign;
+    if (document.fonts) await Promise.race([Promise.all([document.fonts.load('900 90px Pretendard', '입학증이름마을' + name + vil + foot), document.fonts.load('600 44px Pretendard', body.join('') + today())]), new Promise(function (r) { setTimeout(r, 2500); })]).catch(function () {});
+    var c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1080; c.height = 1440;
+    function t(s, X, y, w, z, al, max) { x.textAlign = al || 'center'; do { x.font = w + ' ' + z + 'px ' + F; z -= 2; } while (max && z > 24 && x.measureText(s).width > max); x.fillText(s, X, y); }
+    x.fillStyle = '#f6efdc'; x.fillRect(0, 0, 1080, 1440); x.strokeStyle = x.fillStyle = '#111';
+    x.lineWidth = 12; x.strokeRect(36, 36, 1008, 1368); x.lineWidth = 4; x.strokeRect(60, 60, 960, 1320);
+    t('입 학 증', 540, 250, 900, 120);
+    t('이름', 150, 410, 600, 48, 'left'); t(name, 290, 410, 900, 72, 'left', 640);
+    t('마을', 150, 510, 600, 48, 'left'); t(vil, 290, 510, 900, 56, 'left', 640);
+    body.forEach(function (l, i) { t(l, 150, 640 + i * 66, 600, 42, 'left', 780); });
+    t(today(), 540, 890, 700, 46);
+    x.lineWidth = 10; x.lineCap = x.lineJoin = 'round';
+    sig.split(';').forEach(function (p) { x.beginPath(); p.split(' ').forEach(function (q, i) { q = q.split(','); x[i ? 'lineTo' : 'moveTo'](190 + q[0] * 1.4, 935 + q[1] * 1.4); }); x.stroke(); });
+    t(foot, 540, 1320, 900, 52);
+    return c.toDataURL('image/png');
+  }
   function today() { var d = new Date(); return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
   var okMsg = '<p class="ok" id="msg">✔ 보냈어요! 곧 앞 화면에 떠요.</p>', noMsg = '<p id="msg" role="status"></p>';
 
@@ -75,7 +92,23 @@ nav{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:2rem;padding-top:.8rem;bord
     song: function () { pick('song', '오동리 길쌈노래,<br>알고 계세요?', ['불러 봤어요', '들어 봤어요', '처음 들어요']); },
     date: function () { pick('date', '다음 시간 12월 24일(목)<br>오후 2시, 어떠세요?', ['괜찮아요', '다른 날이 좋아요']); },
     sign: function () {
-      if (typeof S.done.sign === 'string') { m.innerHTML = '<h1>입학을 축하합니다!</h1>' + cert(svg(S.done.sign)) + '<p class="hint">이 화면을 캡처하면 간직할 수 있어요.</p>' + okMsg + '<button class="sub" id="re">사인 다시 하기</button>'; $('#re').onclick = function () { delete S.done.sign; keep(); show('sign', true); }; return; }
+      if (typeof S.done.sign === 'string') {
+        m.innerHTML = '<h1>입학을 축하합니다!</h1><div id="ct">' + cert(svg(S.done.sign)) + '</div><button class="go" id="sv" disabled>입학증 사진으로 저장하기</button><p class="hint" id="svh" role="status" style="margin-top:.6rem">버튼이 안 되면 위 입학증을 길게 눌러 ‘이미지 저장’을 골라 주세요.</p>' + okMsg + '<button class="sub" id="re">사인 다시 하기</button>';
+        $('#re').onclick = function () { delete S.done.sign; keep(); show('sign', true); };
+        photo().then(function (url) {
+          var box = $('#ct'), sv = $('#sv'); if (!box) return;
+          box.innerHTML = '<img class="shot" alt="' + esc(S.name) + ' 님의 입학증" src="' + url + '">'; sv.disabled = false;
+          var bin = atob(url.split(',')[1]), u8 = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+          var f = new File([u8], '장계기억곳간지기_입학증_' + S.name.replace(/[\\/:*?"<>|]/g, '') + '.png', { type: 'image/png' });
+          sv.onclick = function () {
+            function down() { var l = document.createElement('a'); l.href = URL.createObjectURL(f); l.download = f.name; document.body.appendChild(l); l.click(); l.remove(); $('#svh').textContent = '사진첩이나 다운로드 폴더를 확인해 보세요. 없으면 위 입학증을 길게 눌러 ‘이미지 저장’을 골라 주세요.'; }
+            // 아이폰은 내려받기가 사진첩에 안 들어가서 공유창의 ‘이미지 저장’을 쓴다
+            if (/iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f] }).catch(function (e) { if (e.name !== 'AbortError') down(); });
+            else down();
+          };
+        }).catch(function () { $('#sv').hidden = true; $('#svh').textContent = '이 화면을 캡처하면 간직할 수 있어요.'; });
+        return;
+      }
       m.innerHTML = '<h1>마지막으로 사인해 주세요.</h1>' + cert('<div class="sig"><canvas width="1000" height="400" aria-label="사인 칸"></canvas><span>여기에 손가락으로 쓰세요</span></div>') + '<button class="go" id="g" disabled>사인 마치기</button><button class="sub" id="cl">지우고 다시 쓰기</button>' + noMsg;
       var c = $('canvas'), x = c.getContext('2d'), L = [], cur = null; x.lineWidth = 12; x.lineCap = x.lineJoin = 'round';
       function pt(e) { var r = c.getBoundingClientRect(); return [Math.max(0, Math.min(500, Math.round((e.clientX - r.left) / r.width * 500))), Math.max(0, Math.min(200, Math.round((e.clientY - r.top) / r.height * 200)))]; }
@@ -136,6 +169,6 @@ nav{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:2rem;padding-top:.8rem;bord
     else { show(server); scrollTo(0, 0); }
   }
   $('#other').onclick = function () { if (confirm('휴대폰이 없는 다른 분 것을 새로 쓸까요?\n지금까지 쓴 내용은 이미 저장됐어요.')) { S = fresh(); keep(); server = null; show('join', true); } };
-  show(''); now(); setInterval(now, 5000); document.addEventListener('visibilitychange', now);
+  show('', true); now(); setInterval(now, 5000); document.addEventListener('visibilitychange', now);
 })();
 </script></body></html>
