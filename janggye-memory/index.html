@@ -27,8 +27,7 @@ nav{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:2rem;padding-top:.8rem;bord
 <script>
 (function () {
   var API = window.JG_API, $ = function (s) { return document.querySelector(s); }, m = $('#m');
-  var VILL = ['장계리(면 소재지)', '원금곡', '동정', '원무농', '망남', '위동', '침동', '호덕', '서변', '신기', '도장', '풍저', '탑동', '남산', '금정', '원명덕', '양삼', '동명', '반송', '평지', '원오동', '양천', '성곡', '주촌', '호수', '그 밖의 곳'];
-  var STEPS = { join: '입학증', word: '떠오르는 것', sign: '사인', song: '길쌈노래', date: '다음 날짜', piece: '기억 조각', line: '한 문장' };
+  var STEPS = { join: '입학증', word: '떠오르는 것', sign: '사인', song: '길쌈노래', why: '왜 기록할까', next: '기록의 앞날', 'do': '해 보고 싶은 것', date: '다음 날짜', piece: '기억 조각' };
   var S, step = '', server = null;
   function fresh() { var a = ''; crypto.getRandomValues(new Uint8Array(12)).forEach(function (b) { a += (b % 36).toString(36); }); return { id: a, done: {}, pieces: [] }; }
   try { S = JSON.parse(localStorage.jg); } catch (e) {}
@@ -53,24 +52,26 @@ nav{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:2rem;padding-top:.8rem;bord
     send(kind, v, n, tag, village).then(function () { S.done[kind] = v || true; if (after) after(); keep(); show(step, true); if (kind === 'join') now(); })
       .catch(function (e) { btn.disabled = false; btn.textContent = t; box.className = 'bad'; box.textContent = e.message + '. 한 번 더 눌러 주세요. 안 되면 선생님을 불러 주세요.'; });
   }
-  function opts(sel) { return '<option value="">골라 주세요</option>' + VILL.map(function (v) { return '<option' + (v === sel ? ' selected' : '') + '>' + v + '</option>'; }).join(''); }
+  function vill(v) { return '<input id="vl" type="text" maxlength="20" autocomplete="off" placeholder="예) 주촌마을" value="' + esc(v || '') + '">'; }
   function svg(v) { return '<svg class="sv" viewBox="0 0 500 200" role="img" aria-label="사인"><g fill="none" stroke="#111" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">' + v.split(';').map(function (p) { return '<polyline points="' + esc(p) + '"/>'; }).join('') + '</g></svg>'; }
   function cert(sig) {
     return '<div class="cert"><h2>입학증</h2><dl><dt>이름</dt><dd>' + esc(S.name) + '</dd><dt>마을</dt><dd>' + esc(S.village) + '</dd></dl><p>위 사람은 장계 기억곳간지기 기록가 과정에 입학하여, 잘 듣고, 허락받고, 들은 그대로 적고, 함께 나눌 것을 다짐합니다.</p><p class="d">' + today() + '</p>' + sig + '</div>';
   }
   function today() { var d = new Date(); return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; }
-  var okMsg = '<p class="ok" id="msg">보냈어요! 앞 화면을 봐 주세요.</p>', noMsg = '<p id="msg" role="status"></p>';
+  var okMsg = '<p class="ok" id="msg">✔ 보냈어요! 곧 앞 화면에 떠요.</p>', noMsg = '<p id="msg" role="status"></p>';
 
   var V = {
     join: function () {
-      m.innerHTML = '<h1>입학증을 써 볼까요?</h1><label for="nm">이름</label><input id="nm" type="text" maxlength="20" autocomplete="name" value="' + esc(S.name || '') + '"><label for="vl">사는 마을</label><select id="vl">' + opts(S.village) + '</select><p></p><label class="ck"><input id="ag" type="checkbox"' + (S.ok ? ' checked' : '') + '><span>내 이름·마을·사인과 적은 글이 <b>앞 화면에 보이고</b>, 이 과정의 기록으로 남는 것에 동의해요. 원하면 언제든 지워 드려요.</span></label><button class="go" id="g">' + (S.done.join ? '고쳐서 다시 보내기' : '입학증 만들기') + '</button>' + (S.done.join ? '<p class="ok" id="msg">입학증을 만들었어요! 사인은 조금 뒤에 해요.</p>' : noMsg);
+      m.innerHTML = '<h1>입학증을 써 볼까요?</h1><label for="nm">이름</label><input id="nm" type="text" maxlength="20" autocomplete="name" value="' + esc(S.name || '') + '"><label for="vl">사는 마을</label>' + vill(S.village) + '<p></p><label class="ck"><input id="ag" type="checkbox"' + (S.ok ? ' checked' : '') + '><span>내 이름·마을·사인과 적은 글이 <b>앞 화면에 보이고</b>, 이 과정의 기록으로 남는 것에 동의해요. 원하면 언제든 지워 드려요.</span></label><button class="go" id="g">' + (S.done.join ? '고쳐서 다시 보내기' : '입학증 만들기') + '</button>' + (S.done.join ? '<p class="ok" id="msg">입학증을 만들었어요! 사인은 조금 뒤에 해요.</p>' : noMsg);
       var g = $('#g'), nm = $('#nm'), vl = $('#vl'), ag = $('#ag');
-      function ch() { g.disabled = !(nm.value.trim() && vl.value && ag.checked); }
-      nm.oninput = vl.onchange = ag.onchange = ch; ch();
-      g.onclick = function () { S.name = nm.value.trim(); S.village = vl.value; S.ok = true; step = 'join'; submit(g, 'join'); };
+      function ch() { g.disabled = !(nm.value.trim() && vl.value.trim() && ag.checked); }
+      nm.oninput = vl.oninput = ag.onchange = ch; ch();
+      g.onclick = function () { S.name = nm.value.trim(); S.village = vl.value.trim(); S.ok = true; step = 'join'; submit(g, 'join'); };
     },
     word: function () { textStep('word', '‘장계’ 하면<br>무엇이 떠오르세요?', '단어 하나면 돼요. 예) 사과, 장날, 눈', 20); },
-    line: function () { textStep('line', '내가 남기고 싶은<br>장계는 ______ 이에요.', '빈칸에 들어갈 말만 적어 주세요.', 40); },
+    why: function () { textStep('why', '우리는 왜<br>기록을 할까요?', '내 생각을 짧게 적어 주세요. 예) 잊히기 전에', 60); },
+    next: function () { textStep('next', '이 기록이 나중에<br>어떻게 되면 좋을까요?', '바라는 모습을 적어 주세요. 예) 손주들이 읽는 책', 60); },
+    'do': function () { textStep('do', '기억곳간지기로<br>무엇을 해 보고 싶으세요?', '하고 싶은 활동을 적어 주세요. 예) 옛날 사진 모으기', 60); },
     song: function () { pick('song', '오동리 길쌈노래,<br>알고 계세요?', ['불러 봤어요', '들어 봤어요', '처음 들어요']); },
     date: function () { pick('date', '다음 시간 12월 24일(목)<br>오후 2시, 어떠세요?', ['괜찮아요', '다른 날이 좋아요']); },
     sign: function () {
@@ -91,13 +92,13 @@ nav{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:2rem;padding-top:.8rem;bord
     },
     piece: function () {
       var T = [['사람', '솜씨 좋은 분, 옛일을 아는 분'], ['장소', '지금은 없는 곳, 사연 있는 곳'], ['맛·솜씨', '우리 집, 우리 마을만 하던 것']], tag = S.tag || '사람';
-      m.innerHTML = '<h1>장계의 기억 한 조각을<br>적어 주세요.</h1><div class="opt three">' + T.map(function (t) { return '<button type="button" data-t="' + t[0] + '">' + t[0] + '</button>'; }).join('') + '</div><p class="hint" id="h"></p><label for="vl">어느 마을 이야기예요?</label><select id="vl">' + opts(S.pv || S.village) + '</select><label for="tx">기억 조각</label><textarea id="tx" rows="2" maxlength="60" placeholder="예) 마을 앞 빨래터">' + esc(S.draft || '') + '</textarea><button class="go" id="g">앞 지도에 붙이기</button>' + (S.pieces.length ? '<p class="ok" id="msg">붙였어요! 더 적어도 돼요.</p><ul class="mine">' + S.pieces.map(function (p) { return '<li><b>' + esc(p[0]) + '</b>' + esc(p[1]) + '</li>'; }).join('') + '</ul>' : noMsg);
+      m.innerHTML = '<h1>장계의 기억 한 조각을<br>적어 주세요.</h1><div class="opt three">' + T.map(function (t) { return '<button type="button" data-t="' + t[0] + '">' + t[0] + '</button>'; }).join('') + '</div><p class="hint" id="h"></p><label for="vl">어느 마을 이야기예요?</label>' + vill(S.pv || S.village) + '<label for="tx">기억 조각</label><textarea id="tx" rows="2" maxlength="60" placeholder="예) 마을 앞 빨래터">' + esc(S.draft || '') + '</textarea><button class="go" id="g">앞 지도에 붙이기</button>' + (S.pieces.length ? '<p class="ok" id="msg">붙였어요! 더 적어도 돼요.</p><ul class="mine">' + S.pieces.map(function (p) { return '<li><b>' + esc(p[0]) + '</b>' + esc(p[1]) + '</li>'; }).join('') + '</ul>' : noMsg);
       var g = $('#g'), tx = $('#tx');
-      function ch() { g.disabled = !(tx.value.trim() && $('#vl').value) || S.pieces.length > 28; m.querySelectorAll('[data-t]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.t === tag); }); $('#h').textContent = T.filter(function (t) { return t[0] === tag; })[0][1]; S.draft = tx.value; }
+      function ch() { g.disabled = !(tx.value.trim() && $('#vl').value.trim()) || S.pieces.length > 28; m.querySelectorAll('[data-t]').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.t === tag); }); $('#h').textContent = T.filter(function (t) { return t[0] === tag; })[0][1]; S.draft = tx.value; }
       m.querySelectorAll('[data-t]').forEach(function (b) { b.onclick = function () { tag = S.tag = b.dataset.t; ch(); }; });
-      tx.oninput = $('#vl').onchange = ch; ch();
+      tx.oninput = $('#vl').oninput = ch; ch();
       g.onclick = function () {
-        var v = tx.value.trim(); S.pv = $('#vl').value;
+        var v = tx.value.trim(); S.pv = $('#vl').value.trim();
         submit(g, 'piece', v, S.pieces.length, tag, S.pv, function () { S.pieces.push([tag, v]); S.draft = ''; });
       };
     }

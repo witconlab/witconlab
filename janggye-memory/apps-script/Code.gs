@@ -2,7 +2,7 @@
 // 쓰기는 누구나, 읽기(이름·사인 포함)는 진행자 열쇠가 있어야 한다. 열쇠는 시트 '설정' 탭 B1.
 // 고칠 때마다 한 줄씩 쌓이고(지우지 않음), 읽을 때는 그날(한국 날짜)의 마지막 값만 준다.
 
-var KINDS = { join: 1, word: 1, sign: 1, song: 1, date: 1, piece: 1, line: 1 };
+var KINDS = { join: 1, word: 1, sign: 1, song: 1, date: 1, piece: 1, why: 1, next: 1, 'do': 1 };
 var HEAD = ['시각', '참여자', '종류', '번호', '이름', '마을', '구분', '내용'];
 
 function doGet(e) {
@@ -10,7 +10,9 @@ function doGet(e) {
   if (p.action === 'now') return json_({ step: CacheService.getScriptCache().get('step') || '' });
   if (p.action === 'list') {
     if (!isHost_(p.k)) return json_({ error: 'key' });
-    return json_({ rows: latest_(/^\d{4}-\d\d-\d\d$/.test(p.d || '') ? p.d : day_(new Date())) });
+    var ver = CacheService.getScriptCache().get('ver') || bump_(); // 시트를 읽기 전에 본 판 번호라, 사이에 온 글은 다음번에 온다
+    if (p.v === ver) return json_({ same: 1, ver: ver });
+    return json_({ ver: ver, rows: latest_(/^\d{4}-\d\d-\d\d$/.test(p.d || '') ? p.d : day_(new Date())) });
   }
   return json_({ ok: true });
 }
@@ -42,6 +44,8 @@ function doPost(e) {
     lock.waitLock(15000);
     try {
       sheet_('기입', HEAD).appendRow([new Date(), id, kind, n, safe_(clip_(b.name, 20)), safe_(clip_(b.village, 20)), safe_(tag), kind === 'sign' ? 's' + v : safe_(v)]);
+      SpreadsheetApp.flush();
+      bump_();
     } finally {
       lock.releaseLock();
     }
@@ -64,10 +68,16 @@ function latest_(d) {
   return Object.keys(last).filter(function (k) { return !(hid[k] > last[k].i); }).map(function (k) { return last[k]; });
 }
 
+function bump_() { var v = String(Date.now()) + Math.random().toString(36).slice(2, 6); CacheService.getScriptCache().put('ver', v, 21600); return v; }
+
 function isHost_(k) {
+  var c = CacheService.getScriptCache(), key = c.get('key'); // 시트에서 열쇠를 바꾸면 5분 안에 적용된다
+  if (key && String(k || '').trim() === key) return true;
   // 열쇠가 숫자로만 나와도 시트가 바꾸지 못하게 앞에 k 를 붙인다.
   var sh = sheet_('설정', ['진행자 열쇠', 'k' + Utilities.getUuid().replace(/-/g, '').slice(0, 10)]);
-  return !!k && String(k).trim() === String(sh.getRange(1, 2).getValue());
+  key = String(sh.getRange(1, 2).getValue());
+  c.put('key', key, 300);
+  return !!k && String(k).trim() === key;
 }
 
 function sheet_(name, head) {

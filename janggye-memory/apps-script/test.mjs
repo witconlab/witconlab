@@ -4,7 +4,7 @@ import fs from 'node:fs'; import vm from 'node:vm'; import http from 'node:http'
 const sheets = {}, cache = {};
 const mk = () => { const R = []; return { R, appendRow: r => R.push(r), getLastRow: () => R.length, getRange: (a, b, c = 1, d = 1) => ({ setNumberFormat() {}, getValue: () => R[a - 1][b - 1], getValues: () => R.slice(a - 1, a - 1 + c).map(r => r.slice(b - 1, b - 1 + d)) }) }; };
 const ctx = vm.createContext({
-  SpreadsheetApp: { getActiveSpreadsheet: () => ({ getSheetByName: n => sheets[n], insertSheet: n => (sheets[n] = mk()) }) },
+  SpreadsheetApp: { flush() {}, getActiveSpreadsheet: () => ({ getSheetByName: n => sheets[n], insertSheet: n => (sheets[n] = mk()) }) },
   CacheService: { getScriptCache: () => ({ get: k => cache[k], put: (k, v) => { cache[k] = v; } }) },
   LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
   Utilities: { getUuid: () => 'demo', formatDate: t => new Date(+t + 324e5).toISOString().slice(0, 10) },
@@ -38,5 +38,7 @@ if (process.argv[2] === 'serve') {
   post({ ...A, kind: 'word', v: '다시' }); assert.ok(get({ action: 'list', k: 'kdemo' }).rows.some(r => r.v === '다시'));
   assert.deepEqual(get({ action: 'list', k: 'kdemo', d: '2020-01-01' }).rows, []);
   post({ kind: 'step', k: 'kdemo', v: 'sign' }); assert.equal(get({ action: 'now' }).step, 'sign');
+  const l1 = get({ action: 'list', k: 'kdemo' }); assert.equal(get({ action: 'list', k: 'kdemo', v: l1.ver }).same, 1);
+  post({ ...A, kind: 'why', v: '잊히기 전에' }); assert.ok(get({ action: 'list', k: 'kdemo', v: l1.ver }).rows.some(r => r.kind === 'why'));
   console.log('모두 통과');
 }
