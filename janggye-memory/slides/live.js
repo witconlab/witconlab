@@ -13,7 +13,7 @@
   function status(t, ok) { btn.textContent = t; btn.style.color = ok ? '#b9e08a' : ''; }
   function item(r, node, also) { // 새로 온 것은 잠깐 강조, 누르면 숨기기
     var id = r.id + r.kind + r.n + r.v;
-    if (!seen[id]) { seen[id] = 1; if (!first) node.classList.add('new'); }
+    if (!seen[id]) { seen[id] = 1; if (!first) { node.classList.add('new'); node.addEventListener('animationend', function (e) { if (e.animationName === 'glow') node.classList.remove('new'); }); } }
     node.title = '누르면 화면에서 숨겨요';
     node.onclick = function () {
       if (!confirm('이 글을 화면에서 숨길까요?\n' + r.name + ' · ' + (r.kind === 'sign' || r.kind === 'join' ? '입학증' : r.v))) return;
@@ -55,7 +55,6 @@
     cert: function (box) {
       var J = of('join'), G = {}; of('sign').forEach(function (r) { G[r.id] = r; });
       J.sort(function (a, b) { return (G[a.id] ? G[a.id].i : 1e9 + a.i) - (G[b.id] ? G[b.id].i : 1e9 + b.i); }); // 사인한 차례대로
-      var n = J.length; box.style.setProperty('--n', n <= 2 ? 2 : n <= 3 ? 3 : n <= 8 ? 4 : n <= 15 ? 5 : 7);
       J.forEach(function (r) {
         var g = G[r.id], c = item(g || r, el('div', 'ct' + (g ? '' : ' wait')), g ? ['join'] : []), d = new Date();
         c.appendChild(el('h3', '', '입학증')); c.appendChild(el('strong', '', r.name)); c.appendChild(el('em', '', r.village));
@@ -72,9 +71,15 @@
       });
     },
     piece: function (box, V) {
-      var B = {};
-      V.forEach(function (v) { var d = el('div', 'ri'); d.appendChild(el('h3', '', v[0])); d.appendChild(el('small', '', v[1])); box.appendChild(d); v[1].split(' · ').forEach(function (n) { RI[n] = v[0]; }); B[v[0]] = d; if (v[1]) RI[v[0].slice(0, -1)] = v[0]; });
-      of('piece').forEach(function (r) { (B[where(r.village)] || B['장계리 · 그 밖']).appendChild(item(r, el('span', 'pc t' + ['사람', '장소', '맛·솜씨'].indexOf(r.tag), r.v))); });
+      var B = {}, P = of('piece');
+      V.forEach(function (v) {
+        var d = el('div', 'ri'); d.appendChild(el('h3', '', v[0])); d.appendChild(el('small', '', v[1])); B[v[0]] = d.appendChild(el('div', 'pcs')); box.appendChild(d);
+        v[1].split(' · ').forEach(function (n) { RI[n] = v[0]; }); if (v[1]) RI[v[0].slice(0, -1)] = v[0];
+      });
+      function chip(r) { return el('span', 'pc t' + ['사람', '장소', '맛·솜씨'].indexOf(r.tag), r.v); }
+      P.forEach(function (r) { (B[where(r.village)] || B['장계리 · 그 밖']).appendChild(item(r, chip(r))); });
+      if (box.dataset.demo && !P.length) JSON.parse(box.dataset.demo).forEach(function (d) { B[d[0]].appendChild(chip({ tag: d[1], v: d[2] })); });
+      var m = box.parentNode.querySelector('.demo'); if (m) m.hidden = !!P.length;
     }
   };
   function render() {
@@ -87,18 +92,22 @@
     });
     fit();
   }
-  function fit() { // 칸을 넘치면 글자를 줄인다
+  function fit() { // 적으면 크게, 많아지면 작게: 칸을 꽉 채우는 가장 큰 글자를 찾는다
     var s = document.querySelector('.step.on'), box = s && s.querySelector('[data-live]'); if (!box) return;
-    box.style.fontSize = '';
-    if (box.dataset.live === 'cert') { // 입학증이 세로로도 다 들어가게
-      var n = +box.style.getPropertyValue('--n') || 4, rows = Math.ceil(box.children.length / n), gap = parseFloat(getComputedStyle(box).rowGap) || 0;
-      box.style.setProperty('--mw', Math.min(innerWidth * .34, (box.clientHeight - gap * (rows - 1)) / rows * 1.5 - 2) + 'px'); return;
+    var k = box.dataset.live, W = box.clientWidth, H = box.clientHeight, N = box.children.length;
+    if (k === 'song' || k === 'date' || box.querySelector('.empty')) return;
+    if (k === 'cert') { // 입학증은 가장 크게 보이는 줄 수를 고른다
+      var g = parseFloat(getComputedStyle(box).columnGap) || 0, best = 0;
+      for (var n = 1; n <= N; n++) { var R = Math.ceil(N / n), w = Math.min((W - g * (n - 1)) / n, (H - g * (R - 1)) / R * 1.5) - 2; if (w > best) { best = w; box.style.setProperty('--n', n); } }
+      box.style.setProperty('--mw', best + 'px'); return;
     }
-    var cells = box.querySelectorAll('.ri'); // 기억 지도는 마을 칸마다 따로 맞춘다
-    [].forEach.call(cells.length ? cells : [box], function (c) {
-      c.style.fontSize = '';
-      for (var z = 1, px = parseFloat(getComputedStyle(c).fontSize); z > .4 && c.scrollHeight > c.clientHeight + 2; z -= .05) c.style.fontSize = px * z + 'px';
+    box.dataset.fit = '1'; // 재는 동안 튀어나오는 효과를 멈춘다
+    [].forEach.call(k === 'piece' ? box.querySelectorAll('.pcs') : [box], function (c) {
+      c.style.fontSize = ''; var px = parseFloat(getComputedStyle(c).fontSize), lo = .35, hi = k === 'piece' ? 1.5 : k === 'join' ? 1.5 : 2.6;
+      for (var i = 0; i < 9; i++) { var z = (lo + hi) / 2; c.style.fontSize = px * z + 'px'; if (c.scrollHeight > c.clientHeight + 1 || c.scrollWidth > c.clientWidth + 1) hi = z; else lo = z; }
+      c.style.fontSize = px * lo + 'px';
     });
+    delete box.dataset.fit;
   }
   function cur() { var s = document.querySelector('.step.on'), l = s && s.querySelector('[data-live],[data-step]'), k = l && (l.dataset.live || l.dataset.step); return k ? STEP[k] || k : ''; }
   async function load() {
@@ -115,7 +124,7 @@
     var k = cur(); if (!API || !key || DAY || k === sent) return; sent = k;
     try { if (!(await post({ kind: 'step', v: k })).ok) sent = null; } catch (e) { sent = null; }
   }
-  var T; new MutationObserver(function () { fit(); count(); clearTimeout(T); T = setTimeout(tell, 300); }).observe(document.querySelector('.stage'), { subtree: true, attributes: true, attributeFilter: ['class'] });
+  var T; new MutationObserver(function (M) { if (!M.some(function (m) { return m.target.classList.contains('step'); })) return; fit(); count(); clearTimeout(T); T = setTimeout(tell, 300); }).observe(document.querySelector('.stage'), { subtree: true, attributes: true, attributeFilter: ['class'] });
   btn.onclick = function () {
     if (!API) { alert('저장 주소가 아직 연결되지 않았어요.'); return; }
     var k = prompt('진행자 열쇠를 넣어 주세요 (구글 시트 ‘설정’ 탭)', key || ''); btn.blur(); if (!k) return;
