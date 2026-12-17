@@ -1,20 +1,173 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>참여 · 광주젠더포럼 제15회</title>
-<!-- 인쇄한 QR이 가리키는 고정 주소. 서버를 켜면 그때의 접속 주소가 자동으로 등록된다(?practice = 연습용). 자동 등록이 안 되면 live.json의 url에 직접 적는다(당일용만) -->
-<style>body{margin:0;min-height:100vh;display:grid;place-content:center;text-align:center;background:#48214b;color:#fff;font:18px/1.6 "Apple SD Gothic Neo","Noto Sans KR",sans-serif;padding:24px}h1{font-size:28px;margin:0 0 8px}button{margin-top:20px;padding:14px 28px;border:0;border-radius:99px;background:#42b0e8;color:#1d0f2b;font:700 18px inherit}</style></head><body>
-<h1 id="h">연결하는 중…</h1><p id="p">광주젠더포럼 제15회 정기총회·성과공유회</p><button id="b" hidden onclick="location.reload()">다시 열기</button>
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><meta name="theme-color" content="#0b0d18">
+<title>그날의 글 · 광주젠더포럼 제15회</title>
+<style>
+@font-face{font-family:"GFTitle";src:url("title.otf") format("opentype");font-display:swap}
+:root{--night:#0b0d18;--card:#141729;--line:#2c3052;--ink:#ecebf7;--dim:#a9a9c8;--gold:#ffd48a;--vio:#b49bff;--sky:#6fc3ff}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-padding-top:20px}
+body{background:radial-gradient(120% 700px at 70% 0,#1d2245,#0b0d18 75%) no-repeat var(--night);color:var(--ink);font:18px/1.6 "Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+main{max-width:1080px;margin:auto;padding:22px 18px 40px}
+h1,h2,h3{font-family:"GFTitle",sans-serif;font-weight:400;line-height:1.3}
+h1{font-size:34px}h2{font-size:25px;margin:44px 0 12px}h3{font-size:20px;color:var(--gold)}
+h1:focus{outline:none}
+p.s{color:var(--dim)}
+a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+[hidden]{display:none!important}
+.draft{background:var(--gold);color:var(--night);text-align:center;font-size:15px;font-weight:700;padding:5px 12px}
+
+nav{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;justify-content:center;background:#0b0d18;border-top:1px solid var(--line);padding:0 4px env(safe-area-inset-bottom)}
+nav a{flex:1;max-width:130px;min-height:58px;display:grid;place-items:center;text-decoration:none;color:var(--dim);font-size:15px;font-weight:700;border-top:3px solid transparent;white-space:nowrap}
+nav a[aria-current]{color:var(--gold);border-color:var(--gold)}
+
+.hero{display:grid;gap:20px}
+.hero h1{font-size:40px;margin:4px 0 10px}
+.nums{display:flex;gap:26px;margin-top:18px}
+.nums div{color:var(--dim);font-size:16px;line-height:1.3}
+.nums b{display:block;font:400 36px/1.15 "GFTitle",sans-serif;color:var(--gold)}
+.river{width:100%;display:block;cursor:pointer}
+.river circle{transition:r .4s,opacity .4s}
+.line{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px}
+.line q{display:block;quotes:none;font-size:22px;font-weight:700;line-height:1.5;min-height:3em;white-space:pre-line;margin:8px 0 10px}
+.btn{display:inline-block;background:var(--gold);color:var(--night);border-radius:99px;padding:12px 24px;font-weight:800;margin-top:14px}
+
+.list{list-style:none;display:grid;gap:10px}
+.list li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.list .x{white-space:pre-line}
+.meta{color:var(--dim);font-size:15px;margin-top:5px;display:flex;flex-wrap:wrap;gap:2px 12px}
+.meta b{color:var(--gold)}.meta a{text-underline-offset:3px}
+.k{font-weight:800;color:var(--vio)}.k.질문{color:var(--sky)}.k.응원{color:var(--gold)}
+.q{border:1px dashed var(--gold);color:var(--gold);border-radius:6px;padding:0 7px}
+
+.doors a{display:block;height:100%;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.doors{list-style:none;display:grid;gap:10px}
+.doors b{font:400 21px/1.3 "GFTitle",sans-serif;color:var(--ink)}
+.doors .s{font-size:16px;line-height:1.5;margin-top:3px}
+.doors i{font-style:normal;color:var(--gold);font-size:15px;font-weight:700;float:right;margin-left:10px;line-height:28px}
+
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 24px}
+.chips a,.chips button,.sort button{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px solid #454a7a;border-radius:99px;text-decoration:none;font-size:16px;font-weight:700}
+.chips [aria-current],.sort [aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:var(--night)}
+.bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin:44px 0 12px}.bar h2{margin:0}
+.sort{display:flex;gap:8px}
+
+.slides{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -18px;padding:4px 18px 10px;scroll-padding:18px}
+.slides a{flex:0 0 88%;scroll-snap-align:start}
+.slides img{width:100%;aspect-ratio:16/9;border-radius:10px;display:block;border:1px solid var(--line)}
+.ask{display:flex;gap:16px;align-items:center;margin-top:16px}
+.ask img{width:108px;border-radius:10px;background:#fff;flex:none}
+.ask b{display:block;font-size:20px;line-height:1.45}
+.topic{margin-top:40px}.topic ul.s{color:var(--dim);margin:6px 0 14px 20px}
+input{width:100%;font:inherit;font-size:20px;background:var(--card);color:var(--ink);border:2px solid #454a7a;border-radius:14px;padding:14px 16px;margin:16px 0 12px}
+input::placeholder{color:var(--dim)}
+footer{max-width:1080px;margin:auto;padding:18px;color:var(--dim);font-size:15px;border-top:1px solid var(--line)}
+
+@media(min-width:820px){
+ main{padding-top:40px}
+ .hero{grid-template-columns:1fr 1fr;align-items:center;column-gap:48px}.hero h1{font-size:54px}.hero .line{grid-column:1/-1;display:grid;grid-template-columns:1fr auto;column-gap:30px;align-items:center}.hero .line .btn{grid-row:1/4;grid-column:2}.line q{font-size:26px;min-height:0}
+ .list,.doors{grid-template-columns:1fr 1fr}
+ .slides{display:grid;grid-template-columns:1fr 1fr;margin:0;padding:0;overflow:visible}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<p class="draft" id="draft" hidden>시안입니다 · 아직 공개하지 않았어요</p>
+<main id="app"></main>
+<footer>광주젠더포럼 제15회 정기총회·성과공유회 · 2026년 12월 15일<br>이름 없이 보내 주신 글을 쓰신 그대로 옮겼습니다.</footer>
+<nav aria-label="메뉴"><a href="#home">처음</a><a href="#b0">분과</a><a href="#talk">토크쇼</a><a href="#topic">정책 의견</a><a href="#word">한마디</a><a href="#find">찾기</a></nav>
+<noscript>글을 보려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
 <script>
-const practice = location.search.includes("practice"), API = "https://script.google.com/macros/s/AKfycbziZLzUms6Zf3P9dUxgUXMUo47yepaKJK7ZKWcFV7nXp-_no7LCskpZxVmM8XVJCiScRg/exec?m=" + (practice ? "practice" : "day");
-const get = u => fetch(u, { cache: "no-store" }).then(r => r.json()).then(x => x.url);
-// 끊긴 주소로 보내지 않게, 살아 있는지 먼저 물어본 뒤 이동
-const go = async url => /^https:\/\//.test(url) && await fetch(url + "/state", { cache: "no-store", signal: AbortSignal.timeout(8000) }).then(r => r.ok, () => false) && (location.replace(url), true);
-(async function open() {
-  let err = false;
-  try { if (await go(await get(API))) return; } catch { err = true; }
-  if (!practice) try { if (await go(await get("live.json?t=" + Date.now()))) return; } catch { err = true; }
-  if (err) show("연결이 잠시 끊겼어요", "잠시 뒤 저절로 다시 연결합니다.");
-  else show("아직 열리기 전이에요", practice ? "직원 연습용이 켜지면 저절로 열립니다." : "12월 15일(화) 행사장에서 열립니다.");
-  setTimeout(open, 5000);
-})();
-function show(h, p) { document.getElementById("h").textContent = h; document.getElementById("p").textContent = p; document.getElementById("b").hidden = false; }
+const D = {"draft":false,"posts":[{"b":0,"k":"응원","x":"첫번째 발표라 떨리실텐데 아자아자","h":12,"t":"16:49","i":0},{"b":0,"k":"응원","x":"한 해동안 애쓰셨습니다!!","h":10,"t":"16:49","i":1},{"b":0,"k":"응원","x":"여성일자리분과 화이팅","h":15,"t":"16:49","i":2},{"b":0,"k":"응원","x":"김서경 ngo 분과장님 화이팅!!","h":12,"t":"16:49","i":3},{"b":0,"k":"응원","x":"해가 거듭될수록 체계적으로 발전하는 광주젠더포럼 화이팅!!","h":4,"t":"16:49","i":4},{"b":0,"k":"응원","x":"준비하시느라 고생 많으셨습니다 \n진행또한 매끄러웠습니다 2027년회이팅","h":4,"t":"16:49","i":5},{"b":0,"k":"응원","x":"여성일자리분과 화이팅!!!","h":4,"t":"16:49","i":6},{"b":0,"k":"응원","x":"화이팅!!!!","h":3,"t":"16:49","i":7},{"b":0,"k":"응원","x":"일자리가 답이닷!","h":6,"t":"16:49","i":8},{"b":0,"k":"응원","x":"광주여성가족재단 통합특별시 성평등사회를 위해 앞장서 주세요~~~\n화이팅~","h":5,"t":"16:49","i":9},{"b":0,"k":"응원","x":"진심으로 응원합니다.","h":4,"t":"16:49","i":10},{"b":0,"k":"응원","x":"애쓰셨습니다 파이팅~!","h":3,"t":"16:49","i":11},{"b":0,"k":"응원","x":"한해동안 수고하셨습니다","h":1,"t":"16:49","i":12},{"b":0,"k":"응원","x":"화이팅하세요!!","h":6,"t":"16:50","i":13},{"b":0,"k":"응원","x":"역사가 느껴지는 자리입니다\n\n한 해 내내 추진하느라 수고하셨습니다","h":3,"t":"16:50","i":14},{"b":0,"k":"응원","x":"애쓴 2026년~!! 더 멋진 2027년을 향하여~!!","h":4,"t":"16:50","i":15},{"b":0,"k":"응원","x":"일자리분과 최고!!!","h":2,"t":"16:50","i":16},{"b":0,"k":"응원","x":"현장에서 애써주시는 여러분 \n2026년도 고생많으셨습니다\n새해 복 많이~","h":4,"t":"16:50","i":17},{"b":0,"k":"응원","x":"첨단 시스템 재미나요^^","h":4,"t":"16:50","i":18},{"b":0,"k":"응원","x":"한해동안 수고많으셨습니다","h":3,"t":"16:50","i":19},{"b":0,"k":"응원","x":"한 마음 한뜻으로  힘껏 나아갑시다!!","h":1,"t":"16:50","i":20},{"b":0,"k":"응원","x":"한해동안 수고 많으셨어요","h":4,"t":"16:50","i":21},{"b":0,"k":"응원","x":"멋져요~\n항상 응원할께요~~","h":3,"t":"16:50","i":22},{"b":0,"k":"응원","x":"응원합니다!!!\n여성일자리분과 화이팅!","h":1,"t":"16:51","i":23},{"b":0,"k":"응원","x":"힘들 때 마음 하나되는 광주젠더포럼 아자아자♡♡","h":2,"t":"16:51","i":24},{"b":0,"k":"응원","x":"❤️❤️❤️❤️❤️❤️❤️❤️","h":7,"t":"16:51","i":25},{"b":0,"k":"응원","x":"발표를 너무 잘해요!!!김미희 화이팅!♡","h":2,"t":"16:51","i":26},{"b":0,"k":"응원","x":"AI시대에\n발맞춤이중요한시대적요구이네요\n화이팅!","h":2,"t":"16:51","i":27},{"b":0,"k":"응원","x":"AI 시대 성평등을 위하여 화이팅!","h":4,"t":"16:51","i":28},{"b":0,"k":"응원","x":"Ai가 바꾸는 일\n여성이만드는미래","h":4,"t":"16:51","i":29},{"b":0,"k":"응원","x":"발표잘들었어요","h":1,"t":"16:52","i":30},{"b":0,"k":"응원","x":"AI가 성차별 학습을 너무 많이한 것 같아요😭","h":1,"t":"16:52","i":31},{"b":0,"k":"응원","x":"수고많으셨습니다","h":2,"t":"16:52","i":32},{"b":0,"k":"응원","x":"Ai 활용 그림책  소설 쓰기 프로그램 만들어주세요","h":2,"t":"16:52","i":33},{"b":0,"k":"응원","x":"배민희 분과장님도 짱","h":1,"t":"16:52","i":34},{"b":0,"k":"응원","x":"Ai 직무교육 상설화 꼭 필요합니다","h":1,"t":"16:53","i":35},{"b":0,"k":"응원","x":"문화다양성분과장을 비롯한 모든 회원님들 올해도 수고많으셨습니다\n내년도 굿","h":0,"t":"16:53","i":36},{"b":0,"k":"응원","x":"AI 사회에 꼭 필요한 교육내용이었네요. 내년에도 더 심도깊고 발전된 내","h":0,"t":"16:53","i":37},{"b":0,"k":"응원","x":"커리어에 맞는 일자리, 역량강화 교육을 위해 함께해주세요.","h":0,"t":"16:53","i":38},{"b":0,"k":"응원","x":"발표 잘들었습니다!!","h":0,"t":"16:54","i":39},{"b":1,"k":"응원","x":"Ai활용 자기 인생  영화반  이런것도  관심 있어요 ~","h":8,"t":"16:54","i":40},{"b":1,"k":"응원","x":"여성일자리분과  화이팅!!\n발표 멋져요^^~","h":2,"t":"16:54","i":41},{"b":1,"k":"응원","x":"시대에 맞는 교육 추진에 적극 응원합니다. 발표 아주 잘했어요.","h":3,"t":"16:54","i":42},{"b":1,"k":"응원","x":"여성의 ai 디지털 직무전환과 성평등 관점의 정책이 실현됐으면 ..","h":4,"t":"16:55","i":43},{"b":1,"k":"응원","x":"멋쥡니다👍","h":3,"t":"16:55","i":44},{"b":1,"k":"응원","x":"김서경 분과장님!!! 화이팅","h":4,"t":"16:55","i":45},{"b":1,"k":"응원","x":"엔지오. 분과 활동 기대합니다","h":4,"t":"16:55","i":46},{"b":1,"k":"응원","x":"즐거운 활동 저도 참여해보고 싶습니다.","h":4,"t":"16:56","i":47},{"b":1,"k":"응원","x":"선배활동가 아카이빙 기대됩니다♡","h":1,"t":"16:57","i":48},{"b":2,"k":"응원","x":"선배와의 만남을 통해, 두분의 큰 나무를 만나는 경험, 의미있는 공간 좋","h":10,"t":"16:58","i":49},{"b":2,"k":"응원","x":"고생 많으셨습니다.","h":6,"t":"16:58","i":50},{"b":2,"k":"응원","x":"지속가능 여성운동 응원합니다!","h":6,"t":"16:58","i":51},{"b":2,"k":"응원","x":"기후정의 꼭 실현합시다","h":6,"t":"16:58","i":52},{"b":2,"k":"응원","x":"기후정의가 실현되는 그 날을 위해!","h":11,"t":"16:58","i":53},{"b":2,"k":"응원","x":"새로운 분야에 대한 설명이 좋았어요","h":4,"t":"16:59","i":54},{"b":2,"k":"응원","x":"기후정의 분과 에코페미니즘  티목 화이팅!","h":7,"t":"16:59","i":55},{"b":2,"k":"응원","x":"우리지역 여성운동사에서  중요한\n투쟁사  발굴 중요합니다.","h":6,"t":"16:59","i":56},{"b":2,"k":"응원","x":"발표 잘 들었습니다.\n현장이야기가 와닿았어요.\n한해동안 고생하셨네요.","h":7,"t":"16:59","i":57},{"b":2,"k":"응원","x":"최고예요~!^^ 한해동안 무지무지 애쓰셨습니다\n기후정의분과 영끌이다~!^","h":7,"t":"16:59","i":58},{"b":2,"k":"응원","x":"노안 권리 보장하라","h":7,"t":"16:59","i":59},{"b":2,"k":"응원","x":"장화선 분과장님 멋있어요","h":9,"t":"16:59","i":60},{"b":2,"k":"응원","x":"톺아 보자‼️","h":3,"t":"16:59","i":61},{"b":2,"k":"응원","x":"응원합니다","h":3,"t":"16:59","i":62},{"b":2,"k":"응원","x":"기후위기시대에 중요한 문제를 이슈화 하셨네요!","h":3,"t":"17:00","i":63},{"b":2,"k":"응원","x":"향후에는 남성중심 조직에서  유리천장을 깬 여성리더쉽 발굴도","h":2,"t":"17:00","i":64},{"b":2,"k":"응원","x":"탄소감량 구체적 실천되기를...","h":5,"t":"17:00","i":65},{"b":2,"k":"응원","x":"후정의분과와 함께하는 서로같이 깨우치고 드높이자! 화이팅^^","h":4,"t":"17:00","i":66},{"b":2,"k":"응원","x":"자원 재활용에 관하여 뜻깊은 방문이었오요. 올 한해 수고 많으셨습니다","h":2,"t":"17:00","i":67},{"b":2,"k":"응원","x":"잘 하셨어요 \n내년 도 더 잘 하시라고 응원합니다 \n(발표 잘 들었습니다","h":4,"t":"17:00","i":68},{"b":2,"k":"응원","x":"발표를 통해 여러분과에서 다양한 활동을 열심히 하고 있음을  되었습니다.","h":2,"t":"17:01","i":69},{"b":2,"k":"응원","x":"기후위기시대에 최고의 선택","h":2,"t":"17:01","i":70},{"b":2,"k":"응원","x":"기후정의 멋집니다 내년에도 기대됩니다♡","h":6,"t":"17:01","i":71},{"b":2,"k":"응원","x":"기후정의분과 앞으로 많은 활동 기대됩니다^^ 화이팅요~~~","h":5,"t":"17:01","i":72},{"b":2,"k":"응원","x":"기후정의분과 아주 유익하게 잘 운영하였습니다. 위원장님 견학장소 체험이","h":0,"t":"17:02","i":73},{"b":2,"k":"응원","x":"수고하셨습니다.","h":0,"t":"17:02","i":74},{"b":3,"k":"응원","x":"의상 대박!","h":14,"t":"17:03","i":75},{"b":3,"k":"응원","x":"문화다양성 분과 고생많으셨습니다","h":6,"t":"17:03","i":76},{"b":3,"k":"응원","x":"문화가 답이다!!\n결국은 해낼 문화다양성 분과!!\n응원합니다^^","h":12,"t":"17:03","i":77},{"b":3,"k":"응원","x":"발표를 너무 잘 하세요\n\n귀에 쏙쏙 들어와요","h":8,"t":"17:04","i":78},{"b":3,"k":"응원","x":"연예인 같아요♡♡♡","h":8,"t":"17:04","i":79},{"b":3,"k":"응원","x":"마법모자가 문화다양성이 확 와닿아요👍","h":6,"t":"17:04","i":80},{"b":3,"k":"응원","x":"시원시원  응원합ㅡ니다 \n화이팅\n\n너무 잼나네요  발표표정 ㅎㅎ","h":8,"t":"17:04","i":81},{"b":3,"k":"응원","x":"한해동안 수고 많았습니다","h":8,"t":"17:04","i":82},{"b":3,"k":"응원","x":"성유진 작가님 멋져요","h":4,"t":"17:04","i":83},{"b":3,"k":"응원","x":"청소년을 제안자가 되는 것, 멋진 시도에요","h":10,"t":"17:04","i":84},{"b":3,"k":"응원","x":"문화는 자부심이다\n누가 문화를 논하는가!!","h":8,"t":"17:04","i":85},{"b":3,"k":"응원","x":"\"전통의 가치는 잇고 역할은 평등하게\" 멋집니다!","h":8,"t":"17:04","i":86},{"b":3,"k":"응원","x":"엄지 척👍👍👍👍👍👍👍","h":2,"t":"17:05","i":87},{"b":3,"k":"응원","x":"♡♡♡♡","h":2,"t":"17:05","i":88},{"b":3,"k":"응원","x":"발표 잘 들었습니다.","h":1,"t":"17:05","i":89},{"b":3,"k":"응원","x":"발표 너무 잘하시네요\n수고하셨습니다","h":1,"t":"17:05","i":90},{"b":3,"k":"응원","x":"발표 잘 들었어요 \n한 해 동안 수고하셨습니다 \n내년도 응원합니다","h":1,"t":"17:05","i":91},{"b":3,"k":"응원","x":"명절 체크리스트 알려주세요","h":1,"t":"17:05","i":92},{"b":3,"k":"응원","x":"좋은 문화를 확대하면 좋겠어요.","h":0,"t":"17:05","i":93},{"b":3,"k":"응원","x":"문화다양성이 인정되는 사회가 되는 그날까지 화이팅~~~","h":0,"t":"17:05","i":94},{"b":3,"k":"응원","x":"똘똘이들로만 뭉친 문화다양성 분과~~\n할 수 있다!!","h":1,"t":"17:05","i":95},{"b":3,"k":"응원","x":"연애인인줄~~똑똑해요","h":1,"t":"17:06","i":96},{"b":3,"k":"응원","x":"발표자 멋져요!!!","h":1,"t":"17:06","i":97},{"b":4,"k":"응원","x":"꼭 필요한 내용입니다","h":6,"t":"17:06","i":98},{"b":4,"k":"응원","x":"성주류화분과 홧팅!!","h":7,"t":"17:06","i":99},{"b":4,"k":"응원","x":"문화 다양성을. 청소년 노인들이 세대차이가 아니라 자연스럽게 받아들일수","h":9,"t":"17:06","i":100},{"b":4,"k":"응원","x":"민주주의의 시작, 성주류화^^","h":5,"t":"17:06","i":101},{"b":4,"k":"응원","x":"발표 잘 들었습니다 한해동안 애쓰셧습니다","h":4,"t":"17:06","i":102},{"b":4,"k":"응원","x":"문숙영 실무위원님 발표 너무 잘하세요♡♡♡♡","h":2,"t":"17:07","i":103},{"b":4,"k":"응원","x":"내년도 응원합니다","h":4,"t":"17:07","i":104},{"b":4,"k":"응원","x":"이해하기 쉬운 발표에요\n재밌어요","h":1,"t":"17:07","i":105},{"b":4,"k":"응원","x":"한해동안 수고하셨어요","h":4,"t":"17:07","i":106},{"b":4,"k":"응원","x":"여성운동 활동가 찐이 나타났다ㅎㅎ","h":2,"t":"17:07","i":107},{"b":4,"k":"응원","x":"성주류화분과 팝업 라운지 멋져요","h":2,"t":"17:07","i":108},{"b":4,"k":"응원","x":"일상의 성평등 실현을 위해 성주류화 분과 성과를 확산합시다","h":6,"t":"17:07","i":109},{"b":4,"k":"응원","x":"⭐️⭐️⭐️나다움⭐️⭐️⭐️","h":2,"t":"17:07","i":110},{"b":4,"k":"응원","x":"성주류화 분과 응원합니다","h":2,"t":"17:07","i":111},{"b":4,"k":"응원","x":"생활밀착형 성주류화 분과 화이팅!!!","h":2,"t":"17:07","i":112},{"b":4,"k":"응원","x":"성평등 팝업 라운드테이블에서 부스 운영하면서 신선한 경험이었다.","h":2,"t":"17:08","i":113},{"b":4,"k":"응원","x":"성주류화 성평등정책 성과 너무 좋았습니다. 고생하셨습니다.\n화이팅입니다♡","h":2,"t":"17:08","i":114},{"b":4,"k":"응원","x":"기. 승. 전. 성주류화","h":2,"t":"17:08","i":115},{"b":4,"k":"응원","x":"평등한 사회가 민주주의를 강화합니다.","h":2,"t":"17:08","i":116},{"b":4,"k":"응원","x":"수고하셨습니다  잘 들었습니다","h":0,"t":"17:08","i":117},{"b":4,"k":"응원","x":"주민참여형 프로그램 좋아요~","h":0,"t":"17:08","i":118},{"b":4,"k":"응원","x":"쉽게 접할수 있도록 많은 홍보가 될수 있도록 성주류화 분과에. 부탁드립니","h":3,"t":"17:08","i":119},{"b":4,"k":"응원","x":"성주류화분과 한해 넘 애쓰셨어요.","h":0,"t":"17:08","i":120},{"b":4,"k":"응원","x":"광역협력체계 꼭 필요합니다\n우리는 연결될수록 강하다!!","h":0,"t":"17:09","i":121},{"b":4,"k":"응원","x":"성평등한 지역사회 확산을 위한 응원합니다","h":1,"t":"17:09","i":122},{"b":5,"k":"응원","x":"발표 잘~들었습니다","h":4,"t":"17:09","i":123},{"b":5,"k":"응원","x":"젠더폭력 없는 안전한 사회를 만들어요","h":11,"t":"17:10","i":124},{"b":5,"k":"응원","x":"한 해 동안 애쓰셨어요, 내년도 응원합니다","h":1,"t":"17:11","i":125},{"b":5,"k":"응원","x":"최민서 분과장님 퀴즈 신박하다♡♡♡♡♡","h":7,"t":"17:11","i":126},{"b":5,"k":"응원","x":"퀴즈 시작 임팩트 있다\n상담소 피해시설 없는 지역 이렇게 많다니","h":2,"t":"17:11","i":127},{"b":5,"k":"응원","x":"문제점을 확실하게 인식시켜주는 발표였습니다","h":9,"t":"17:11","i":128},{"b":5,"k":"응원","x":"여성인권  분과장님 수고많으셨어요","h":3,"t":"17:11","i":129},{"b":5,"k":"응원","x":"지원 체계 구축하자💡","h":6,"t":"17:11","i":130},{"b":5,"k":"응원","x":"현장을 잇는\n여성인권 분과~화이팅","h":3,"t":"17:11","i":131},{"b":5,"k":"응원","x":"귀에 쏙 들어오는 발표, 명확해서 좋아요.","h":4,"t":"17:12","i":132},{"b":5,"k":"응원","x":"중요한 문제를 다시금 고민할 수 있는 주제로~! 고맙습니다^^","h":6,"t":"17:12","i":133},{"b":5,"k":"응원","x":"한해 동안 고생하셨습니다 \n관심을 가지고\n지속적으로 응원하겠습니다","h":1,"t":"17:12","i":134},{"b":5,"k":"응원","x":"피해시설 슬프다!! 다 마련하라 !!","h":3,"t":"17:12","i":135},{"b":5,"k":"응원","x":"한해동안 수고 많으셨습니다 \n내년도 응원합니다","h":2,"t":"17:12","i":136},{"b":5,"k":"응원","x":"잰더폭력 없는 전남광주 통합 특별시","h":2,"t":"17:13","i":137},{"b":5,"k":"응원","x":"여성인권을 위한 지역 격차 해소가 필요하겠네요","h":1,"t":"17:13","i":138},{"b":5,"k":"응원","x":"여성에게 안전한 일상을~!","h":0,"t":"17:13","i":139},{"b":5,"k":"응원","x":"내용이 너무 좋네요!!!","h":0,"t":"17:13","i":140},{"b":5,"k":"응원","x":"현장실태 내용 와 닿았어요.\n응원합니다","h":0,"t":"17:13","i":141},{"b":5,"k":"응원","x":"통합지원체계 필요합니다\n수고하셨습니다","h":0,"t":"17:13","i":142},{"b":6,"k":"응원","x":"논스톱!","h":8,"t":"17:14","i":143},{"b":6,"k":"응원","x":"주민자치회 대표성강화 여성친화분과 화이팅","h":9,"t":"17:14","i":144},{"b":6,"k":"응원","x":"여성의 대표성 강화‼️‼️","h":11,"t":"17:14","i":145},{"b":6,"k":"응원","x":"여성대표성!!!!!!!!! 화이팅 !!!!@","h":6,"t":"17:14","i":146},{"b":6,"k":"응원","x":"여성친화분과 김현자대표님 많은 노력에 깊이 감사드립니다 힘내세요","h":6,"t":"17:15","i":147},{"b":6,"k":"응원","x":"여성친화마을 활성화를 위한 성평등 화이팅!!","h":4,"t":"17:15","i":148},{"b":6,"k":"응원","x":"성평등한 주민자치! 의제가 참 필요하다고 생각합니다","h":8,"t":"17:15","i":149},{"b":6,"k":"응원","x":"여성들의 대표성! 모든 분야에 필요합니다.","h":7,"t":"17:15","i":150},{"b":6,"k":"응원","x":"여성친화분과 화이팅 고생많으셨습니다♡♡♡","h":0,"t":"17:16","i":151},{"b":6,"k":"응원","x":"발표 잘 들었습니다\n내년에도 응원합니다","h":3,"t":"17:16","i":152},{"b":6,"k":"응원","x":"여성 친화분과 화이팅","h":0,"t":"17:16","i":153},{"b":6,"k":"응원","x":"성평등한 주민자치회","h":0,"t":"17:16","i":154},{"b":6,"k":"응원","x":"여친으로 하나되는 성평등 공동체의 발전을 꿈꿉니다❤️","h":2,"t":"17:16","i":155},{"b":6,"k":"응원","x":"여성 대표성 강화를 위한 노력, 소중합니다","h":2,"t":"17:16","i":156},{"b":6,"k":"응원","x":"여성 대표성 확대 !!!!!!!!!!! ♡♡♡♡♡♡♡♡","h":0,"t":"17:17","i":157},{"b":6,"k":"응원","x":"여성대표성을 위해 힘써주세요!!!","h":0,"t":"17:17","i":158},{"b":6,"k":"응원","x":"공감되는 발표내용입니다","h":0,"t":"17:17","i":159},{"b":6,"k":"응원","x":"응원합니다","h":0,"t":"17:17","i":160},{"b":7,"k":"응원","x":"여성친화적 주민자치 운영에 많이 참여하게되길","h":4,"t":"17:18","i":161},{"b":7,"k":"응원","x":"응원합니다","h":5,"t":"17:18","i":162},{"b":7,"k":"응원","x":"가족돌봄분과  화이팅 ♡♡♡♡♡","h":6,"t":"17:18","i":163},{"b":7,"k":"응원","x":"가족돌을 사회적돌봄으로","h":2,"t":"17:19","i":164},{"b":7,"k":"응원","x":"성평등한 돌봄체계 구축을 응원합니다","h":5,"t":"17:19","i":165},{"b":7,"k":"응원","x":"송선순!! 송선순!!\n우윳빛깔 송선순!!\n화이팅❤️❤️","h":5,"t":"17:19","i":166},{"b":7,"k":"응원","x":"가족 구조 변화에 대응하는 가족돌봄 뷴과 하이팅이예요","h":3,"t":"17:19","i":167},{"b":7,"k":"응원","x":"송선순 분과장님 쵝오♡♡","h":5,"t":"17:19","i":168},{"b":7,"k":"응원","x":"가족돌봄 지역사회 돌봄구축을 응원합니다","h":6,"t":"17:19","i":169},{"b":7,"k":"응원","x":"돌봄 확대와 지역 격차 해소에 필요한 활동들 응원합니다!","h":4,"t":"17:20","i":170},{"b":7,"k":"응원","x":"가족돌봄분과\n올해도 수고 많으셨습니다~","h":4,"t":"17:20","i":171},{"b":7,"k":"응원","x":"돌봄 공백 확인 \n대단하시네요","h":2,"t":"17:20","i":172},{"b":7,"k":"응원","x":"돌봄 사각지대 실태 파악에 수고해주셔서 감사합니다.","h":3,"t":"17:20","i":173},{"b":7,"k":"응원","x":"송선순 아자아자 화이팅","h":1,"t":"17:20","i":174},{"b":7,"k":"응원","x":"내년에 한단계 업(UP)💡","h":1,"t":"17:21","i":175},{"b":7,"k":"응원","x":"정말 좋은 아이디어입니다\n\n꼭 실현되면 좋겠어요","h":1,"t":"17:21","i":176},{"b":8,"k":"질문","x":"진정한 평등이 무엇일까요?","h":7,"t":"17:27","i":177},{"b":8,"k":"응원","x":"💡의제는 캐내고, 격차는 깎아내고!\n좋은 의제가 빛을 발하는 그날까지!!💡","h":8,"t":"17:28","i":178},{"b":8,"k":"응원","x":"토크쇼 좋습니당 주제 굿굿","h":3,"t":"17:29","i":179},{"b":8,"k":"응원","x":"최고다 광주여성가족재단!!!♡","h":3,"t":"17:30","i":180},{"b":8,"k":"응원","x":"이순화의원님 최고♡♡","h":1,"t":"17:31","i":181},{"b":8,"k":"질문","x":"내년에 젠더폭력통합대응서비스 제공되나요?","h":2,"t":"17:31","i":182},{"b":8,"k":"응원","x":"좋은 사람들과 함께할수 있어 큰 보람이 있는 하루입니다!","h":0,"t":"17:31","i":183},{"b":9,"k":"질문","x":"파이를 나누자(격차 해소)는 얘기가 주로 이루어지고 있는데 전체 파이를 키워야하지않을까요?? 원래 파이가 작은데 시의 예산투자계획, 내년 성평등예산이 확대되는지요?","h":10,"t":"17:32","i":184},{"b":9,"k":"응원","x":"주민자치 여성위원 화이팅!","h":9,"t":"17:32","i":185},{"b":9,"k":"의견","x":"돌봄 노동으로 참여가 어려운 경우도 있는것 같아요","h":6,"t":"17:33","i":186},{"b":9,"k":"응원","x":"우리의 목소리가 닿는 그날까지☝️","h":6,"t":"17:33","i":187},{"b":9,"k":"응원","x":"여성비율 높은데 제발 여성을 찍어 주세요","h":8,"t":"17:33","i":188},{"b":9,"k":"질문","x":"ㅁ모든분과.  분들의수고많은셨습니다.\n효과많이나타났으면하네요","h":7,"t":"17:33","i":189},{"b":9,"k":"의견","x":"모든 자치회 회장이 여성이 되는 그날까지!!","h":6,"t":"17:34","i":190},{"b":9,"k":"응원","x":"전남광주의 지역적 특성을 고려한 젠더폭력 지원기관의 효과적인 운영방안은 어떤게 있을까요?","h":5,"t":"17:34","i":191},{"b":9,"k":"의견","x":"전남광주가 통합된 중요한 시점이고, 여성정책을 토론하는 자리인데 시장님 불참이 살짝 아쉬워요~~ㅠㅠ\n이런 현장 얘기들을 들으시면 좋을텐데요.","h":5,"t":"17:34","i":192},{"b":9,"k":"응원","x":"주민자치 조래계정 중이니 조례에 넣어주세요","h":6,"t":"17:35","i":193},{"b":9,"k":"의견","x":"응원합니다","h":3,"t":"17:36","i":194},{"b":9,"k":"응원","x":"지속적 요구! 목소리를 내야합니다","h":4,"t":"17:37","i":195},{"b":9,"k":"응원","x":"배고파요!","h":2,"t":"17:38","i":196},{"b":9,"k":"질문","x":"참여는 높으나 대표성이 낮습니다.\n그렇다면. 내년 주민자치과에서  주민자치플랫폼을 만들어야 합니다.\n조례에 성평등을 위해서 임기 동안 여성과 남성이 번갈아서 할  수 있도록한다.","h":0,"t":"17:39","i":197},{"b":10,"k":"의견","x":"1인가구 주거정책 및 지원정책 좀 늘려주세요.\n특히 생애전반에서 소외 받는 40대 미혼 1인가구 지원 좀 신경써주셨으면....","h":10,"t":"17:42","i":198},{"b":10,"k":"의견","x":"지역 특성이 넘 달라요~~","h":6,"t":"17:42","i":199},{"b":10,"k":"질문","x":"1인가구 지원정책을 늘려 주세요","h":7,"t":"17:42","i":200},{"b":10,"k":"의견","x":"진정한 통합특별시가 되기 위해 넘어야할 산이 너무 많을 듯 싶어요😭","h":6,"t":"17:42","i":201},{"b":10,"k":"질문","x":"전남에서 젠더포럼을 열 수 있도록 만남의 장을 만드면 어떨까요?\n전남의 현재 상황을 알고 싶습니다.","h":2,"t":"17:43","i":202},{"b":10,"k":"의견","x":"성평등정책관 위상 강화해서 성평등한 전남광주를 위해 제대로 한 번 해 보아요!","h":4,"t":"17:44","i":203},{"b":10,"k":"질문","x":"도시 1인가구와 농어촌 고령인구의 서로 다른 돌봄 수요에 대응하기 위해 통합특별시는 어떤 역할을 해야 할까요?","h":5,"t":"17:44","i":204},{"b":10,"k":"의견","x":"AI 반도체산업의 열매를 특별시민 모두에게 나눠주는 기본소득 도입을 통해 모두가 돌보고 돌봄받는 기본사회를 희망합니다!","h":3,"t":"17:45","i":205},{"b":10,"k":"질문","x":"돌봄일자리가 어떻게 이용할수있는지를 홍보도 잘 안되어  모르는분이 많은것 같아서.  안타갑네요","h":5,"t":"17:45","i":206},{"b":10,"k":"의견","x":"전남광주통합특별시로 통합의시대에 함께 잘 사는 시대를 열어갑시다~♡♡♡","h":4,"t":"17:46","i":207},{"b":10,"k":"응원","x":"1인가구 아플때  기댈수 있는 이웃이 필요 합니다 마을에서 일자리를 가질수 있도록 지원해 주시고 주민들이 서로 소통 할수 있는 프로그램을 지원 원합니다","h":6,"t":"17:47","i":208},{"b":14,"k":"응원","x":"앞으로 화이팅‼️","h":0,"t":"18:05","i":209},{"b":15,"k":"한마디","x":"고생하셨니다","h":1,"t":"18:07","i":210},{"b":15,"k":"한마디","x":"성평등가족정책 파이를 키워주세요","h":9,"t":"18:07","i":211},{"b":15,"k":"한마디","x":"수고많으셨습니다","h":3,"t":"18:08","i":212},{"b":15,"k":"한마디","x":"의제발굴을 위한 광주젠더포럼 나아가자","h":1,"t":"18:08","i":213},{"b":15,"k":"한마디","x":"위리에게 광주여성가족재단, 광주젠더포럼이 있어서 든든!!","h":4,"t":"18:08","i":214},{"b":15,"k":"한마디","x":"여성요양, 여성치매마을을 만들어주세요","h":2,"t":"18:08","i":215},{"b":15,"k":"한마디","x":"和光同塵","h":1,"t":"18:08","i":216},{"b":15,"k":"한마디","x":"전남의 22개 시군. 도서지역에도 많은 관심과 활동 부탁드려요","h":2,"t":"18:08","i":217},{"b":15,"k":"한마디","x":"유의미한 포럼입니다. 행정기관에서 주의깊게 듣고 실행해주세요!","h":3,"t":"18:08","i":218},{"b":15,"k":"한마디","x":"너무 길어요","h":2,"t":"18:08","i":219},{"b":15,"k":"한마디","x":"네트워크 기회 자주 만들어주세요","h":3,"t":"18:08","i":220},{"b":15,"k":"한마디","x":"수고 많으셨어요. 원활하게 진행하느라 신경쓴 티가 나요^^","h":8,"t":"18:08","i":221},{"b":15,"k":"한마디","x":"젠더포럼의 역할이 더 빛나는 한해였습니다. 더 폭넓은 이슈들을 다루는 포럼으로 확대해 나가길 바랍니다!","h":6,"t":"18:08","i":222},{"b":15,"k":"한마디","x":"감사하는하루","h":7,"t":"18:08","i":223},{"b":15,"k":"한마디","x":"여성을 위한 젠더포럼 더크게\n성장할수 있게 응원 합니다.","h":4,"t":"18:08","i":224},{"b":15,"k":"한마디","x":"특별시에보낸정책에대한 실현성과를 꼭알려주세요","h":4,"t":"18:08","i":225},{"b":15,"k":"한마디","x":"통합돌봄 에 대해서 일인가구를 모두 대상자들을 각동에 명단을. 가지고 있으면. 더 관리가. 될것 같습니다","h":3,"t":"18:11","i":226},{"b":15,"k":"한마디","x":"없음","h":0,"t":"18:12","i":227},{"b":15,"k":"한마디","x":"회의가 넘 길다","h":0,"t":"18:12","i":228},{"b":15,"k":"한마디","x":"전남 광주 통합으로 인한 혼란과 지역격차 해소, 등 여러 문제들을 협조하여 탁상공론이 아닌 실질적으로 잘 해결해 나가길 바랍니다.","h":3,"t":"18:12","i":229},{"b":15,"k":"한마디","x":"준비해주신 재단 직원분들 정말 고생 많으셨고 감사합니다. 유익하고 만족스럽습니다.❤️👍❤️👍❤️","h":3,"t":"18:13","i":230},{"b":15,"k":"한마디","x":"진정한 질적, 양적 성평등이 이루어지는 사회를 만듭시다!!!","h":3,"t":"18:13","i":231},{"b":15,"k":"한마디","x":"저번주에 무단 주거칩입한 사람을 씨씨티비에 잡혀 수사의뢰하고 왔어요.여성을 노리는 범죄가 없어지도록 해 주세요","h":1,"t":"18:13","i":232},{"b":15,"k":"한마디","x":"수고많으셨습니다","h":0,"t":"18:13","i":233},{"b":15,"k":"한마디","x":"여성 대상 스토킹,폭력,살인 범죄 엄중처벌을 위해 노력해주세요","h":3,"t":"18:13","i":234},{"b":15,"k":"한마디","x":"안영현팀장님 힘내세요!","h":3,"t":"18:13","i":235},{"b":15,"k":"한마디","x":"전남에도 여성자치위원들의 자발성을 권장하고 싶어요","h":0,"t":"18:14","i":236},{"b":15,"k":"한마디","x":"통합특별시에 잘 전달되었으면 좋겠어요. 전달에서 끝나면 안돼요!!!!","h":1,"t":"18:14","i":237},{"b":15,"k":"한마디","x":"광주, 전남의 성인지, 성주류화, 성폭력, 성평등 격차를 어떻게 완화할 것인가? 특히 증가되는 다문화와 노인여성 인구  등에 대한 간극...","h":3,"t":"18:15","i":238},{"b":15,"k":"한마디","x":"성과공유회에 내빈소개, 축사가 너무 긴 시간입니다 간단히 축소 바라고 여성정책토크쇼가 너무 산만한 느낌(후루륵 처리)입니다","h":0,"t":"18:20","i":239}],"topics":[{"n":"성평등 예산·추진체계","s":["성평등 예산 자체를 늘리기","성평등정책관의 위상 강화"],"p":[184,211,203]},{"n":"1인가구·돌봄","s":["주거를 포함한 1인가구 지원 확대","아플 때 기댈 수 있는 이웃과 마을 일자리","돌봄 일자리 홍보, 여성 요양·치매마을"],"p":[198,200,208,206,204,226,215]},{"n":"주민자치 여성 대표성","s":["개정 중인 조례에 여성 대표성 반영","여성과 남성이 번갈아 대표 맡기","돌봄을 맡은 사람도 참여할 수 있는 여건"],"p":[193,197,186,188,190,236]},{"n":"젠더폭력 대응","s":["통합대응서비스의 내년 제공 여부","지역 특성에 맞는 지원기관 운영","여성 대상 범죄의 엄중 처벌과 예방"],"p":[182,191,234,232]},{"n":"전남·광주 지역 격차","s":["전남 22개 시군과 도서지역에 관심","전남에서도 젠더포럼 열기","다문화·고령 여성 인구를 고려한 격차 완화"],"p":[217,202,238,199,201]},{"n":"정책 실행 확인","s":["전달한 정책의 실현 성과 공유","행정기관의 실질적인 실행"],"p":[225,237,218,229]}]};
+// b 이름 · q 행사 때 쓴 소개 · a 정책제안(policy 그림의 글)
+const B = [
+  ["여성일자리", "AI·디지털 전환기 여성 노동권 및 역량 격차 해소 (AI 실무교육·직업윤리 특강)", "여성 AI 직무교육 상설·편향 점검"],
+  ["NGO", "2026 지방선거 성평등 의제 진단과 광주 여성운동사 계승 집담회", "광주 여성운동사 채록·아카이빙"],
+  ["기후정의", "가사·돌봄 속 성인지적 자원 소비와 생태·젠더 감수성 체험, 에코투어", "생활 속 성인지 탄소감량 캠페인"],
+  ["문화다양성", "전통과 Z세대를 잇는 젠더평등 명절문화 프로젝트와 5대 실천원칙 선언", "젠더평등 명절문화 실천 확산"],
+  ["성주류화", "생활밀착형 성평등 팝업 라운지와 5개 자치구 젠더 거버넌스 라운드테이블", "생활권 내 성평등 거점 공간 조성"],
+  ["여성인권", "전남·광주 젠더폭력 피해자 지원 인프라 격차 해소를 위한 집담회", "전남·광주 젠더폭력 통합지원 구축"],
+  ["여성친화", "5개 구 주민자치회 성별 현황 조사와 여성 대표성 강화 간담회", "주민자치회 여성 대표성 확대"],
+  ["가족돌봄", "가족구조 변화에 따른 돌봄 사각지대와 지역 격차 현안 진단, 그리고 2027년 생활권 마을돌봄·정주여건 연계 의제 제안", "생활권 마을돌봄·정주여건 개선"],
+];
+const TALK = ["전남광주통합특별시 젠더폭력 피해지원 격차 해소", "지역대표성과 여성 참여 — 주민자치회 및 의사결정구조", "맞춤형 일자리와 돌봄 — 도시 1인가구부터 농어촌까지"];
+const NOSLIDE = [18, 19, 20]; // 성주류화 2~4장: '분과 확인 필요'가 남은 초안이라 뺌. 완성본이 오면 img/에 넣고 여기서 지움
+const PARTS = ["표지", "우리가 해결하려 한 문제", "올해 한 일", "시장님 및 통합특별시에 바란다"];
+const app = document.getElementById("app"), P = D.posts, byId = new Map(P.map(p => [p.i, p]));
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const of = b => P.filter(p => p.b === b);
+const where = b => b < 8 ? [B[b][0] + " 분과", "b" + b] : b < 11 ? ["토크쇼 주제 " + (b - 7), "talk"] : b < 15 ? ["시민 사전질문 " + (b - 10), "talk"] : ["꼭 하고 싶은 한마디", "word"];
+let sort = "h";
+const li = (p, src) => `<li><p class="x">${esc(p.x)}</p><p class="meta">${p.b > 7 && p.b < 15 ? `<span class="k ${p.k}">${p.k}</span>` : ""}${p.h ? `<b>공감 ${p.h}</b>` : ""}<span>${p.t}</span>${src ? `<a href="#${where(p.b)[1]}">${where(p.b)[0]}</a>` : ""}${p.q ? `<span class="q">공개 확인 필요 · ${p.q}</span>` : ""}</p></li>`;
+// 원본이 보낸 시각 순서라 시간순은 그대로, 공감순은 같은 공감끼리 시각 순서가 지켜짐
+const list = (ps, src, keep) => `<ul class="list">${(keep || sort === "t" ? ps : [...ps].sort((a, b) => b.h - a.h)).map(p => li(p, src)).join("")}</ul>`;
+const bar = (t, n) => `<div class="bar"><h2>${t} ${n}</h2><div class="sort" role="group" aria-label="보는 순서"><button data-sort="h" aria-pressed="${sort === "h"}">공감순</button><button data-sort="t" aria-pressed="${sort === "t"}">시간순</button></div></div>`;
+const h1 = t => `<h1 tabindex="-1">${t}</h1>`;
+
+let cur = null;
+const color = p => ({ 질문: "#6fc3ff", 응원: "#ffd48a" }[p.k] || "#b49bff");
+const pick = () => { const c = P.filter(p => p.h && !p.q && p.x.length >= 10 && p.i !== cur); return c[Math.floor(Math.random() * c.length)].i; };
+function showLine(i) {
+  cur = i; const p = byId.get(i), [n, to] = where(p.b);
+  document.getElementById("line").innerHTML = `<q>${esc(p.x)}</q><p class="meta">${p.h ? `<b>공감 ${p.h}</b>` : ""}<span>${p.t}</span><a href="#${to}">${n}</a>${p.q ? `<span class="q">공개 확인 필요 · ${p.q}</span>` : ""}</p>`;
+  app.querySelectorAll(".river circle").forEach(c => { const on = +c.dataset.i === i; c.setAttribute("r", on ? 9 : c.dataset.r); c.setAttribute("opacity", on ? 1 : .75); if (on) c.parentNode.append(c); });
+}
+// 강물 위 별 하나가 글 하나. 위에서 아래로 시간이 흐르고, 공감이 많을수록 큼
+function river() {
+  const path = app.querySelector("#flow"), L = path.getTotalLength();
+  app.querySelector("#stars").innerHTML = P.map((p, k) => {
+    const s = (k + .5) / P.length * L, a = path.getPointAtLength(s), z = path.getPointAtLength(Math.min(L, s + 1)), off = ((k * 0.618) % 1 - .5) * 46, r = (1.6 + Math.sqrt(p.h) * 1.1).toFixed(1);
+    const d = Math.hypot(z.x - a.x, z.y - a.y) || 1;
+    return `<circle data-i="${p.i}" data-r="${r}" r="${r}" cx="${(a.x - (z.y - a.y) / d * off).toFixed(1)}" cy="${(a.y + (z.x - a.x) / d * off).toFixed(1)}" fill="${color(p)}" opacity=".75"/>`;
+  }).join("");
+}
+const V = {
+  home: () => `<section class="hero"><div><p class="s">광주젠더포럼 제15회</p>${h1("그날, 우리가 <br>보낸 글")}<p class="s">2026년 12월 15일 객석에서 휴대폰으로 보낸 응원과 질문, 의견을 모았습니다.</p>
+<div class="nums"><div><b>240</b>글</div><div><b>918</b>공감</div><div><b>8</b>분과</div></div></div>
+<svg class="river" viewBox="0 0 360 230" aria-hidden="true"><defs><linearGradient id="g" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#b49bff"/><stop offset="1" stop-color="#6fc3ff"/></linearGradient></defs>
+<path id="flow" d="M318 28C210 32 70 34 78 84S300 108 284 156 130 190 34 200" fill="none" stroke="url(#g)" stroke-width="50" stroke-linecap="round" opacity=".16"/><g id="stars"></g></svg>
+<div class="line"><h3>그날의 한 줄</h3><div id="line" aria-live="polite"></div><button class="btn" data-pick>다른 한 줄 보기</button></div></section>
+<h2>분과 발표와 받은 응원</h2><ul class="doors">${B.map((x, i) => `<li><a href="#b${i}"><i>응원 ${of(i).length}</i><b>${x[0]}</b><p class="s">${x[1]}</p></a></li>`).join("")}</ul>
+<h2>함께 나눈 이야기</h2><ul class="doors"><li><a href="#talk"><i>글 ${P.filter(p => p.b > 7 && p.b < 15).length}</i><b>여성정책토크쇼</b><p class="s">세 가지 주제에 보낸 질문과 의견</p></a></li><li><a href="#topic"><i>주제 ${D.topics.length}</i><b>정책 의견</b><p class="s">토크쇼와 한마디에 나온 의견을 주제별로</p></a></li><li><a href="#word"><i>글 ${of(15).length}</i><b>꼭 하고 싶은 한마디</b><p class="s">토크쇼가 끝난 뒤 남긴 글</p></a></li><li><a href="#find"><b>글 찾기</b><p class="s">내가 쓴 글, 기억나는 말로 찾기</p></a></li></ul>`,
+  b: n => { const x = B[n], nums = [1, 2, 3, 4].map(k => n * 4 + k), ok = nums.filter(s => !NOSLIDE.includes(s)), f = s => `img/s-${String(s).padStart(2, "0")}.webp`;
+    return `<div class="chips">${B.map((y, i) => `<a href="#b${i}"${i === n ? ' aria-current="page"' : ""}>${y[0]}</a>`).join("")}</div>${h1(x[0] + " 분과")}<p class="s">${x[1]}</p>
+<div class="ask"><img src="img/p-${n + 1}.webp" alt="" width="108"><div><h3>전달한 정책제안</h3><b>${x[2]}</b></div></div>
+<h2>발표 자료</h2><div class="slides">${ok.map(s => `<a href="${f(s)}" target="_blank" rel="noopener"><img loading="lazy" src="${f(s)}" alt="${x[0]} 분과 발표 ${(s - 1) % 4 + 1}번째 장: ${PARTS[(s - 1) % 4]} (크게 보기)"></a>`).join("")}</div><p class="s">${ok.length < 4 ? "나머지 자료는 분과 확인을 마치면 싣습니다." : "그림을 누르면 크게 볼 수 있어요."}</p>
+${bar("받은 응원", of(n).length)}${list(of(n))}<p class="s" style="margin-top:14px">응원은 40자까지 받아서 끝이 잘린 글도 있어요.</p>`; },
+  talk: () => `${h1("여성정책토크쇼")}<p class="s">발표를 마친 뒤 세 가지 주제로 이야기를 나눴습니다.</p>${TALK.map((t, i) => `<div class="topic"><h3>주제 ${i + 1}</h3><h2 style="margin-top:4px">${t}</h2>${list(of(8 + i))}</div>`).join("")}<div class="topic"><h2>시민 사전질문에 보낸 글</h2><p class="s" style="margin-bottom:12px">질문 4 · 이웃돌봄 현황과 주민 참여형 돌봄</p>${list(of(14))}</div>`,
+  topic: () => `${h1("정책 의견")}<p class="s">토크쇼와 한마디에 나온 의견을 행사 뒤에 여섯 주제로 묶었습니다.</p>${D.topics.map(t => `<section class="topic"><h2>${t.n}</h2><ul class="s">${t.s.map(s => `<li>${s}</li>`).join("")}</ul>${list(t.p.map(i => byId.get(i)).filter(Boolean), true)}</section>`).join("")}`,
+  word: () => `${h1("꼭 하고 싶은 한마디")}<p class="s">토크쇼에서 다 나누지 못한 이야기를 남겨 주셨습니다.</p>${bar("남긴 글", of(15).length)}${list(of(15))}`,
+  find: () => `${h1("글 찾기")}<input id="qq" type="search" aria-label="찾을 말" placeholder="기억나는 말을 적어 보세요" autocomplete="off"><div class="chips">${["1인가구", "돌봄", "주민자치", "기후정의", "AI", "화이팅"].map(w => `<button data-w="${w}">${w}</button>`).join("")}</div><div id="res" aria-live="polite"></div>`,
+};
+// 띄어쓰기와 대소문자가 달라도 찾음
+const flat = s => s.toLowerCase().replace(/\s/g, "");
+let word = "";
+function search(w) {
+  word = w; const q = flat(w), r = document.getElementById("res");
+  const hit = q ? P.filter(p => flat(p.x).includes(q)) : P;
+  r.innerHTML = hit.length ? `<p class="s" style="margin-bottom:12px">${q ? `찾은 글 ${hit.length}` : `전체 글 ${hit.length}, 보낸 순서`}</p>${list(hit, true, !q)}` : `<p class="s">‘${esc(w)}’이(가) 든 글이 없어요. 더 짧은 말로 찾아보세요.</p>`;
+}
+function draw(move) {
+  const id = location.hash.slice(1) || "home", m = /^b([0-7])$/.exec(id), key = m ? "b" : V[id] && id !== "b" ? id : "home";
+  app.innerHTML = V[key](m ? +m[1] : 0);
+  document.querySelectorAll("nav a").forEach(a => { const on = a.hash === (key === "b" ? "#b0" : "#" + key); on ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"); });
+  if (key === "home") { river(); showLine(cur ?? pick()); }
+  if (key === "find") { document.getElementById("qq").value = word; search(word); }
+  if (move) { scrollTo(0, 0); app.querySelector("h1").focus({ preventScroll: true }); }
+}
+app.onclick = e => {
+  const s = e.target.closest("[data-sort]"), w = e.target.closest("[data-w]"), rv = e.target.closest(".river");
+  if (s) { sort = s.dataset.sort; const y = scrollY; draw(); scrollTo(0, y); app.querySelector(`[data-sort=${sort}]`).focus({ preventScroll: true }); }
+  if (w) { document.getElementById("qq").value = w.dataset.w; search(w.dataset.w); }
+  if (e.target.closest("[data-pick]")) showLine(pick());
+  if (rv) { // 별이 작아서 누른 자리와 가장 가까운 별을 고름
+    const b = rv.getBoundingClientRect(), x = (e.clientX - b.left) / b.width * 360, y = (e.clientY - b.top) / b.height * 230;
+    const d = c => Math.hypot(c.getAttribute("cx") - x, c.getAttribute("cy") - y);
+    showLine(+[...rv.querySelectorAll("circle")].reduce((a, c) => d(c) < d(a) ? c : a).dataset.i);
+  }
+};
+app.oninput = e => { if (e.target.id === "qq") search(e.target.value); };
+document.getElementById("draft").hidden = !D.draft;
+addEventListener("hashchange", () => draw(true));
+draw();
 </script></body></html>
