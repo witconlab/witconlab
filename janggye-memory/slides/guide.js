@@ -68,6 +68,7 @@
   next.addEventListener('click', forward);
   document.addEventListener('keydown', function (e) {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.code === 'KeyF') { if (!e.repeat) toggleFull(); return; } // 한글 입력 상태에서는 e.key 가 'ㄹ'
     // 발표용 리모컨은 대부분 PageDown/PageUp 또는 화살표를 보낸다.
     switch (e.key) {
       case 'ArrowRight': case 'ArrowDown': case 'PageDown': case ' ': case 'Enter':
@@ -78,15 +79,23 @@
         e.preventDefault(); if (book() && book().book.prev()) break; go(i - 1); break;
       case 'Home': e.preventDefault(); go(0); break;
       case 'End': e.preventDefault(); go(n - 1); break;
-      case 'f': case 'F': toggleFull(); break;
     }
   });
   var fullBtn = document.getElementById('full');
+  function isFull() { return document.fullscreenElement || document.webkitFullscreenElement; }
+  function fullHelp() { alert('이 브라우저에서는 버튼으로 켤 수 없어요. 맥은 Control+Command+F, 윈도우는 F11을 눌러 주세요.'); }
   function toggleFull() {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
-    else document.exitFullscreen();
+    var d = document, r = d.documentElement;
+    var f = isFull() ? (d.exitFullscreen || d.webkitExitFullscreen) : (r.requestFullscreen || r.webkitRequestFullscreen);
+    if (!f) return fullHelp();
+    var p = f.call(isFull() ? d : r);
+    if (p && p.catch) p.catch(fullHelp);
   }
-  if (fullBtn) fullBtn.addEventListener('click', toggleFull);
+  function fullLabel() { fullBtn.textContent = isFull() ? '전체 화면 끄기' : '⛶ 전체 화면'; }
+  if (fullBtn) {
+    fullBtn.addEventListener('click', function () { fullBtn.blur(); toggleFull(); });
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach(function (n) { document.addEventListener(n, fullLabel); });
+  }
 
   // QR: 공개 주소를 그대로 담는다(교실 컴퓨터의 localhost·file:// 주소가 아니라).
   document.querySelectorAll('[data-qr]').forEach(function (el) {

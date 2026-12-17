@@ -109,3 +109,4 @@ mark { background: var(--yellow); color: inherit; padding: 0 .2em; }
 :is(.step, .txt) > .legend2 { margin-bottom: 1vh !important; }
 .ri small { line-height: 1.5; } .gap__v { line-height: 1.3; height: 8.6vh; }
 .step:has(.gap) { padding-top: 1.6vh; padding-bottom: 1.6vh; } .step:has(.gap) > .gap { margin-bottom: 1vh !important; }
+#full { background: var(--yellow); color: var(--ink); border-color: var(--yellow); font-weight: 900; font-size: 1.25em; padding: .45em 1em; }
