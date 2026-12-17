@@ -99,3 +99,6 @@ mark { background: var(--yellow); color: inherit; padding: 0 .2em; }
 .step.wpic > .ics { position: absolute; right: 4vw; top: 50%; transform: translateY(-50%); display: grid; grid-template-columns: 1fr 1fr; gap: 2vh 1.6vw; } .ics span { display: grid; justify-items: center; font-weight: 800; font-size: min(1.5vw, 2.7vh); line-height: 1.5; } .ics .ic { width: min(9vw, 16vh); }
 .step.withscene > .scene { position: absolute; right: 0; top: 0; height: 100%; width: 41%; object-fit: cover; border-left: 4px solid var(--white); }
 .step.photo .demo { margin: 0 0 1vh; font-size: min(1.5vw, 2.7vh); font-weight: 700; line-height: 1.5; } .step.photo > .cam { position: absolute; right: 2vw; top: 1.2vh; } .cam .ic { width: 12vh; }
+/* ---- 줄간격: 본문 1.5, 계획표는 모든 줄 높이 같게 ---- */
+.plan { display: grid; grid-auto-rows: 1fr; }
+.say { line-height: 1.5 !important; } .m15 li, .quote, .ac__work, .pc, .pcs { line-height: 1.5; }
