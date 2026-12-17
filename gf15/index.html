@@ -91,7 +91,6 @@ const B = [
   ["가족돌봄", "가족구조 변화에 따른 돌봄 사각지대와 지역 격차 현안 진단, 그리고 2027년 생활권 마을돌봄·정주여건 연계 의제 제안", "생활권 마을돌봄·정주여건 개선"],
 ];
 const TALK = ["전남광주통합특별시 젠더폭력 피해지원 격차 해소", "지역대표성과 여성 참여 — 주민자치회 및 의사결정구조", "맞춤형 일자리와 돌봄 — 도시 1인가구부터 농어촌까지"];
-const NOSLIDE = [18, 19, 20]; // 성주류화 2~4장: '분과 확인 필요'가 남은 초안이라 뺌. 완성본이 오면 img/에 넣고 여기서 지움
 const PARTS = ["표지", "우리가 해결하려 한 문제", "올해 한 일", "시장님 및 통합특별시에 바란다"];
 const app = document.getElementById("app"), P = D.posts, byId = new Map(P.map(p => [p.i, p]));
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -129,10 +128,10 @@ const V = {
 <div class="line"><h3>그날의 한 줄</h3><div id="line" aria-live="polite"></div><button class="btn" data-pick>다른 한 줄 보기</button></div></section>
 <h2>분과 발표와 받은 응원</h2><ul class="doors">${B.map((x, i) => `<li><a href="#b${i}"><i>응원 ${of(i).length}</i><b>${x[0]}</b><p class="s">${x[1]}</p></a></li>`).join("")}</ul>
 <h2>함께 나눈 이야기</h2><ul class="doors"><li><a href="#talk"><i>글 ${P.filter(p => p.b > 7 && p.b < 15).length}</i><b>여성정책토크쇼</b><p class="s">세 가지 주제에 보낸 질문과 의견</p></a></li><li><a href="#topic"><i>주제 ${D.topics.length}</i><b>정책 의견</b><p class="s">토크쇼와 한마디에 나온 의견을 주제별로</p></a></li><li><a href="#word"><i>글 ${of(15).length}</i><b>꼭 하고 싶은 한마디</b><p class="s">토크쇼가 끝난 뒤 남긴 글</p></a></li><li><a href="#find"><b>글 찾기</b><p class="s">내가 쓴 글, 기억나는 말로 찾기</p></a></li></ul>`,
-  b: n => { const x = B[n], nums = [1, 2, 3, 4].map(k => n * 4 + k), ok = nums.filter(s => !NOSLIDE.includes(s)), f = s => `img/s-${String(s).padStart(2, "0")}.webp`;
+  b: n => { const x = B[n], nums = [1, 2, 3, 4].map(k => n * 4 + k), f = s => `img/s-${String(s).padStart(2, "0")}.webp`;
     return `<div class="chips">${B.map((y, i) => `<a href="#b${i}"${i === n ? ' aria-current="page"' : ""}>${y[0]}</a>`).join("")}</div>${h1(x[0] + " 분과")}<p class="s">${x[1]}</p>
 <div class="ask"><img src="img/p-${n + 1}.webp" alt="" width="108"><div><h3>전달한 정책제안</h3><b>${x[2]}</b></div></div>
-<h2>발표 자료</h2><div class="slides">${ok.map(s => `<a href="${f(s)}" target="_blank" rel="noopener"><img loading="lazy" src="${f(s)}" alt="${x[0]} 분과 발표 ${(s - 1) % 4 + 1}번째 장: ${PARTS[(s - 1) % 4]} (크게 보기)"></a>`).join("")}</div><p class="s">${ok.length < 4 ? "나머지 자료는 분과 확인을 마치면 싣습니다." : "그림을 누르면 크게 볼 수 있어요."}</p>
+<h2>발표 자료</h2><div class="slides">${nums.map(s => `<a href="${f(s)}" target="_blank" rel="noopener"><img loading="lazy" src="${f(s)}" alt="${x[0]} 분과 발표 ${(s - 1) % 4 + 1}번째 장: ${PARTS[(s - 1) % 4]} (크게 보기)"></a>`).join("")}</div><p class="s">그림을 누르면 크게 볼 수 있어요.</p>
 ${bar("받은 응원", of(n).length)}${list(of(n))}<p class="s" style="margin-top:14px">응원은 40자까지 받아서 끝이 잘린 글도 있어요.</p>`; },
   talk: () => `${h1("여성정책토크쇼")}<p class="s">발표를 마친 뒤 세 가지 주제로 이야기를 나눴습니다.</p>${TALK.map((t, i) => `<div class="topic"><h3>주제 ${i + 1}</h3><h2 style="margin-top:4px">${t}</h2>${list(of(8 + i))}</div>`).join("")}<div class="topic"><h2>시민 사전질문에 보낸 글</h2><p class="s" style="margin-bottom:12px">질문 4 · 이웃돌봄 현황과 주민 참여형 돌봄</p>${list(of(14))}</div>`,
   topic: () => `${h1("정책 의견")}<p class="s">토크쇼와 한마디에 나온 의견을 행사 뒤에 여섯 주제로 묶었습니다.</p>${D.topics.map(t => `<section class="topic"><h2>${t.n}</h2><ul class="s">${t.s.map(s => `<li>${s}</li>`).join("")}</ul>${list(t.p.map(i => byId.get(i)).filter(Boolean), true)}</section>`).join("")}`,
