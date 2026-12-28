@@ -20,9 +20,24 @@ main{padding:1rem 4vw 3rem}h1{font-size:clamp(4rem,10vw,9rem);line-height:1;marg
 ol{list-style:none;margin:1rem auto;padding:0;max-width:760px}ol li{display:flex;justify-content:space-between;border-bottom:2px dashed #45596a;padding:.4rem 1rem;font-size:2.2rem}ol li.top{color:var(--sky);font-size:3rem}
 .tip{font-size:1.25rem;color:#c6d6e2}.bad{color:#ffb3a7}
 
+/* 움직임 */
+main,nav{position:relative;z-index:1}#sky{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+#sky i{position:absolute;opacity:.55;animation:float 9s ease-in-out infinite alternate}#sky svg,.pop svg{display:block;width:100%}
+@keyframes float{from{transform:translate(0,14px) rotate(-14deg)}to{transform:translate(18px,-26px) rotate(16deg)}}
+@keyframes drop{0%{opacity:0;transform:translateY(-60px) rotate(-5deg)}60%{opacity:1;transform:translateY(8px) rotate(1.5deg)}100%{transform:none}}
+@keyframes boing{0%{opacity:0;transform:scale(.2) rotate(-10deg)}60%{opacity:1;transform:scale(1.18) rotate(3deg)}100%{transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:none}}
+@keyframes wig{0%,100%{transform:rotate(-1.2deg)}50%{transform:rotate(1.2deg)}}
+@keyframes fly{0%{transform:translate(-50%,-50%) scale(.2)}70%{opacity:1}100%{opacity:0;transform:translate(calc(-50% + var(--x)),calc(-50% + var(--y))) rotate(var(--t)) scale(1)}}
+.lob h1{animation:wig 3.5s ease-in-out infinite;transform-origin:0 60%}.new{animation:boing .7s both}.card.in{animation:drop .7s both}
+.count{font-size:clamp(5rem,13vw,12rem);line-height:1;color:var(--sky);margin:1.2rem 0;animation:boing .45s both}.who.in b{display:inline-block;animation:boing .8s both}
+.pop{position:fixed;left:50%;top:62%;width:0;height:0;pointer-events:none;z-index:2}.pop i{position:absolute;width:64px;animation:fly 1.9s cubic-bezier(.15,.7,.4,1) both}
+.rank li{animation:rise .6s both}.rank li.top span:first-child{animation:wig 1.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){*,#sky i{animation:none!important}.pop{display:none}}
 @page{size:297mm 210mm;margin:0}
-@media print{html,body{background:#fff;min-height:0}nav,.no{display:none!important}main{padding:0}.sheet{margin:0;break-after:page;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sheet:last-child{break-after:auto}}
+@media print{html,body{background:#fff;min-height:0}nav,.no,#sky,.pop{display:none!important}main{padding:0}.sheet{margin:0;break-after:page;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sheet:last-child{break-after:auto}}
 </style></head><body>
+<div id="sky" aria-hidden="true"></div>
 <nav><button data-v="lob">모이기</button><button data-v="quiz">누구 답일까?</button><button data-v="zine">회고진 뽑기</button><span id="st" role="status"></span></nav>
 <main id="m"></main>
 <script src="config.js"></script><script src="zine.js"></script>
@@ -60,17 +75,28 @@ ol{list-style:none;margin:1rem auto;padding:0;max-width:760px}ol li{display:flex
   }
   function next() { cur = left()[0] || null; if (cur) { cur.open = false; cur.ok = {}; G.seen.push(cur.r.id + '|' + cur.i); keep(); } view = 'quiz'; draw(); }
 
+  // 뒤에 떠다니는 스티커, 정답 때 터지는 스티커
+  function bit(i, css) { return '<i style="' + css + '">' + Zine.shape(i % Zine.SHAPES.length, Zine.COLORS[i % Zine.COLORS.length]) + '</i>'; }
+  document.getElementById('sky').innerHTML = [[3, 74], [20, 88], [38, 80], [57, 90], [74, 82], [93, 70], [95, 30], [-2, 18], [72, 1], [-2, 48]].map(function (q, i) { return bit(i, 'left:' + q[0] + '%;top:' + q[1] + '%;width:' + (44 + i * 13 % 34) + 'px;animation-delay:-' + i * 1.7 + 's;animation-duration:' + (7 + i % 4) + 's'); }).join('');
+  function pop() {
+    var d = document.createElement('div'), h = ''; d.className = 'pop'; d.setAttribute('aria-hidden', 'true');
+    for (var i = 0; i < 26; i++) { var a = i / 26 * 2 * Math.PI, r = 260 + Math.random() * 380; h += bit(i, '--x:' + Math.round(Math.cos(a) * r * 1.35) + 'px;--y:' + Math.round(Math.sin(a) * r * .8) + 'px;--t:' + Math.round(Math.random() * 500 - 250) + 'deg'); }
+    d.innerHTML = h; document.body.append(d); setTimeout(function () { d.remove(); }, 2000);
+  }
+  var shown = {}; // 이미 화면에 나온 이름은 다시 튀어나오지 않는다
+
   function draw() {
+    document.getElementById('sky').hidden = view === 'zine';
     document.querySelectorAll('nav button').forEach(function (b) { b.setAttribute('aria-current', b.dataset.v === view); });
     if (view === 'lob') {
-      m.innerHTML = '<div class="lob"><div><p>올해도 수고하고 함께해 준 당신,</p><h1>Bye 2026</h1><p>폰으로 찍고 올해를 적어 주세요 ♡</p><div class="chips">' + rows.map(function (r) { return '<span>' + esc(r.name) + '</span>'; }).join('') + '</div></div><div class="qr"><img src="qr.svg" alt="기록 페이지 QR"></div></div>';
+      m.innerHTML = '<div class="lob"><div><p>올해도 수고하고 함께해 준 당신,</p><h1>Bye 2026</h1><p>폰으로 찍고 올해를 적어 주세요 ♡</p><div class="chips">' + rows.map(function (r) { var n = !shown[r.id]; shown[r.id] = 1; return '<span' + (n ? ' class="new"' : '') + '>' + esc(r.name) + '</span>'; }).join('') + '</div></div><div class="qr"><img src="qr.svg" alt="기록 페이지 QR"></div></div>';
     } else if (view === 'quiz') quiz();
     else zine();
   }
   function quiz() {
     if (!cur) {
       var n = left().length, sc = rows.map(function (r) { return { n: r.name, s: G.score[r.id] || 0 }; }).sort(function (a, b) { return b.s - a.s; }), played = G.seen.length > 0;
-      m.innerHTML = '<div class="quiz"><h2>' + (played ? '지금까지 점수' : '누구 답일까?') + '</h2>' + (played ? '<ol>' + sc.map(function (x) { var rank = sc.filter(function (y) { return y.s > x.s; }).length; return '<li class="' + (x.s && rank < 3 ? 'top' : '') + '"><span>' + (x.s ? rank + 1 + '등 ' : '') + esc(x.n) + '</span><span>' + x.s + '점</span></li>'; }).join('') + '</ol>' : '<p>답을 보고 하나, 둘, 셋! 하면 그 사람을 가리켜요.<br>맞힌 사람은 모두 1점이에요.</p>') +
+      m.innerHTML = '<div class="quiz"><h2>' + (played ? '지금까지 점수' : '누구 답일까?') + '</h2>' + (played ? '<ol class="rank">' + sc.map(function (x, i) { var rank = sc.filter(function (y) { return y.s > x.s; }).length; return '<li style="animation-delay:' + (sc.length - 1 - i) * .18 + 's" class="' + (x.s && rank < 3 ? 'top' : '') + '"><span>' + (x.s ? rank + 1 + '등 ' : '') + esc(x.n) + '</span><span>' + x.s + '점</span></li>'; }).join('') + '</ol>' : '<p>답을 보고 하나, 둘, 셋! 하면 그 사람을 가리켜요.<br>맞힌 사람은 모두 1점이에요.</p>') +
         (n ? '<button class="go" id="nx">' + (played ? '계속하기' : '시작!') + '</button><p class="tip">남은 답 ' + n + '개</p>' : '<p>' + (rows.length ? '준비된 답을 모두 봤어요!' : '아직 쓴 사람이 없어요.') + '</p>') + (played ? '<button id="rs">처음부터 다시</button>' : '') + '</div>';
       var nx = document.getElementById('nx'), rs = document.getElementById('rs');
       if (nx) nx.onclick = next;
@@ -78,10 +104,16 @@ ol{list-style:none;margin:1rem auto;padding:0;max-width:760px}ol li{display:flex
       return;
     }
     var me = cur.r, q = Q[cur.i].q;
-    m.innerHTML = '<div class="quiz"><h2>' + esc(q) + '</h2><div class="card">' + esc(me.a[cur.i]) + '</div>' +
-      (cur.open ? '<p class="who"><b>' + esc(me.name) + '</b> 님이에요!</p><p class="tip">맞힌 사람을 눌러 주세요</p><div class="chips">' + rows.filter(function (r) { return r.id !== me.id; }).map(function (r) { return '<button data-id="' + r.id + '" aria-pressed="' + !!cur.ok[r.id] + '">' + esc(r.name) + '</button>'; }).join('') + '</div><button class="go" id="nx">다음 답</button> <button id="sc">점수 보기</button>'
-        : '<button class="go" id="op">하나, 둘, 셋! 누구일까?</button>') + '</div>';
-    if (!cur.open) { var op = document.getElementById('op'); op.onclick = function () { cur.open = true; draw(); }; op.focus(); return; }
+    m.innerHTML = '<div class="quiz"><h2>' + esc(q) + '</h2><div class="card' + (cur.old ? '' : ' in') + '">' + esc(me.a[cur.i]) + '</div>' +
+      (cur.open ? '<p class="who in"><b>' + esc(me.name) + '</b> 님이에요!</p><p class="tip">맞힌 사람을 눌러 주세요</p><div class="chips">' + rows.filter(function (r) { return r.id !== me.id; }).map(function (r) { return '<button data-id="' + r.id + '" aria-pressed="' + !!cur.ok[r.id] + '">' + esc(r.name) + '</button>'; }).join('') + '</div><button class="go" id="nx">다음 답</button> <button id="sc">점수 보기</button>'
+        : cur.told ? '<p class="count">셋! 👉</p><button class="go" id="op">정답 보기!</button>' : '<button class="go" id="op">하나, 둘, 셋! 누구일까?</button>') + '</div>';
+    cur.old = true;
+    if (!cur.open) { var op = document.getElementById('op'); op.onclick = function () {
+      if (cur.told) { cur.open = true; draw(); pop(); return; }
+      var mine = cur; op.outerHTML = '<p class="count" id="ct" role="status">하나!</p>';
+      setTimeout(function () { var c = document.getElementById('ct'); if (cur === mine && c) c.outerHTML = '<p class="count" id="ct" role="status">둘!</p>'; }, 800);
+      setTimeout(function () { if (cur === mine) { mine.told = true; draw(); } }, 1600); // 그 사이 다른 화면으로 갔으면 멈춘다
+    }; op.focus(); return; }
     m.querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { var id = b.dataset.id, on = cur.ok[id] = !cur.ok[id]; G.score[id] = (G.score[id] || 0) + (on ? 1 : -1); keep(); b.setAttribute('aria-pressed', on); }; });
     document.getElementById('nx').onclick = next;
     document.getElementById('sc').onclick = function () { cur = null; draw(); };
