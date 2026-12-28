@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>Bye 2026 · 진행 화면</title>
+<link rel="stylesheet" href="zine.css">
+<style>
+:root{--navy:#0d1b26;--red:#a83232;--sky:#8ec9f5}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--navy);color:#fff;font:400 1.7rem/1.4 Hand,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+nav{display:flex;gap:.6rem;align-items:center;padding:.8rem 1.4rem}nav #st{margin-left:auto;color:#c6d6e2;font-size:1.2rem}
+button,input{font:inherit}button{cursor:pointer;background:none;color:var(--sky);border:2px solid var(--sky);border-radius:26px 20px 28px 18px;padding:.25rem 1.2rem;min-height:48px}
+button[aria-current=true],button[aria-pressed=true],.go{background:var(--sky);color:var(--navy)}nav button{font-size:1.25rem}
+input{border:0;border-radius:18px;padding:.4rem 1rem;color:var(--navy)}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+main{padding:1rem 4vw 3rem}h1{font-size:clamp(4rem,10vw,9rem);line-height:1;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:.7rem;margin:1rem 0}.chips span{border:2px solid #fff;border-radius:26px 20px 28px 18px;padding:.15rem 1.1rem}
+.lob{display:grid;grid-template-columns:1fr auto;gap:4vw;align-items:center;min-height:70vh}.qr{background:#fff;border-radius:28px;padding:1.2rem;width:min(30vw,48vh)}.qr img{display:block;width:100%}
+.quiz{text-align:center;max-width:1300px;margin:auto}.quiz h2{font-size:clamp(1.8rem,3.2vw,3rem);color:var(--sky);margin:.5rem 0 1.5rem}
+.card{background:#fff;color:var(--navy);border-radius:60px 44px 64px 40px;padding:3rem 2.5rem;font-size:clamp(2.6rem,5.6vw,5.6rem);line-height:1.25;min-height:34vh;display:grid;place-items:center}
+.quiz .who{font-size:clamp(2.4rem,5vw,4.6rem);margin:1.4rem 0 .2rem}.quiz .who b{color:var(--sky)}.quiz .chips{justify-content:center}.quiz .go{font-size:2rem;padding:.5rem 2.4rem;margin-top:1.6rem}
+ol{list-style:none;margin:1rem auto;padding:0;max-width:760px}ol li{display:flex;justify-content:space-between;border-bottom:2px dashed #45596a;padding:.4rem 1rem;font-size:2.2rem}ol li.top{color:var(--sky);font-size:3rem}
+.tip{font-size:1.25rem;color:#c6d6e2}.bad{color:#ffb3a7}
+
+@page{size:297mm 210mm;margin:0}
+@media print{html,body{background:#fff;min-height:0}nav,.no{display:none!important}main{padding:0}.sheet{margin:0;break-after:page;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}.sheet:last-child{break-after:auto}}
+</style></head><body>
+<nav><button data-v="lob">모이기</button><button data-v="quiz">누구 답일까?</button><button data-v="zine">회고진 뽑기</button><span id="st" role="status"></span></nav>
+<main id="m"></main>
+<script src="config.js"></script><script src="zine.js"></script>
+<script>
+(function () {
+  var Q = window.BYE_Q, API = window.BYE_API, DEMO = new URLSearchParams(location.search).has('demo');
+  if (location.hostname === 'localhost' && !API) API = 'http://localhost:8799';
+  var m = document.getElementById('m'), st = document.getElementById('st'), rows = [], view = 'lob', cur = null, picks = null;
+  var hash = new URLSearchParams(location.hash.slice(1)), SK = DEMO ? 'byeQuizDemo' : 'byeQuiz';
+  if (hash.get('k')) { localStorage.byeKey = hash.get('k'); history.replaceState(null, '', location.pathname + location.search); }
+  if (hash.get('v')) view = hash.get('v');
+  var G; try { G = JSON.parse(localStorage[SK]); } catch (e) {} if (!G || !G.seen) G = { seen: [], score: {} };
+  function keep() { localStorage[SK] = JSON.stringify(G); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+
+  async function load() {
+    if (DEMO) { SAMPLE.forEach(function (r) { r.st = r.st || Zine.str([1, 2, 3, 4, 5, 6, 7, 8].flatMap(Zine.auto)); }); rows = SAMPLE; st.textContent = '연습용 답'; return; }
+    try {
+      var o = await (await fetch(API + '?action=list&k=' + encodeURIComponent(localStorage.byeKey || ''))).json();
+      if (o.error === 'key') { st.innerHTML = ''; if (!document.getElementById('key')) askKey(); return; }
+      if (!o.rows) throw 0;
+      var before = JSON.stringify(rows), wasKey = document.getElementById('key'); rows = o.rows; st.textContent = rows.length + '명이 썼어요';
+      if (wasKey || (JSON.stringify(rows) !== before && view !== 'quiz')) draw(); // 퀴즈 중에는 화면을 갈아엎지 않는다
+    } catch (e) { st.innerHTML = '<span class="bad">답을 못 불러왔어요. 다시 해 볼게요</span>'; }
+  }
+  function askKey() {
+    m.innerHTML = '<form class="no"><p><label for="key">진행자 열쇠 (시트 ‘설정’ B1)</label></p><input id="key" autocomplete="off"> <button class="go">열기</button></form>';
+    m.querySelector('form').onsubmit = function (e) { e.preventDefault(); localStorage.byeKey = document.getElementById('key').value.trim(); st.textContent = '확인 중…'; m.innerHTML = '<p id="key">확인 중…</p>'; load().then(function () { if (st.innerHTML === '') askKey(); }); };
+  }
+
+  function left() { // 덜 나온 사람의 답부터 나오게 해서 한 사람에게 몰리지 않는다
+    var out = [];
+    rows.forEach(function (r) { var n = G.seen.filter(function (s) { return s.split('|')[0] === r.id; }).length; r.a.forEach(function (v, i) { if (v && r.hide[i] !== '1' && G.seen.indexOf(r.id + '|' + i) < 0) out.push({ r: r, i: i, w: n + Math.random() * .9 }); }); });
+    return out.sort(function (a, b) { return a.w - b.w; });
+  }
+  function next() { cur = left()[0] || null; if (cur) { cur.open = false; cur.ok = {}; G.seen.push(cur.r.id + '|' + cur.i); keep(); } view = 'quiz'; draw(); }
+
+  function draw() {
+    document.querySelectorAll('nav button').forEach(function (b) { b.setAttribute('aria-current', b.dataset.v === view); });
+    if (view === 'lob') {
+      m.innerHTML = '<div class="lob"><div><p>올해도 수고하고 함께해 준 당신,</p><h1>Bye 2026</h1><p>폰으로 찍고 올해를 적어 주세요 ♡</p><div class="chips">' + rows.map(function (r) { return '<span>' + esc(r.name) + '</span>'; }).join('') + '</div></div><div class="qr"><img src="qr.svg" alt="기록 페이지 QR"></div></div>';
+    } else if (view === 'quiz') quiz();
+    else zine();
+  }
+  function quiz() {
+    if (!cur) {
+      var n = left().length, sc = rows.map(function (r) { return { n: r.name, s: G.score[r.id] || 0 }; }).sort(function (a, b) { return b.s - a.s; }), played = G.seen.length > 0;
+      m.innerHTML = '<div class="quiz"><h2>' + (played ? '지금까지 점수' : '누구 답일까?') + '</h2>' + (played ? '<ol>' + sc.map(function (x) { var rank = sc.filter(function (y) { return y.s > x.s; }).length; return '<li class="' + (x.s && rank < 3 ? 'top' : '') + '"><span>' + (x.s ? rank + 1 + '등 ' : '') + esc(x.n) + '</span><span>' + x.s + '점</span></li>'; }).join('') + '</ol>' : '<p>답을 보고 하나, 둘, 셋! 하면 그 사람을 가리켜요.<br>맞힌 사람은 모두 1점이에요.</p>') +
+        (n ? '<button class="go" id="nx">' + (played ? '계속하기' : '시작!') + '</button><p class="tip">남은 답 ' + n + '개</p>' : '<p>' + (rows.length ? '준비된 답을 모두 봤어요!' : '아직 쓴 사람이 없어요.') + '</p>') + (played ? '<button id="rs">처음부터 다시</button>' : '') + '</div>';
+      var nx = document.getElementById('nx'), rs = document.getElementById('rs');
+      if (nx) nx.onclick = next;
+      if (rs) rs.onclick = function () { if (confirm('점수와 나온 답 기록을 지우고 처음부터 할까요?')) { G = { seen: [], score: {} }; keep(); draw(); } };
+      return;
+    }
+    var me = cur.r, q = Q[cur.i].q;
+    m.innerHTML = '<div class="quiz"><h2>' + esc(q) + '</h2><div class="card">' + esc(me.a[cur.i]) + '</div>' +
+      (cur.open ? '<p class="who"><b>' + esc(me.name) + '</b> 님이에요!</p><p class="tip">맞힌 사람을 눌러 주세요</p><div class="chips">' + rows.filter(function (r) { return r.id !== me.id; }).map(function (r) { return '<button data-id="' + r.id + '" aria-pressed="' + !!cur.ok[r.id] + '">' + esc(r.name) + '</button>'; }).join('') + '</div><button class="go" id="nx">다음 답</button> <button id="sc">점수 보기</button>'
+        : '<button class="go" id="op">하나, 둘, 셋! 누구일까?</button>') + '</div>';
+    if (!cur.open) { var op = document.getElementById('op'); op.onclick = function () { cur.open = true; draw(); }; op.focus(); return; }
+    m.querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { var id = b.dataset.id, on = cur.ok[id] = !cur.ok[id]; G.score[id] = (G.score[id] || 0) + (on ? 1 : -1); keep(); b.setAttribute('aria-pressed', on); }; });
+    document.getElementById('nx').onclick = next;
+    document.getElementById('sc').onclick = function () { cur = null; draw(); };
+  }
+  function zine() {
+    var all = rows.concat({ id: 'blank', name: '', a: ['', '', '', '', '', ''] });
+    if (!picks) { picks = {}; rows.forEach(function (r) { picks[r.id] = true; }); }
+    m.innerHTML = '<div class="no"><p>뽑을 사람을 골라요</p><div class="chips">' + all.map(function (r) { return '<button data-id="' + r.id + '" aria-pressed="' + !!picks[r.id] + '">' + (esc(r.name) || '빈 회고진') + '</button>'; }).join('') + '<button id="none">모두 빼기</button></div><button class="go" id="pr">인쇄하기</button>' +
+      '<p class="tip">인쇄 창에서 용지 A4 · 가로 · 배율 100%(실제 크기) · 여백 없음 · 단면. ‘용지에 맞춤’은 꺼 주세요.</p></div><div id="sheets"></div>';
+    function paint() { var s = document.getElementById('sheets'); s.innerHTML = all.filter(function (r) { return picks[r.id]; }).map(function (r) { return window.Zine.sheet(r); }).join(''); window.Zine.fit(s); }
+    m.querySelectorAll('[data-id]').forEach(function (b) { b.onclick = function () { var on = picks[b.dataset.id] = !picks[b.dataset.id]; b.setAttribute('aria-pressed', on); paint(); }; });
+    document.getElementById('none').onclick = function () { picks = {}; draw(); };
+    var pr = document.getElementById('pr'); pr.onclick = function () { print(); };
+    paint();
+    // 글꼴이 늦게 오면 글씨 크기를 다시 맞춘 뒤에 인쇄할 수 있게 한다
+    pr.disabled = true; var txt = all.map(function (r) { return r.name + r.a.join(''); }).join('');
+    Promise.race([document.fonts.load('10px Hand'), new Promise(function (r) { setTimeout(r, 6000); })]).catch(function () {}).then(function () { pr.disabled = false; var s = document.getElementById('sheets'); if (s) window.Zine.fit(s); });
+  }
+  var SAMPLE = [
+    { id: 's1', name: '가을', hide: '000000', a: ['산책 친구가 된 옆집 언니', '아이 재우고 마시는 보리차', '밤마다 휴대폰 보기. 아침이 생겼다', '떨면서도 끝까지 발표한 날', '“너 덕분에 웃었어”', '정신없지만 많이 웃은'] },
+    { id: 's2', name: '나무', hide: '000010', a: ['같이 야근하던 동료. 힘들 때마다 간식을 나눠 주고 늦은 밤에도 전화를 받아 주던, 올해 제일 많이 웃게 해 준 사람이라 내년에도 꼭 옆에 있고 싶어요', '동네 빵집', '', '이사를 혼자 다 해낸 날', '“천천히 해도 돼”', '단단해진'] },
+    { id: 's3', name: '보리', hide: '000000', a: ['새로 만난 이웃들', '퇴근길 노래 한 곡', '괜찮은 척하기', '', '“잘하고 있어”', '쉬어 가도 괜찮았던'] }
+  ];
+  document.querySelectorAll('nav button').forEach(function (b) { b.onclick = function () { view = b.dataset.v; cur = null; if (view === 'zine') picks = null; draw(); }; });
+  load().then(function () { if (!document.getElementById('key')) draw(); });
+  setInterval(function () { if (!document.hidden && !(document.getElementById('key') || {}).form) load(); }, 6000);
+})();
+</script></body></html>

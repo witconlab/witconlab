@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#0d1b26">
+<title>Bye 2026 ♡ 함께 회고해요</title>
+<link rel="stylesheet" href="zine.css">
+<style>
+:root{--navy:#0d1b26;--red:#a83232;--sky:#8ec9f5;--w:#fff}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:var(--navy);color:var(--w);font:400 1.3rem/1.5 Hand,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+main{max-width:480px;margin:auto;padding:1.4rem 1.3rem 3rem}
+h1{font-size:3.4rem;line-height:1.1;margin:0;text-align:center}h2{font-size:1.85rem;line-height:1.35;margin:.4rem 0 1rem;outline:0}p{margin:0 0 1rem}
+.heart{display:block;width:100%;max-width:340px;margin:0 auto -14.2rem}.hero{text-align:center;padding:0 0 4.2rem}.hero p{margin:.2rem 0}
+.wave{display:block;width:150px;height:12px;margin:.1rem auto .4rem}
+label{display:block}input[type=text],textarea{width:100%;font:inherit;font-size:1.45rem;color:var(--navy);background:#fff;border:0;border-radius:22px 18px 24px 16px;padding:.8rem 1rem}textarea{min-height:8.5rem;resize:vertical;display:block}
+::placeholder{color:#667380;opacity:1}
+button{font:inherit;cursor:pointer;min-height:56px;border-radius:26px 20px 28px 18px}
+.go{display:block;width:100%;border:0;background:var(--sky);color:var(--navy);font-size:1.5rem;margin-top:1.2rem}.go:disabled{opacity:.5}
+.sub{display:block;width:100%;background:none;border:2px solid var(--sky);color:var(--sky);margin-top:.7rem}
+.row{display:flex;justify-content:space-between;color:var(--sky)}.row button{background:none;border:0;color:inherit;min-height:44px;padding:0 .4rem}.row span{align-self:center}
+.ck{display:flex;gap:.7rem;align-items:center;margin-top:.9rem;font-size:1.15rem;min-height:44px}.ck input{width:26px;height:26px;flex:none;accent-color:var(--sky)}
+.note{font-size:1.1rem;color:#c6d6e2;margin-top:1.2rem}.bad{background:#fff;color:var(--red);border-radius:16px;padding:.7rem 1rem;margin:1rem 0 0}
+dl{margin:0}dt{color:var(--sky);font-size:1.1rem;margin-top:.9rem}dd{margin:0;font-size:1.4rem}
+.stage{position:relative;margin:0 auto;touch-action:pan-y;border-radius:6px;overflow:hidden}.stage .pg{transform-origin:0 0}.stage .stk{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}.stage .stk.on{outline:.5mm dashed #a83232;outline-offset:.6mm}
+.pal{display:flex;gap:.5rem;overflow-x:auto;padding:.3rem 0 .5rem}.pal button{flex:none;min-width:52px;min-height:52px;background:#fff;border:0;border-radius:16px;padding:.5rem;color:var(--navy)}.pal svg{display:block;width:34px;height:34px}.pal .w{padding:.2rem .8rem}.pal .c{min-width:44px;min-height:44px;border-radius:50%;border:4px solid var(--navy)}.pal .c[aria-pressed=true]{outline:3px solid #fff}
+.tools{display:grid;grid-template-columns:repeat(5,1fr);gap:.4rem;margin:.6rem 0}.tools button{border:2px solid var(--sky);background:none;color:var(--sky);font-size:1.05rem;padding:0;min-height:48px}.tools button:disabled{opacity:.35}
+.book{display:grid;grid-template-columns:repeat(2,1fr);gap:.7rem;margin:1rem 0}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+</style></head><body><main id="m"></main>
+<script src="config.js"></script><script src="zine.js"></script>
+<script>
+(function () {
+  var Q = window.BYE_Q, API = window.BYE_API, DEMO = new URLSearchParams(location.search).has('demo'), KEY = DEMO ? 'bye2026demo' : 'bye2026';
+  if (location.hostname === 'localhost' && !API) API = 'http://localhost:8799';
+  var m = document.getElementById('m'), S, step = -1;
+  function fresh() { return { id: Array.from(crypto.getRandomValues(new Uint8Array(12)), function (b) { return (b % 36).toString(36); }).join(''), name: '', a: ['', '', '', '', '', ''], hide: [0, 0, 0, 0, 0, 0], st: Zine.str([1, 2, 3, 4, 5, 6, 7, 8].flatMap(Zine.auto)), done: false }; }
+  try { S = JSON.parse(localStorage[KEY]); } catch (e) {}
+  if (!S || !S.id) S = fresh();
+  var DECO = Q.length, END = DECO + 1, pg = 1, sel = -1, color = 0;
+  if (S.done) step = END;
+  function keep() { try { localStorage[KEY] = JSON.stringify(S); } catch (e) {} }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return '&#' + c.charCodeAt(0) + ';'; }); }
+  function on(id, f) { document.getElementById(id).onclick = f; }
+  function go(n) { step = n; draw(); scrollTo(0, 0); var h = m.querySelector('h2'); if (h) h.focus(); }
+
+  async function send() {
+    if (DEMO) return;
+    if (!API) throw new Error('아직 저장할 곳이 연결되지 않았어요');
+    for (var i = 0; i < 3; i++) { // 구글이 가끔 JSON 대신 오류 화면을 줘서 두 번 더 시도한다
+      if (i) await new Promise(function (r) { setTimeout(r, i * 1500); });
+      try {
+        var o = await (await fetch(API, { method: 'POST', body: JSON.stringify({ id: S.id, name: S.name, a: S.a, hide: S.hide.join(''), st: S.st }) })).json();
+        if (o.ok) return;
+      } catch (e) {}
+    }
+    throw new Error('저장이 안 됐어요. 쓴 글은 이 폰에 남아 있으니 한 번 더 눌러 주세요');
+  }
+
+  function draw() {
+    if (step < 0) {
+      m.innerHTML = '<svg class="heart" viewBox="0 0 340 300" aria-hidden="true"><path d="M170 78C150 22 84 4 44 34 4 66 10 128 48 178c34 44 82 78 124 112 46-36 98-74 130-122 34-52 34-112-8-138-44-26-104-4-124 48z" fill="none" stroke="#a83232" stroke-width="4" stroke-linecap="round"/></svg>' +
+        '<div class="hero"><p>올해도 수고하고 함께해 준 당신,</p><h1>Bye 2026</h1><svg class="wave" viewBox="0 0 150 12" aria-hidden="true"><path d="M3 7q9-8 18 0t18 0 18 0 18 0 18 0 18 0 18 0 18 0" fill="none" stroke="#8ec9f5" stroke-width="3" stroke-linecap="round"/></svg><p>함께 돌아봐요 ♡</p></div>' +
+        '<label for="nm">뭐라고 부를까요?</label><input id="nm" type="text" maxlength="12" autocomplete="off" placeholder="이름이나 별명" value="' + esc(S.name) + '"><button class="go" id="go">시작하기</button>' +
+        '<p class="note">질문 6개, 5분이면 돼요. 쓴 답은 내 회고진 한 권이 되고, TV에서 ‘누구 답일까?’도 해요. 모임이 끝나면 저장된 답은 지울게요.</p>';
+      on('go', function () { var v = document.getElementById('nm').value.trim(); if (!v) { document.getElementById('nm').focus(); return; } S.name = v; keep(); go(0); });
+    } else if (step < Q.length) {
+      var last = step === Q.length - 1;
+      m.innerHTML = '<div class="row"><button id="back">← 뒤로</button><span>' + (step + 1) + ' / ' + Q.length + '</span></div><h2 tabindex="-1" id="q">' + esc(Q[step].q) + '</h2>' +
+        '<textarea id="a" aria-labelledby="q" maxlength="80" placeholder="' + esc(Q[step].ph) + '">' + esc(S.a[step]) + '</textarea>' +
+        '<label class="ck"><input type="checkbox" id="h"' + (S.hide[step] ? ' checked' : '') + '>퀴즈에는 빼고 내 회고진에만 담기</label>' +
+        '<button class="go" id="go">' + (last ? '다 썼어요! 꾸미러 가기' : '다음') + '</button><p class="note">떠오르지 않으면 비워 두고 넘어가도 돼요. 나중에 종이에 직접 써도 좋아요.</p><p class="bad" id="bad" role="alert" hidden></p>';
+      var a = document.getElementById('a'), h = document.getElementById('h'), at = step;
+      a.oninput = function () { S.a[at] = a.value.replace(/\s+/g, ' ').trim(); keep(); };
+      h.onchange = function () { S.hide[at] = h.checked ? 1 : 0; keep(); };
+      on('back', function () { go(step - 1); });
+      on('go', async function () {
+        if (!last) return go(step + 1);
+        var b = this, bad = document.getElementById('bad'); b.disabled = true; b.textContent = '담는 중…'; bad.hidden = true;
+        try { await send(); S.done = true; keep(); pg = 1; sel = -1; go(DECO); }
+        catch (e) { b.disabled = false; b.textContent = '다시 보내기'; bad.textContent = e.message; bad.hidden = false; }
+      });
+    } else if (step === DECO) deco();
+    else {
+      m.innerHTML = '<h2 tabindex="-1">' + esc(S.name) + '의 회고진, 완성! ♡</h2><p>모임에서 작은 책으로 뽑아 가져가요.</p><div class="book"></div>' +
+        '<button class="go" id="dc">스티커 더 꾸미기</button><button class="sub" id="ed">답 고치기</button><button class="sub" id="nw">이 폰으로 다른 사람 것 쓰기</button>';
+      var bk = m.querySelector('.book'); [1, 2, 3, 4, 5, 6, 7, 8].forEach(function (n) { var d = document.createElement('div'); d.className = 'stage'; bk.append(d); mount(d, n, (bk.clientWidth - 14) / 2); });
+      on('dc', function () { pg = 1; sel = -1; go(DECO); });
+      on('ed', function () { go(0); });
+      on('nw', function () { if (confirm('이 폰에서는 방금 쓴 답을 더 고칠 수 없어요. 새로 쓸까요?')) { S = fresh(); keep(); go(-1); } });
+    }
+  }
+
+  // 쪽 하나를 칸 너비에 맞춰 보여준다. 배율을 돌려준다.
+  function mount(box, n, width) {
+    var w = width || box.clientWidth; box.style.width = w + 'px'; box.innerHTML = Zine.page(n, S, Zine.parse(S.st));
+    var p = box.firstChild, k = w / p.offsetWidth; p.style.transform = 'scale(' + k + ')'; box.style.height = p.offsetHeight * k + 'px'; Zine.fit(box); return k;
+  }
+  function deco() {
+    m.innerHTML = '<div class="row"><button id="pv">← 앞쪽</button><span id="no"></span><button id="nx">뒤쪽 →</button></div><div class="stage" id="sg"></div>' +
+      '<div class="tools"><button id="sm">작게</button><button id="lg">크게</button><button id="tl">왼쪽<br>기울</button><button id="tr">오른쪽<br>기울</button><button id="rm">떼기</button></div>' +
+      '<div class="pal" role="group" aria-label="색">' + Zine.COLORS.map(function (c, i) { return '<button class="c" data-c="' + i + '" aria-label="색 ' + (i + 1) + '" style="background:' + c + '"></button>'; }).join('') + '</div>' +
+      '<div class="pal" role="group" aria-label="스티커 붙이기" id="sh"></div>' +
+      '<p class="note" style="margin-top:.2rem">스티커를 누르면 붙고, 끌어서 옮겨요.</p>' +
+      '<button class="sub" id="au">✨ 이 쪽 다시 알아서 붙이기</button><button class="sub" id="cl">이 쪽 스티커 모두 떼기</button><button class="go" id="ok">완성 ♡</button><p class="bad" id="bad" role="alert" hidden></p>';
+    var sg = document.getElementById('sg'), k = 1, st = Zine.parse(S.st);
+    function save() { S.st = Zine.str(st); keep(); }
+    function paint() {
+      k = mount(sg, pg, Math.min(m.clientWidth - 42, 300));
+      sg.querySelectorAll('.stk').forEach(function (e) { e.classList.toggle('on', +e.dataset.i === sel); });
+      document.getElementById('no').textContent = pg === 1 ? '표지' : pg === 8 ? '뒤표지' : pg + ' / 8쪽';
+      document.getElementById('pv').disabled = pg === 1; document.getElementById('nx').disabled = pg === 8;
+      ['sm', 'lg', 'tl', 'tr', 'rm'].forEach(function (i) { document.getElementById(i).disabled = sel < 0; });
+      m.querySelectorAll('[data-c]').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.c === color); });
+    }
+    function palette() {
+      document.getElementById('sh').innerHTML = Zine.SHAPES.map(function (s, i) { return '<button data-t="' + i + '" aria-label="' + s[0] + ' 붙이기">' + Zine.shape(i, Zine.COLORS[color]) + '</button>'; }).join('') + Zine.WORDS.map(function (w, i) { return '<button class="w" data-t="' + (i + Zine.SHAPES.length) + '">' + w + '</button>'; }).join('');
+    }
+    function change(i, d) { if (sel < 0) return; st[sel][i] += d; st[sel] = Zine.fix(st[sel]); save(); paint(); }
+    function turn(d) { pg += d; sel = -1; paint(); }
+    palette(); paint();
+    on('pv', function () { turn(-1); }); on('nx', function () { turn(1); });
+    on('sm', function () { change(5, -15); }); on('lg', function () { change(5, 15); });
+    on('tl', function () { change(6, -12); }); on('tr', function () { change(6, 12); });
+    on('rm', function () { st.splice(sel, 1); sel = -1; save(); paint(); });
+    on('cl', function () { st = st.filter(function (s) { return s[0] !== pg; }); sel = -1; save(); paint(); });
+    on('au', function () { st = st.filter(function (s) { return s[0] !== pg; }).concat(Zine.auto(pg)).slice(0, 40); sel = -1; save(); paint(); });
+    m.querySelectorAll('[data-c]').forEach(function (b) { b.onclick = function () { color = +b.dataset.c; if (sel >= 0) { st[sel][2] = color; save(); } palette(); paint(); }; });
+    document.getElementById('sh').onclick = function (e) {
+      var b = e.target.closest('[data-t]'), bad = document.getElementById('bad'); if (!b) return;
+      if (st.length >= 40) { bad.textContent = '스티커는 한 권에 40개까지 붙일 수 있어요. 몇 개 떼고 붙여 주세요'; bad.hidden = false; return; }
+      var t = +b.dataset.t; st.push(Zine.fix([pg, t, color, 400 + Math.random() * 200, 420 + Math.random() * 160, t < Zine.SHAPES.length ? 120 : 100, Math.random() * 24 - 12])); sel = st.length - 1; save(); paint();
+    };
+    sg.onpointerdown = function (e) {
+      var t = e.target.closest('.stk'); if (!t) { if (sel >= 0) { sel = -1; paint(); } return; }
+      e.preventDefault(); sel = +t.dataset.i; paint();
+      var s = st[sel], p = sg.firstChild, x0 = e.clientX, y0 = e.clientY, sx = s[3], sy = s[4], el = sg.querySelector('[data-i="' + sel + '"]'), id = e.pointerId;
+      function mv(v) { if (v.pointerId !== id) return; v.preventDefault(); s[3] = sx + (v.clientX - x0) / k / p.offsetWidth * 1000; s[4] = sy + (v.clientY - y0) / k / p.offsetHeight * 1000; st[sel] = Zine.fix(s); s = st[sel].slice(); el.style.left = st[sel][3] / 10 + '%'; el.style.top = st[sel][4] / 10 + '%'; }
+      function up(v) { if (v.pointerId !== id) return; removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); save(); }
+      addEventListener('pointermove', mv, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+    };
+    on('ok', async function () {
+      var b = this, bad = document.getElementById('bad'); b.disabled = true; b.textContent = '담는 중…'; bad.hidden = true;
+      try { await send(); go(END); } catch (e) { b.disabled = false; b.textContent = '다시 보내기'; bad.textContent = e.message; bad.hidden = false; }
+    });
+  }
+  draw();
+  document.fonts.load('10px Hand').then(function () { Zine.fit(m); }).catch(function () {});
+})();
+</script></body></html>

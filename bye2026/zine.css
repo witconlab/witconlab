@@ -1,0 +1,15 @@
+/* 온글잎 박다현체(보이저엑스, 무료·웹 사용 가능). 눈누 공개 서버에서 불러온다 */
+h1,h2,h3,b{font-weight:400}
+@font-face{font-family:Hand;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2411-3@1.0/Ownglyph_ParkDaHyun.woff2) format("woff2");font-display:swap}
+/* 회고진: 폰 미리보기·화면·인쇄가 모두 같은 mm 치수를 쓴다 */
+.sheet{position:relative;width:297mm;height:210mm;background:#fff;margin:1.5rem 0;overflow:hidden}
+.slot{position:absolute;width:74.25mm;height:105mm}.slot.up{transform:rotate(180deg)}
+.fold{position:absolute;inset:0;width:297mm;height:210mm}
+.pg{position:relative;width:74.25mm;height:105mm;overflow:hidden;background:#fff;color:#1c1c1c;font:400 5.8mm/1.5 Hand,"Apple SD Gothic Neo",sans-serif;word-break:keep-all;overflow-wrap:anywhere;text-align:center;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.pg p{margin:0}.pg .art{position:absolute;inset:0;width:100%;height:100%}
+.tape{position:absolute;top:9mm;padding:.6mm 4mm;font-size:5mm;line-height:1.5;white-space:nowrap;clip-path:polygon(0 6%,100% 0,97% 50%,100% 100%,2% 94%,0 60%)}
+.ans{position:absolute;display:grid;place-items:center}.ans span{display:block;max-width:100%;line-height:1.5;text-wrap:balance}
+.lines{position:absolute;display:flex;flex-direction:column}.lines i{flex:1;border-bottom:.3mm solid #b9c6d0}
+.mid{position:absolute;left:0;right:0}
+.stk{position:absolute;transform:translate(-50%,-50%) rotate(var(--r))}.stk svg{display:block;width:100%;height:100%;overflow:visible}
+.stk.word{white-space:nowrap;line-height:1.4;padding:0 .5em;clip-path:polygon(0 8%,100% 0,98% 50%,100% 94%,1% 100%,2% 50%)}
